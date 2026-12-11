@@ -93,3 +93,31 @@ def test_state_leaks_between_files_without_reset(monkeypatch, tmp_path):
     monkeypatch.setattr(Decoder_Main, "reset_state", lambda vendor: None)
     _, out2 = _two_file_hdll_run(monkeypatch, tmp_path)
     assert "HW version" in out2
+
+
+def test_unexpected_error_restores_stdout_and_continues(monkeypatch, tmp_path):
+    bad = _write(tmp_path, "bad.log", "line one\nline two\n" + _nxp_line("TX", "20000101"))
+    good = _write(tmp_path, "good.log", _nxp_line("TX", "20000101"))
+    real = Decoder.log_profiles.extract_candidate
+    calls = {"n": 0}
+
+    def boom(line, profile):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("boom")
+        return real(line, profile)
+
+    monkeypatch.setattr(Decoder.log_profiles, "extract_candidate", boom)
+    answers = iter([str(bad), str(good), "-1"])
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(builtins, "input", lambda *a: next(answers))
+    monkeypatch.setattr(Decoder, "clear_terminal", lambda: None)
+    monkeypatch.setattr(Decoder, "config", {"vendor": "Nxp", "chip_model": "None", "filter": "remain_all"})
+    console = io.StringIO()
+    with contextlib.redirect_stdout(console):
+        Decoder.mode_1()
+        assert Decoder.sys.stdout is console    # not left pointing at bad.log_d.txt
+    text = console.getvalue()
+    assert "failed while decoding" in text and "RuntimeError: boom" in text
+    assert "line one" in _output(tmp_path, "bad.log")      # partial output flushed + file closed
+    assert "CORE_RESET_CMD" in _output(tmp_path, "good.log")  # next file still decoded

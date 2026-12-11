@@ -1,4 +1,5 @@
 import sys, os, random
+import contextlib
 import json
 from nci_decoder import Decoder_Main
 import log_profiles
@@ -83,6 +84,86 @@ def print_menu(status):
     print_at(10, f"│                        \033[33mSupport NCI: \033[0mVer {__NFC_NCI_VER__}  │")
     print_at(11,  "└──────────────────────────────────────────────┘ \033[3;4;5mJimmy Chen\033[0m")
 
+def decode_file(file_path, decode_key, filter_key_list):
+    """Decode one log file into NCI_output/<name>_d.txt and return that path.
+
+    stdout is redirected to the output file only inside the `with` block, so it
+    is restored (and the file closed) even if decoding raises part-way.
+    """
+    with open(file_path, mode='r', encoding='utf8', errors='ignore') as file:
+        lines = file.readlines()
+
+    vendor = config.get("vendor", "None")
+    chip_model = config.get("chip_model", "None")
+    Decoder_Main.reset_state(vendor)    # 每個檔案從初始解碼狀態開始，不沿用前一個檔案的狀態
+
+    file_name = os.path.basename(file_path)    # 取得輸入檔檔名
+    output_folder = 'NCI_output'    # 輸出資料夾
+    os.makedirs(output_folder, exist_ok=True)
+    output_path = os.path.join(output_folder, file_name+'_d.txt')
+
+    with open(output_path, 'w', encoding='utf-8') as out_file, contextlib.redirect_stdout(out_file):
+        print("File Path: "+file_path)
+        print("Searching Keyword: "+decode_key)
+        print("Filter: ", end="")
+        print(filter_key_list)
+        print("")
+        count = 0
+        profile = log_profiles.get_profile(decode_key)
+        pending = {}   # ST-style sequence number -> accumulated fragment (dict has "sequence")
+
+        for line in lines:
+            cand = log_profiles.extract_candidate(line, profile)
+
+            if cand is None:
+                if((filter_key_list[0] == "remain_all") or (any(key.lower() in line.lower() for key in filter_key_list))):
+                    print(line.rstrip())
+                continue
+
+            if profile.get("sequence") is None:
+                # 沒有分段機制（例如 NXP）：一行就是一個完整封包
+                arrow = "DH --> NFCC" if cand["direction"] == "TX" else "DH <-- NFCC"
+                tag = decode_key + ("NciX" if cand["direction"] == "TX" else "NciR")
+                if cand["kind"] == "redacted":
+                    print(f"{cand['ts']}  {arrow}  {tag}  [REDACTED: payload hidden by HAL]")
+                    count = count + 1
+                    continue
+                if len(cand["hex"]) < 6:
+                    continue
+                count = count + 1
+                decode_and_print(f"{cand['ts']}  {arrow}  {tag}", cand["hex"], vendor, chip_model)
+                continue
+
+            # 有分段機制（例如 ST）：依序號累積 hex，湊滿宣告長度才解碼
+            seq = cand["seq"]
+            if cand["kind"] == "redacted":
+                pending[seq] = {"redacted": True}
+                continue
+
+            if cand["is_start"] or seq not in pending:
+                pending[seq] = {"direction": cand["direction"], "ts": cand["ts"], "hex": cand["hex"]}
+            elif cand["is_continue"] and seq in pending and not pending[seq].get("redacted"):
+                pending[seq]["hex"] += cand["hex"]
+
+            entry = pending.get(seq)
+            if entry and not entry.get("redacted") and len(entry["hex"]) >= 6:
+                declared_total_bytes = 3 + int(entry["hex"][4:6], 16)
+                if len(entry["hex"]) >= declared_total_bytes * 2:
+                    arrow = "DH --> NFCC" if entry["direction"] == "TX" else "DH <-- NFCC"
+                    count = count + 1
+                    decode_and_print(f"{entry['ts']}  {arrow}", entry["hex"], vendor, chip_model)
+                    del pending[seq]
+
+        for seq, entry in pending.items():
+            count = count + 1
+            if entry.get("redacted"):
+                print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
+            else:
+                print(f"[INCOMPLETE: packet #{seq} never reached its declared length]")
+
+        print("\nTotal " + str(count) + " matche(s) in the file.")
+    return output_path
+
 def mode_1():
     while True:
         # print_at(14, " " * 115)
@@ -132,86 +213,13 @@ def mode_1():
             print("")
 
             for file_path in file_paths:
-                with open(file_path, mode='r', encoding='utf8', errors='ignore') as file: # 
-                    lines = file.readlines()
-
-                Decoder_Main.reset_state(config.get("vendor", "None"))    # 每個檔案從初始解碼狀態開始，不沿用前一個檔案的狀態
-
                 print(f"searching \033[32m{decode_key}\033[0m in file: \033[33m{file_path}\033[0m...")
-                           
-                file_name = os.path.basename(file_path)    # 取得輸入檔檔名
-                output_folder = 'NCI_output'    # 輸出資料夾
-                if not os.path.exists(output_folder):
-                    os.makedirs(output_folder)    # 如果資料夾不存在則建立
-                output_path = os.path.join(output_folder, file_name+'_d.txt')    # 加入路徑
-
-                original_stdout = sys.stdout
-                sys.stdout = open(output_path, 'w', encoding='utf-8')    # Redirect standard output to a text file
-
-                print("File Path: "+file_path)
-                print("Searching Keyword: "+decode_key)
-                print("Filter: ", end="")
-                print(filter_key_list)
-                print("")
-                count = 0
-                profile = log_profiles.get_profile(decode_key)
-                pending = {}   # ST-style sequence number -> accumulated fragment (dict has "sequence")
-
-                for line in lines:
-                    cand = log_profiles.extract_candidate(line, profile)
-
-                    if cand is None:
-                        if((filter_key_list[0] == "remain_all") or (any(key.lower() in line.lower() for key in filter_key_list))):
-                            line = line.rstrip()
-                            print(line)
-                        continue
-
-                    if profile.get("sequence") is None:
-                        # 沒有分段機制（例如 NXP）：一行就是一個完整封包
-                        arrow = "DH --> NFCC" if cand["direction"] == "TX" else "DH <-- NFCC"
-                        tag = decode_key + ("NciX" if cand["direction"] == "TX" else "NciR")
-                        if cand["kind"] == "redacted":
-                            print(f"{cand['ts']}  {arrow}  {tag}  [REDACTED: payload hidden by HAL]")
-                            count = count + 1
-                            continue
-                        if len(cand["hex"]) < 6:
-                            continue
-                        count = count + 1
-                        decode_and_print(f"{cand['ts']}  {arrow}  {tag}", cand["hex"], config.get("vendor", "None"), config.get("chip_model", "None"))
-                        continue
-
-                    # 有分段機制（例如 ST）：依序號累積 hex，湊滿宣告長度才解碼
-                    seq = cand["seq"]
-                    if cand["kind"] == "redacted":
-                        pending[seq] = {"redacted": True}
-                        continue
-
-                    if cand["is_start"] or seq not in pending:
-                        pending[seq] = {"direction": cand["direction"], "ts": cand["ts"], "hex": cand["hex"]}
-                    elif cand["is_continue"] and seq in pending and not pending[seq].get("redacted"):
-                        pending[seq]["hex"] += cand["hex"]
-
-                    entry = pending.get(seq)
-                    if entry and not entry.get("redacted") and len(entry["hex"]) >= 6:
-                        declared_total_bytes = 3 + int(entry["hex"][4:6], 16)
-                        if len(entry["hex"]) >= declared_total_bytes * 2:
-                            arrow = "DH --> NFCC" if entry["direction"] == "TX" else "DH <-- NFCC"
-                            count = count + 1
-                            decode_and_print(f"{entry['ts']}  {arrow}", entry["hex"], config.get("vendor", "None"), config.get("chip_model", "None"))
-                            del pending[seq]
-
-                for seq, entry in pending.items():
-                    count = count + 1
-                    if entry.get("redacted"):
-                        print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
-                    else:
-                        print(f"[INCOMPLETE: packet #{seq} never reached its declared length]")
-
-                print("\nTotal " + str(count) + " matche(s) in the file.")
-                sys.stdout.flush()
-                sys.stdout.close()
-                sys.stdout = original_stdout
-                # clear_below(18)
+                try:
+                    output_path = decode_file(file_path, decode_key, filter_key_list)
+                except Exception as e:
+                    # 單一檔案失敗不中斷整批；stdout 已由 decode_file 的 with 區塊還原
+                    print(f"\033[31mError:\033[0m failed while decoding {file_path}: {type(e).__name__}: {e}\n")
+                    continue
                 print("Output File:", f"\033[33m{output_path}\033[0m")
                 print("")
             print("\033[36mDone!!\033[0m\n")
