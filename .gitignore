@@ -9,3 +9,4 @@ node_modules/
 
 # Web_ver fuzz_parity.py artefacts
 Web_ver/fuzz_out/
+Web_ver/coverage/

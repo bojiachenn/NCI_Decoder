@@ -9,9 +9,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "tables": "python scripts/export_tables.py",
+    "coverage": "vitest run --coverage tests/golden.test.js",
     "golden": "python scripts/gen_golden.py"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.0.4",
     "marked": "^18.1.1",
     "vite": "^8.3.4",
     "vite-plugin-singlefile": "^2.3.3",
