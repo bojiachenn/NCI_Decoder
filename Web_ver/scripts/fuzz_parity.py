@@ -22,7 +22,8 @@ js_out.json, mismatches.json.
 Limits: inputs only come from the golden corpus, so branches without a golden
 example are not exercised; mode 1 (file mode: raw echoed in the title line) is not
 compared. "Python raises KeyError" for an unknown command is expected (the CLI
-reports it) and counted separately.
+reports it) and counted separately, but only when the web decoder reports the same
+command as not found; any other Python exception is a failure.
 """
 import argparse
 import difflib
@@ -56,12 +57,14 @@ test('fuzz parity: JS side', () => {
     try {
       const ctx = createContext(resolveVendor(c.vendor));
       for (const p of c.prev) decodePacket(p, ctx, 2);
-      return { output: renderText(decodePacket(c.hex, ctx, 2)), error: null };
-    } catch (e) { return { output: '', error: String(e) }; }
+      return { hex: c.hex, output: renderText(decodePacket(c.hex, ctx, 2)), error: null };
+    } catch (e) { return { hex: c.hex, output: '', error: String(e) }; }
   });
   fs.writeFileSync(new URL('js_out.json', D), JSON.stringify(res));
 });
 """
+
+JS_NOT_FOUND = "Error: control code not found"  # decoder.js, unknown GID/OID/MT
 
 CONFIG = """export default { test: { include: ['fuzz_out/*.vt.js'], globals: true } };
 """
@@ -114,7 +117,10 @@ def run_python(cases):
     return res
 
 
-def run_js():
+def run_js(cases):
+    out_path = os.path.join(OUT, "js_out.json")
+    if os.path.exists(out_path):
+        os.remove(out_path)  # never compare against a previous run's results
     with open(os.path.join(OUT, "fuzz.vt.js"), "w", encoding="utf-8") as f:
         f.write(RUNNER)
     with open(os.path.join(OUT, "vitest.config.mjs"), "w", encoding="utf-8") as f:
@@ -124,7 +130,13 @@ def run_js():
                        cwd=WEB, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
         sys.exit("vitest failed:\n" + r.stdout[-3000:] + r.stderr[-3000:])
-    return json.load(open(os.path.join(OUT, "js_out.json"), encoding="utf-8"))
+    if not os.path.exists(out_path):
+        sys.exit("vitest passed but wrote no js_out.json (runner not executed?):\n" + r.stdout[-3000:])
+    js = json.load(open(out_path, encoding="utf-8"))
+    # every case must come back, in order: a short or shifted list would make zip() skip cases
+    if len(js) != len(cases) or any(j.get("hex") != c["hex"] for j, c in zip(js, cases)):
+        sys.exit(f"js_out.json does not match cases.json ({len(js)} results for {len(cases)} cases)")
+    return js
 
 
 def normalize(text):
@@ -143,7 +155,7 @@ def main():
     json.dump(cases, open(os.path.join(OUT, "cases.json"), "w", encoding="utf-8"))
     py = run_python(cases)
     json.dump(py, open(os.path.join(OUT, "py_out.json"), "w", encoding="utf-8"), ensure_ascii=False)
-    js = run_js()
+    js = run_js(cases)
 
     stats = {"cases": len(cases), "exact": 0, "normalized": 0, "mismatch": 0,
              "py_keyerror": 0, "py_raises_other": 0, "js_throws": 0}
@@ -153,7 +165,9 @@ def main():
             stats["js_throws"] += 1
             bad.append({"case": c, "py": p, "js": j, "kind": "js_throws"})
         elif p["error"]:
-            kind = "py_keyerror" if p["error"].startswith("KeyError") else "py_raises_other"
+            # expected only if the web decoder also says "not found" for this command
+            not_found = p["error"].startswith("KeyError") and JS_NOT_FOUND in j["output"]
+            kind = "py_keyerror" if not_found else "py_raises_other"
             stats[kind] += 1
             if kind != "py_keyerror":
                 bad.append({"case": c, "py": p, "js": j, "kind": kind})
@@ -168,7 +182,7 @@ def main():
               ensure_ascii=False, indent=1)
 
     print(json.dumps(stats, indent=1))
-    print("(py_keyerror = unknown command, expected; normalized = differs only in spacing/parens)")
+    print("(py_keyerror = unknown command in both decoders, expected; normalized = differs only in spacing/parens)")
     for b in bad[:args.show]:
         c = b["case"]
         print(f"\n== {b['kind']}: [{c['vendor']}] {c['hex']}" + (f" after {c['prev']}" if c["prev"] else ""))
