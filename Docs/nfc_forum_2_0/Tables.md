@@ -103,30 +103,30 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_RESET_RSP` | [L30](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L30) | — |
-| `NCI_Core.py` | `CORE_INIT_RSP` | [L118](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L118) | — |
-| `NCI_Core.py` | `CORE_SET_CONFIG_RSP` | [L286](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L286) | — |
-| `NCI_Core.py` | `CORE_GET_CONFIG_RSP` | [L345](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L345) | — |
-| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L466](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L466) | — |
-| `NCI_Core.py` | `CORE_CONN_CLOSE_RSP` | [L513](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L513) | — |
-| `NCI_Core.py` | `CORE_GENERIC_ERROR_NTF` | [L564](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L564) | — |
-| `NCI_Core.py` | `CORE_INTERFACE_ERROR_NTF` | [L581](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L581) | — |
-| `NCI_Core.py` | `CORE_SET_POWER_SUB_STATE_RSP` | [L634](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L634) | — |
-| `RF_Management.py` | `RF_DISCOVER_MAP_RSP` | [L56](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L56) | — |
-| `RF_Management.py` | `RF_SET_LISTEN_MODE_ROUTING_RSP` | [L198](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L198) | — |
-| `RF_Management.py` | `RF_GET_LISTEN_MODE_ROUTING_RSP` | [L227](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L227) | — |
-| `RF_Management.py` | `RF_DISCOVER_RSP` | [L295](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L295) | — |
-| `RF_Management.py` | `RF_DISCOVER_SELECT_RSP` | [L562](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L562) | — |
-| `RF_Management.py` | `RF_DEACTIVATE_RSP` | [L753](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L753) | — |
-| `RF_Management.py` | `RF_T3T_POLLING_RSP` | [L822](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L822) | — |
-| `RF_Management.py` | `RF_T3T_POLLING_NTF` | [L842](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L842) | — |
-| `RF_Management.py` | `RF_PARAMETER_UPDATE_RSP` | [L1038](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1038) | — |
-| `RF_Management.py` | `RF_INTF_EXT_START_RSP` | [L1092](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1092) | — |
-| `RF_Management.py` | `RF_INTF_EXT_STOP_RSP` | [L1135](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1135) | — |
-| `RF_Management.py` | `RF_EXT_AGG_ABORT_RSP` | [L1164](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1164) | — |
-| `RF_Management.py` | `RF_NDEF_ABORT_RSP` | [L1193](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1193) | — |
-| `RF_Management.py` | `RF_ISO_DEP_NAK_PRESENCE_RSP` | [L1222](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1222) | — |
-| `RF_Management.py` | `RF_ISO_DEP_NAK_PRESENCE_NTF` | [L1238](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1238) | — |
+| `NCI_Core.py` | `CORE_RESET_RSP` | [L31](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L31) | — |
+| `NCI_Core.py` | `CORE_INIT_RSP` | [L119](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L119) | — |
+| `NCI_Core.py` | `CORE_SET_CONFIG_RSP` | [L287](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L287) | — |
+| `NCI_Core.py` | `CORE_GET_CONFIG_RSP` | [L346](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L346) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L467](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L467) | — |
+| `NCI_Core.py` | `CORE_CONN_CLOSE_RSP` | [L514](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L514) | — |
+| `NCI_Core.py` | `CORE_GENERIC_ERROR_NTF` | [L565](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L565) | — |
+| `NCI_Core.py` | `CORE_INTERFACE_ERROR_NTF` | [L582](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L582) | — |
+| `NCI_Core.py` | `CORE_SET_POWER_SUB_STATE_RSP` | [L635](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L635) | — |
+| `RF_Management.py` | `RF_DISCOVER_MAP_RSP` | [L57](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L57) | — |
+| `RF_Management.py` | `RF_SET_LISTEN_MODE_ROUTING_RSP` | [L199](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L199) | — |
+| `RF_Management.py` | `RF_GET_LISTEN_MODE_ROUTING_RSP` | [L228](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L228) | — |
+| `RF_Management.py` | `RF_DISCOVER_RSP` | [L296](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L296) | — |
+| `RF_Management.py` | `RF_DISCOVER_SELECT_RSP` | [L563](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L563) | — |
+| `RF_Management.py` | `RF_DEACTIVATE_RSP` | [L754](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L754) | — |
+| `RF_Management.py` | `RF_T3T_POLLING_RSP` | [L823](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L823) | — |
+| `RF_Management.py` | `RF_T3T_POLLING_NTF` | [L843](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L843) | — |
+| `RF_Management.py` | `RF_PARAMETER_UPDATE_RSP` | [L1039](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1039) | — |
+| `RF_Management.py` | `RF_INTF_EXT_START_RSP` | [L1093](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1093) | — |
+| `RF_Management.py` | `RF_INTF_EXT_STOP_RSP` | [L1136](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1136) | — |
+| `RF_Management.py` | `RF_EXT_AGG_ABORT_RSP` | [L1165](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1165) | — |
+| `RF_Management.py` | `RF_NDEF_ABORT_RSP` | [L1194](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1194) | — |
+| `RF_Management.py` | `RF_ISO_DEP_NAK_PRESENCE_RSP` | [L1223](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1223) | — |
+| `RF_Management.py` | `RF_ISO_DEP_NAK_PRESENCE_NTF` | [L1239](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1239) | — |
 | `RF_Management.py` | `RF_SET_FORCED_NFCEE_ROUTING_RSP` | [L1295](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1295) | — |
 | `NFCEE_Management.py` | `NFCEE_DISCOVER_RSP` | [L31](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L31) | — |
 | `NFCEE_Management.py` | `NFCEE_MODE_SET_RSP` | [L193](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L193) | — |
@@ -182,9 +182,9 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `VALUE_OF_CFG_PARA` | [L690](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L690) | `CORE_SET_CONFIG_CMD`, `CORE_GET_CONFIG_RSP` |
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L631](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L631), [L635](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L635) | — |
-| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L1001](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1001), [L1003](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1003) | — |
+| `NCI_Core.py` | `VALUE_OF_CFG_PARA` | [L691](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L691) | `CORE_SET_CONFIG_CMD`, `CORE_GET_CONFIG_RSP` |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L632](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L632), [L636](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L636) | — |
+| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L1002](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1002), [L1004](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1004) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -218,14 +218,14 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L421](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L421) | — |
-| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L29](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L29) | — |
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L141](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L141), [L142](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L142) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
-| `RF_Management.py` | `RF_DISCOVER_NTF` | [L496](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L496) | — |
-| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L542](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L542) | — |
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L598](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L598) | — |
-| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L900](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L900) | — |
-| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L954](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L954) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L422](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L422) | — |
+| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L30](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L30) | — |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L143](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L143), [L144](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L144) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `RF_DISCOVER_NTF` | [L497](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L497) | — |
+| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L543](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L543) | — |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L599](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L599) | — |
+| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L901](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L901) | — |
+| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L955](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L955) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -257,7 +257,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L439](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L439) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L440](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L440) | — |
 | `NFCEE_Management.py` | `NFCEE_DISCOVER_NTF` | [L79](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L79) | — |
 
 | 值 (hex) | 意義 |
@@ -288,10 +288,10 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L427](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L427) | — |
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L111](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L111), [L112](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L112) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
-| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L881](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L881), [L882](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L882) | — |
-| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L948](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L948), [L949](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L949) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L428](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L428) | — |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L112](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L112), [L113](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L113) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L882](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L882), [L883](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L883) | — |
+| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L949](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L949), [L950](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L950) | — |
 | `RF_Management.py` | `RF_SET_FORCED_NFCEE_ROUTING_CMD` | [L1264](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1264), [L1265](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1265) | — |
 | `NFCEE_Management.py` | `NFCEE_DISCOVER_NTF` | [L61](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L61), [L62](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L62) | — |
 | `NFCEE_Management.py` | `NFCEE_MODE_SET_CMD` | [L167](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L167), [L168](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L168) | — |
@@ -326,10 +326,10 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_INIT_RSP` | [L215](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L215) | — |
-| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L37](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L37) | — |
-| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L546](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L546) | — |
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L594](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L594), [L643](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L643) | — |
+| `NCI_Core.py` | `CORE_INIT_RSP` | [L216](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L216) | — |
+| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L38](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L38) | — |
+| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L547](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L547) | — |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L595](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L595), [L644](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L644) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -360,9 +360,9 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_INIT_RSP` | [L221](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L221) | — |
-| `RF_Management.py` | `RF_INTF_EXT_START_CMD` | [L1067](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1067) | — |
-| `RF_Management.py` | `RF_INTF_EXT_STOP_CMD` | [L1110](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1110) | — |
+| `NCI_Core.py` | `CORE_INIT_RSP` | [L222](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L222) | — |
+| `RF_Management.py` | `RF_INTF_EXT_START_CMD` | [L1068](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1068) | — |
+| `RF_Management.py` | `RF_INTF_EXT_STOP_CMD` | [L1111](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1111) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -387,10 +387,10 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L481](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L481) | — |
-| `NCI_Core.py` | `CORE_CONN_CLOSE_CMD` | [L497](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L497) | — |
-| `NCI_Core.py` | `CORE_CONN_CREDITS_NTF` | [L541](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L541) | — |
-| `NCI_Core.py` | `CORE_INTERFACE_ERROR_NTF` | [L585](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L585) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L482](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L482) | — |
+| `NCI_Core.py` | `CORE_CONN_CLOSE_CMD` | [L498](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L498) | — |
+| `NCI_Core.py` | `CORE_CONN_CREDITS_NTF` | [L542](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L542) | — |
+| `NCI_Core.py` | `CORE_INTERFACE_ERROR_NTF` | [L586](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L586) | — |
 
 | 值 (bin) | 意義 |
 |---|---|
@@ -417,7 +417,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_RESET_NTF` | [L51](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L51) | — |
+| `NCI_Core.py` | `CORE_RESET_NTF` | [L52](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L52) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -443,7 +443,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_RESET_NTF` | [L59](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L59) | — |
+| `NCI_Core.py` | `CORE_RESET_NTF` | [L60](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L60) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -469,8 +469,8 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_RESET_CMD` | [L15](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L15) | — |
-| `NCI_Core.py` | `CORE_RESET_NTF` | [L55](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L55) | — |
+| `NCI_Core.py` | `CORE_RESET_CMD` | [L16](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L16) | — |
+| `NCI_Core.py` | `CORE_RESET_NTF` | [L56](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L56) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -495,7 +495,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_INIT_RSP` | [L152](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L152) | — |
+| `NCI_Core.py` | `CORE_INIT_RSP` | [L153](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L153) | — |
 
 | Bit | 意義 |
 |---|---|
@@ -524,7 +524,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_INIT_RSP` | [L161](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L161) | — |
+| `NCI_Core.py` | `CORE_INIT_RSP` | [L162](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L162) | — |
 
 | Bit | 意義 |
 |---|---|
@@ -551,7 +551,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L392](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L392) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L393](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L393) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -577,7 +577,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L474](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L474), [L475](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L475) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_RSP` | [L475](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L475), [L476](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L476) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -601,7 +601,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L405](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L405) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L406](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L406) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -626,10 +626,10 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_SET_CONFIG_CMD` | [L254](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L254) | — |
-| `NCI_Core.py` | `CORE_SET_CONFIG_RSP` | [L299](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L299) | — |
-| `NCI_Core.py` | `CORE_GET_CONFIG_CMD` | [L324](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L324) | — |
-| `NCI_Core.py` | `CORE_GET_CONFIG_RSP` | [L358](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L358) | — |
+| `NCI_Core.py` | `CORE_SET_CONFIG_CMD` | [L255](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L255) | — |
+| `NCI_Core.py` | `CORE_SET_CONFIG_RSP` | [L300](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L300) | — |
+| `NCI_Core.py` | `CORE_GET_CONFIG_CMD` | [L325](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L325) | — |
+| `NCI_Core.py` | `CORE_GET_CONFIG_RSP` | [L359](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L359) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -736,7 +736,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_FIELD_INFO_NTF` | [L790](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L790) | — |
+| `RF_Management.py` | `RF_FIELD_INFO_NTF` | [L791](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L791) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -761,7 +761,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L33](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L33) | — |
+| `RF_Management.py` | `RF_DISCOVER_MAP_CMD` | [L34](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L34) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -788,7 +788,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L77](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L77) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L78](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L78) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -813,7 +813,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L90](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L90) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L91](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L91) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -841,7 +841,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L119](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L119) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L120](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L120) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
 | `RF_Management.py` | `RF_SET_FORCED_NFCEE_ROUTING_CMD` | [L1272](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1272) | — |
 | `NFCEE_Management.py` | `NFCEE_DISCOVER_NTF` | [L127](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L127) | — |
 
@@ -872,10 +872,10 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L418](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L418) | — |
-| `RF_Management.py` | `RF_DISCOVER_NTF` | [L492](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L492) | — |
-| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L538](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L538) | — |
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L590](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L590) | — |
+| `NCI_Core.py` | `CORE_CONN_CREATE_CMD` | [L419](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L419) | — |
+| `RF_Management.py` | `RF_DISCOVER_NTF` | [L493](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L493) | — |
+| `RF_Management.py` | `RF_DISCOVER_SELECT_CMD` | [L539](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L539) | — |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L591](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L591) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -902,8 +902,8 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_DEACTIVATE_CMD` | [L737](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L737) | — |
-| `RF_Management.py` | `RF_DEACTIVATE_NTF` | [L770](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L770) | — |
+| `RF_Management.py` | `RF_DEACTIVATE_CMD` | [L738](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L738) | — |
+| `RF_Management.py` | `RF_DEACTIVATE_NTF` | [L771](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L771) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -931,7 +931,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_DEACTIVATE_NTF` | [L774](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L774) | — |
+| `RF_Management.py` | `RF_DEACTIVATE_NTF` | [L775](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L775) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -960,7 +960,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L935](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L935), [L936](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L936) | — |
+| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L936](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L936), [L937](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L937) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -987,7 +987,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L886](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L886), [L887](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L887) | — |
+| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L887](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L887), [L888](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L888) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -1019,8 +1019,8 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L985](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L985) | — |
-| `RF_Management.py` | `RF_PARAMETER_UPDATE_RSP` | [L1049](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1049) | — |
+| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L986](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L986) | — |
+| `RF_Management.py` | `RF_PARAMETER_UPDATE_RSP` | [L1050](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1050) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -1049,8 +1049,8 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L132](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L132) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
-| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L902](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L902) | — |
+| `RF_Management.py` | `LISTEN_MODE_ROUTING_INFO` | [L133](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L133) | `RF_SET_LISTEN_MODE_ROUTING_CMD`, `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| `RF_Management.py` | `RF_NFCEE_ACTION_NTF` | [L903](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L903) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -1077,12 +1077,12 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_DISCOVER_CMD` | [L261](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L261) | — |
-| `RF_Management.py` | `RF_TECH_SPEC_PARA` | [L308](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L308) | `RF_DISCOVER_NTF`, `RF_INTF_ACTIVATED_NTF` |
-| `RF_Management.py` | `RF_DISCOVER_NTF` | [L500](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L500) | — |
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L601](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L601), [L627](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L627), [L644](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L644) | — |
-| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L951](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L951), [L952](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L952) | — |
-| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L997](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L997) | — |
+| `RF_Management.py` | `RF_DISCOVER_CMD` | [L262](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L262) | — |
+| `RF_Management.py` | `RF_TECH_SPEC_PARA` | [L309](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L309) | `RF_DISCOVER_NTF`, `RF_INTF_ACTIVATED_NTF` |
+| `RF_Management.py` | `RF_DISCOVER_NTF` | [L501](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L501) | — |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L602](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L602), [L628](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L628), [L645](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L645) | — |
+| `RF_Management.py` | `RF_NFCEE_DISCOVERY_REQ_NTF` | [L952](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L952), [L953](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L953) | — |
+| `RF_Management.py` | `RF_PARAMETER_UPDATE_CMD` | [L998](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L998) | — |
 
 | 值 (hex) | 意義 |
 |---|---|
@@ -1120,7 +1120,7 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 | 檔案 | 函式 | 行號 | 經由 helper 呼叫的 handler |
 |---|---|---|---|
-| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L709](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L709) | — |
+| `RF_Management.py` | `RF_INTF_ACTIVATED_NTF` | [L710](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L710) | — |
 
 | 值 (hex) | 意義 |
 |---|---|

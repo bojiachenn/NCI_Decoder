@@ -64,7 +64,7 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 3. 若 `Payload Length == 封包總長 - 3`：
    - DATA → 直接印出 Conn ID / Credits / data。
    - 控制封包 → 呼叫 `pkg.tbl_nci_ctrl[GID][OID][MT](payload_hex)`（定義於各 package 的 `__ctrl__.py`）；找不到則印 `<< ERROR_NOT_FOUND >>`。
-4. 否則若符合 NXP HDLL 長度規則（13-bit frame length == 封包總長 - 4）→ `pkg.HDLL(raw, mode)`，見 [nxp/HDLL.md](nxp/HDLL.md)。
+4. 否則若符合 NXP HDLL 長度規則（13-bit frame length == 封包總長 - 4）→ `pkg.HDLL(raw, mode)`，見 [nxp/HDLL.md](nxp/HDLL.md)。所選 vendor 沒有 HDLL（例如 forum）時印 `<< HDLL >>`、`Error: HDLL frames are only decoded with the NXP vendor (current: <vendor label>).` 與 `#end`；label 定義在 `vendor_registry.py`，與網頁版相同。
 5. 都不符合 → `Error: Unknown raw data!`。
 
 每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查表（先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。

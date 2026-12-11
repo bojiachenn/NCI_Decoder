@@ -12,7 +12,9 @@
    this package's own modules - add entries to `"Proprietary"` if/when this
    chip has vendor-specific commands (see `Nxp_pkg/__ctrl__.py`).
 5. Register the new package in `nci_decoder/vendor_registry.py`
-   (`VENDOR_PACKAGES["<vendor-key>"] = _package("St_pkg")`) - this is the
+   (`VENDOR_PACKAGES["<vendor-key>"] = _package("St_pkg", "ST (ST21NFC)")`; the
+   second argument is the display label used in messages - keep it equal to the
+   web port's `Web_ver/src/core/registry.js` label, default is the package dir) - this is the
    only file outside the new package's own directory that needs a change to
    make it dispatchable and put it on `sys.path`.
 6. If you also package this as a Windows executable, add the new package's

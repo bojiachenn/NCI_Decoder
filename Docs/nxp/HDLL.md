@@ -39,7 +39,7 @@ HDLL 沒有 GID/OID，下表的「Op Code」即 frame 的第 3 個 byte。CMD �
 
 ## 判斷是否走 HDLL（`Decoder_Main.py`）
 
-[`Decoder_Main.py:58`](../../nci_decoder/Decoder_Main.py#L58) 先嘗試 NCI：若 `raw[4:6]`（第 3 byte）的值 == 封包總長度 − 3，就當成 NCI 封包解析。**只有在 NCI 長度檢查失敗時**，才檢查 [`Decoder_Main.py:110`](../../nci_decoder/Decoder_Main.py#L110)：
+[`Decoder_Main.py:59`](../../nci_decoder/Decoder_Main.py#L59) 先嘗試 NCI：若 `raw[4:6]`（第 3 byte）的值 == 封包總長度 − 3，就當成 NCI 封包解析。**只有在 NCI 長度檢查失敗時**，才檢查 [`Decoder_Main.py:111`](../../nci_decoder/Decoder_Main.py#L111)：
 
 ```python
 int(first_oct_b[3:] + bin(int(raw[2:4],16))[2::].zfill(8), 2) == int(len)-4   # 2 Bytes header (HDLL) + CRC16 (2 Bytes)

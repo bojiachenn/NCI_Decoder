@@ -1334,7 +1334,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x21 / NTF |
-| Handler | [`RF_Management.py:769`](../../nci_decoder/Nxp_pkg/RF_Management.py#L769) `PLL_UNLOCKED_NTF` |
+| Handler | [`RF_Management.py:770`](../../nci_decoder/Nxp_pkg/RF_Management.py#L770) `PLL_UNLOCKED_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1354,7 +1354,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x23 / NTF |
-| Handler | [`RF_Management.py:781`](../../nci_decoder/Nxp_pkg/RF_Management.py#L781) `TxLDO_ERROR_NTF` |
+| Handler | [`RF_Management.py:782`](../../nci_decoder/Nxp_pkg/RF_Management.py#L782) `TxLDO_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1374,7 +1374,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x28 / NTF |
-| Handler | [`RF_Management.py:793`](../../nci_decoder/Nxp_pkg/RF_Management.py#L793) `PLL_LOSTLOCK_NTF` |
+| Handler | [`RF_Management.py:794`](../../nci_decoder/Nxp_pkg/RF_Management.py#L794) `PLL_LOSTLOCK_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1394,7 +1394,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x29 / NTF |
-| Handler | [`RF_Management.py:805`](../../nci_decoder/Nxp_pkg/RF_Management.py#L805) `SETTINGS_CHANGE_NTF` |
+| Handler | [`RF_Management.py:806`](../../nci_decoder/Nxp_pkg/RF_Management.py#L806) `SETTINGS_CHANGE_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1416,7 +1416,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x2A / NTF |
-| Handler | [`RF_Management.py:817`](../../nci_decoder/Nxp_pkg/RF_Management.py#L817) `RF_FREQ_ERROR_NTF` |
+| Handler | [`RF_Management.py:818`](../../nci_decoder/Nxp_pkg/RF_Management.py#L818) `RF_FREQ_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1436,7 +1436,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x2B / NTF |
-| Handler | [`RF_Management.py:829`](../../nci_decoder/Nxp_pkg/RF_Management.py#L829) `LPDET_ERROR_NTF` |
+| Handler | [`RF_Management.py:830`](../../nci_decoder/Nxp_pkg/RF_Management.py#L830) `LPDET_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
