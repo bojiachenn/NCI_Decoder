@@ -1,6 +1,7 @@
 # import nfc_forum_pkg.__table__ as NFC_table
 import __pkg_import__ as pkg_import
 from range_lookup import lookup
+from strict_hex import StrictHex
 
 # 20 00
 def CORE_RESET_CMD(raw, vendor="None", model="None"):
@@ -206,7 +207,7 @@ def CORE_INIT_RSP(raw, vendor="None", model="None"):
 	print("  * Number of Supported RF Interfaces:", n)
 	p_payload = p_payload + 2*1	
 	
-	rf_if = raw[p_payload:]
+	rf_if = StrictHex(raw[p_payload:])   # bounds-checked like the payload (JS reads the list from the main reader)
 	print("  * Supported RF Interface: "+rf_if)
 	list_payload = 0
 	for i in range(n):

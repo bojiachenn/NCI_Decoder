@@ -2,6 +2,7 @@
 import __pkg_import__ as pkg_import
 import range_lookup
 from range_lookup import lookup
+from strict_hex import peek
 
 
 class _ShortField(Exception):
@@ -138,10 +139,10 @@ def LISTEN_MODE_ROUTING_INFO(raw, vendor, model):
 		print("    * Len:", x)
 		p_payload = p_payload + 2*1
 
+		print("    * Val: "+peek(raw, p_payload, x))   # printed (possibly partial) before the bounds-checked read, like JS
 		val_raw = raw[p_payload:(p_payload+2*x)]
 		p_payload = p_payload + 2*x
 
-		print("    * Val: "+val_raw)
 		def routing_value(v):
 			route_val = v.read(1, "Route")
 			route_val_range = range_lookup.find_range_key(NFC_table.tbl_nfcee_id, int(route_val, 16))
@@ -895,8 +896,8 @@ def RF_NFCEE_DISCOVERY_REQ_NTF(raw, vendor="None", model="None"):
 		print("    * Len:", x)
 		p_payload = p_payload + 2*1	
 		
-		data_val = raw[p_payload:(p_payload+2*x)]	
-		print("    * Val: "+data_val)
+		print("    * Val: "+peek(raw, p_payload, x))   # printed (possibly partial) before the bounds-checked read, like JS
+		data_val = raw[p_payload:(p_payload+2*x)]
 		def info_value(v):
 			if((type_val != "00") & (type_val != "01")):
 				return
@@ -946,8 +947,8 @@ def RF_PARAMETER_UPDATE_CMD(raw, vendor="None", model="None"):
 		print("  * Len:", x)
 		p_payload = p_payload + 2*1
 		
-		data_val = raw[p_payload:(p_payload+2*x)]	
-		print("  * Val: "+data_val)
+		print("  * Val: "+peek(raw, p_payload, x))   # printed (possibly partial) before the bounds-checked read, like JS
+		data_val = raw[p_payload:(p_payload+2*x)]
 		if(data_val == ""):
 			pass # empty value: nothing to decode
 		elif(id_val == "00"):	# Table 91

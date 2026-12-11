@@ -1,0 +1,18 @@
+[
+ {"vendor":"None","hex":"21 01 04 00 02 00 03","prev":[],"note":"A: routing entry Val printed (partial) before Payload too short"},
+ {"vendor":"Nxp","hex":"61 02 04 00 01 01 03","prev":[],"note":"A: RF_GET_LISTEN_MODE_ROUTING_NTF"},
+ {"vendor":"None","hex":"61 0A 03 01 00 03","prev":[],"note":"A: RF_NFCEE_DISCOVERY_REQ_NTF"},
+ {"vendor":"Nxp","hex":"21 0B 03 02 00 01","prev":[],"note":"A: RF_PARAMETER_UPDATE_CMD"},
+ {"vendor":"Nxp","hex":"6F 35 00","prev":[],"note":"B: L1_DEBUG_NTF time read as one 2-octet LE value"},
+ {"vendor":"Nxp","hex":"6F 36 00","prev":[],"note":"B: L2_DEBUG_NTF tag/length read as one octet"},
+ {"vendor":"Nxp","hex":"6F 36 04 17 10 00 20","prev":[],"note":"B: L2_DEBUG_NTF minor time truncated"},
+ {"vendor":"Nxp","hex":"6F 3D 03 00 05 10","prev":[],"note":"B: RF_SPC_NTF RSSI missing"},
+ {"vendor":"Nxp","hex":"6F 3D 04 00 05 10 34","prev":[],"note":"B: RF_SPC_NTF RSSI 1 of 2 octets"},
+ {"vendor":"Nxp","hex":"6F 3D 06 00 05 10 34 12 56","prev":[],"note":"B: RF_SPC_NTF phase 1 of 2 octets"},
+ {"vendor":"Nxp","hex":"61 20 01 02","prev":[],"note":"B: FIELD_DETECT_NTF RFU octet missing"},
+ {"vendor":"None","hex":"40 01 0E 00 11 1E 0E 00 08 00 02 FF FF 01 01 00 03","prev":[],"note":"C: CORE_INIT_RSP RF interface list truncated"},
+ {"vendor":"Nxp","hex":"40 01 0E 00 1F 0E 02 00 0A 00 00 FF 02 FF 00 01 02","prev":[],"note":"C: CORE_INIT_RSP (Nxp) RF interface list truncated"},
+ {"vendor":"Nxp","hex":"60 00 04 02 01 20 02","prev":[],"note":"D: NXP tolerates a missing Manufacturer Specific Information Length"},
+ {"vendor":"None","hex":"60 00 04 02 01 20 02","prev":[],"note":"D: forum keeps it mandatory"},
+ {"vendor":"None","hex":"00 00 00 AA","prev":[],"note":"E: HDLL-length frame with a vendor without HDLL"}
+]

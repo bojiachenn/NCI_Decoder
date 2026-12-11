@@ -1,6 +1,6 @@
 import Nxp_pkg.__table__ as NFC_table
 from range_lookup import lookup
-from strict_hex import peek
+from strict_hex import peek, read_le
 
 # Table 13. SN2x0 NFCC-NCI additional commands/notifications
 
@@ -522,7 +522,7 @@ def READ_OPTION_RSP(raw):
         print("  * Status:", NFC_table.tbl_status_codes.get(raw[p_payload:(p_payload+2*1)], "RFU"))
         p_payload = p_payload + 2*1
 
-        print("  * TXLDO_CURRENT:", int(raw[p_payload:(p_payload+2*1)], 16) + int(raw[(p_payload+2*1):(p_payload+2*2)], 16) * 256, "mA")
+        print("  * TXLDO_CURRENT:", read_le(raw, p_payload, 2), "mA")
         p_payload = p_payload + 2*2
 
     elif(AST_LOOP == '02'):
@@ -658,9 +658,9 @@ def L1_DEBUG_NTF(raw):
     }
 
     p_payload = 0
-    major_time = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+    major_time = read_le(raw, p_payload, 2)
     p_payload = p_payload + 2*2
-    minor_time = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+    minor_time = read_le(raw, p_payload, 2)
     p_payload = p_payload + 2*2
     print("  * Time:", major_time, "ms", minor_time, "µs")
    
@@ -765,16 +765,15 @@ def L2_DEBUG_NTF(raw):
 
     p_payload = 0
 
-    tag = raw[p_payload:(p_payload+1)]
+    tag_len = raw[p_payload:(p_payload+2*1)]   # one octet: high nibble = Tag, low nibble = Length (JS reads it as one byte)
+    tag = tag_len[0:1]
     print("  * Tag:", tbl_tag.get(tag, 'RFU'))
-    p_payload = p_payload + 1
-
-    length = int(raw[p_payload:(p_payload+1)], 16)
-    p_payload = p_payload + 1
+    length = int(tag_len[1:2], 16)
+    p_payload = p_payload + 2*1
     
-    major_time = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+    major_time = read_le(raw, p_payload, 2)
     p_payload = p_payload + 2*2
-    minor_time = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+    minor_time = read_le(raw, p_payload, 2)
     p_payload = p_payload + 2*2
     print("  * Time:", major_time, "ms", minor_time, "µs")
 
@@ -912,7 +911,7 @@ def L2_DEBUG_NTF(raw):
                 print("    * HLTA received:", hlta)
                 
             elif(trig_type == '0C'):
-                data_len = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+                data_len = read_le(raw, p_payload, 2)
                 p_payload = p_payload + 2*2
                 data_len = min(data_len, len(raw[p_payload:]) // 2) # up to the end of the Tag's data
                 data = raw[p_payload:(p_payload+2*data_len)]
@@ -995,11 +994,11 @@ def RF_SPC_NTF(raw):
     print("  * IndexEnd:", int(raw[p_payload:(p_payload+2*1)], 16), "("+raw[p_payload:(p_payload+2*1)]+")")
     p_payload = p_payload + 2*1
     
-    print("  * RSSI:", int(raw[p_payload:(p_payload+2*1)], 16) + int(raw[(p_payload+2*1):(p_payload+2*2)], 16) * 256)
+    print("  * RSSI:", read_le(raw, p_payload, 2))
     p_payload = p_payload + 2*2
     
 
-    phase = int(raw[(p_payload+2*1):(p_payload+2*2)] + raw[p_payload:(p_payload+2*1)], 16)
+    phase = read_le(raw, p_payload, 2)
     if phase & 0x8000:
         phase = -((phase ^ 0xFFFF) + 1)
     degrees = phase * 0.25

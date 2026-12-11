@@ -1,0 +1,146 @@
+[
+ {
+  "vendor": "None",
+  "hex": "21 01 04 00 02 00 03",
+  "prev": [],
+  "note": "A: routing entry Val printed (partial) before Payload too short",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 2 (02)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Technology-based routing entry (00)\n    * Len: 3\n    * Val: \nError: Payload too short: need 3 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "61 02 04 00 01 01 03",
+  "prev": [],
+  "note": "A: RF_GET_LISTEN_MODE_ROUTING_NTF",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_GET_LISTEN_MODE_ROUTING_NTF >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 1 (01)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Protocol-based routing entry (01)\n    * Len: 3\n    * Val: \nError: Payload too short: need 3 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "61 0A 03 01 00 03",
+  "prev": [],
+  "note": "A: RF_NFCEE_DISCOVERY_REQ_NTF",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_NFCEE_DISCOVERY_REQ_NTF >>  \n  * Number Of Info Entries: 1\n\n   ~ [Info Entry_0] ~  \n    * Type: Added to list\n    * Len: 3\n    * Val: \nError: Payload too short: need 3 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0B 03 02 00 01",
+  "prev": [],
+  "note": "A: RF_PARAMETER_UPDATE_CMD",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 2 (02)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: RF Technology and Mode (coded as defined in Table 131) (00)\n  * Len: 1\n  * Val: \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 00",
+  "prev": [],
+  "note": "B: L1_DEBUG_NTF time read as one 2-octet LE value",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << L1_DEBUG_NTF >>  \nError: Payload too short: need 2 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 00",
+  "prev": [],
+  "note": "B: L2_DEBUG_NTF tag/length read as one octet",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << L2_DEBUG_NTF >>  \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 04 17 10 00 20",
+  "prev": [],
+  "note": "B: L2_DEBUG_NTF minor time truncated",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << L2_DEBUG_NTF >>  \n  * Tag: L2 EVENT\nError: Payload too short: need 2 byte(s), 1 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 3D 03 00 05 10",
+  "prev": [],
+  "note": "B: RF_SPC_NTF RSSI missing",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_SPC_NTF >>  \n  * Status: SPC_STATUS_OK (OK, phase offset updated)\n  * IndexStart: 5 (05)\n  * IndexEnd: 16 (10)\nError: Payload too short: need 2 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 3D 04 00 05 10 34",
+  "prev": [],
+  "note": "B: RF_SPC_NTF RSSI 1 of 2 octets",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_SPC_NTF >>  \n  * Status: SPC_STATUS_OK (OK, phase offset updated)\n  * IndexStart: 5 (05)\n  * IndexEnd: 16 (10)\nError: Payload too short: need 2 byte(s), 1 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 3D 06 00 05 10 34 12 56",
+  "prev": [],
+  "note": "B: RF_SPC_NTF phase 1 of 2 octets",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << RF_SPC_NTF >>  \n  * Status: SPC_STATUS_OK (OK, phase offset updated)\n  * IndexStart: 5 (05)\n  * IndexEnd: 16 (10)\n  * RSSI: 4660\nError: Payload too short: need 2 byte(s), 1 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "61 20 01 02",
+  "prev": [],
+  "note": "B: FIELD_DETECT_NTF RFU octet missing",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << FIELD_DETECT_NTF >>  \n  * Detection: 00000010 (02)\n   ~ Bit0 = RFU\n   ~ Bit1 = WupA/ReqA detected\n   ~ Bit2 = WupB/ReqB detected\n   ~ Bit3 = PollReq (typeF) detected\n   ~ Bit6 = RFU\n   ~ Bit7 = RX error detected\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 01 0E 00 11 1E 0E 00 08 00 02 FF FF 01 01 00 03",
+  "prev": [],
+  "note": "C: CORE_INIT_RSP RF interface list truncated",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << CORE_INIT_RSP >>  \n  * Status: STATUS_OK (00)\n  * NFCC Features: 111E0E00\n\n    * Octet 0: 00010001\n     ~ Active Communication Mode:       Support\n     ~ HCI Network Support:             Not implement\n     ~ Discovery Cfg Mode:              The DH is the only entity that configs the NFCC.\n     ~ Discovery Freq Cfg:              Supported in RF_DISCOVER_CMD\n\n    * Octet 1: 00011110\n     ~ Forced NFCEE routing:            Not support\n     ~ APDU Pattern based routing:      Not support\n     ~ System Code based routing:       Support\n     ~ AID based routing:               Support\n     ~ Protocol based routing:          Support\n     ~ Technology based routing:        Support\n\n    * Octet 2: 00001110\n     ~ RF Cfg in Switched Off State:    Support\n     ~ Switched On Sub-Mode States:     Support\n     ~ Switched Off State:              Support\n     ~ Battery Off State:               Not support\n\n    * Octet 3: 00000000 -- Proprietary\n\n  * Max Logical Connections: 8 (08)\n  * Max Routing Table Size: 512 (0002)\n  * Max Control Packet Payload Size: 255 (FF)\n  * Max Data Packet Payload Size of the Static HCI Connection: 255 (FF)\n  * Number of Credits of the Static HCI Connection: 1 (01)\n  * Max NFC-V RF Frame Size: 1 (0100)\n  * Number of Supported RF Interfaces: 3\n  * Supported RF Interface: \n\n   ~ [RF_IF_0] ~  \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 01 0E 00 1F 0E 02 00 0A 00 00 FF 02 FF 00 01 02",
+  "prev": [],
+  "note": "C: CORE_INIT_RSP (Nxp) RF interface list truncated",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << CORE_INIT_RSP >>  \n  * Status: STATUS_OK (00)\n  * NFCC Features: 1F0E0200\n\n    * Octet 0: 00011111\n     ~ Active Communication Mode:       Support\n     ~ HCI Network Support:             Implements as defined in [ETSI_102622]\n     ~ Discovery Cfg Mode:              RFU\n     ~ Discovery Freq Cfg:              Supported in RF_DISCOVER_CMD\n\n    * Octet 1: 00001110\n     ~ Forced NFCEE routing:            Not support\n     ~ APDU Pattern based routing:      Not support\n     ~ System Code based routing:       Not support\n     ~ AID based routing:               Support\n     ~ Protocol based routing:          Support\n     ~ Technology based routing:        Support\n\n    * Octet 2: 00000010\n     ~ RF Cfg in Switched Off State:    Not support\n     ~ Switched On Sub-Mode States:     Not support\n     ~ Switched Off State:              Support\n     ~ Battery Off State:               Not support\n\n    * Octet 3: 00000000 -- Proprietary\n\n  * Max Logical Connections: 10 (0A)\n  * Max Routing Table Size: 0 (0000)\n  * Max Control Packet Payload Size: 255 (FF)\n  * Max Data Packet Payload Size of the Static HCI Connection: 2 (02)\n  * Number of Credits of the Static HCI Connection: 255 (FF)\n  * Max NFC-V RF Frame Size: 256 (0001)\n  * Number of Supported RF Interfaces: 2\n  * Supported RF Interface: \n\n   ~ [RF_IF_0] ~  \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 04 02 01 20 02",
+  "prev": [],
+  "note": "D: NXP tolerates a missing Manufacturer Specific Information Length",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: CORE_RESET_CMD (02)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: 02\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 04 02 01 20 02",
+  "prev": [],
+  "note": "D: forum keeps it mandatory",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: CORE_RESET_CMD (02)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: 02\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "00 00 00 AA",
+  "prev": [],
+  "note": "E: HDLL-length frame with a vendor without HDLL",
+  "source": "golden_inputs/truncation.json",
+  "output": "  << HDLL >>  \nError: HDLL frames are only decoded with the NXP vendor (current: NFC Forum NCI 2.0).\n#end\n",
+  "error": null
+ }
+]

@@ -752,7 +752,8 @@ def FIELD_DETECT_NTF(raw):
 	print("   ~ Bit6 = RFU")
 	print("   ~ Bit7 = RX error detected")
 	p_payload = p_payload + 2*1
-	# RFU
+	# RFU: read (bounds-checked) and discarded, like JS r.skip(1, 'RFU')
+	raw[p_payload:(p_payload+2*1)]
 	p_payload = p_payload + 2*1
 
 	sys_code = raw[p_payload:(p_payload+2*2)]

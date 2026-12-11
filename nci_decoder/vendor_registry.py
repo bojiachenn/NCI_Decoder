@@ -5,16 +5,19 @@ class VendorPackage(NamedTuple):
     pkg_dir: str
     ctrl_module: str
     table_module: str
+    label: str   # shown in messages, e.g. "HDLL frames are only decoded with the NXP vendor (current: <label>)"
 
 
-def _package(pkg_dir):
-    return VendorPackage(pkg_dir, f"{pkg_dir}.__ctrl__", f"{pkg_dir}.__table__")
+def _package(pkg_dir, label=None):
+    # label defaults to the package dir so a newly registered vendor never shows another vendor's name;
+    # keep labels identical to Web_ver/src/core/registry.js
+    return VendorPackage(pkg_dir, f"{pkg_dir}.__ctrl__", f"{pkg_dir}.__table__", label or pkg_dir)
 
 
-DEFAULT_VENDOR_PACKAGE = _package("nfc_forum_2_0_pkg")
+DEFAULT_VENDOR_PACKAGE = _package("nfc_forum_2_0_pkg", "NFC Forum NCI 2.0")
 
 VENDOR_PACKAGES = {
-    "nxp": _package("Nxp_pkg"),
+    "nxp": _package("Nxp_pkg", "NXP (SN2x0)"),
 }
 
 

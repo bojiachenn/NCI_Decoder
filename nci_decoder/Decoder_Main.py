@@ -36,7 +36,8 @@ def reset_state(vendor):
 
 
 def NFC_NCI_DECODER(length, string, vendor, model, mode):
-	pkg = importlib.import_module(vendor_registry.resolve(vendor).ctrl_module)
+	vendor_pkg = vendor_registry.resolve(vendor)
+	pkg = importlib.import_module(vendor_pkg.ctrl_module)
 
 	raw = string.replace(" ", "").upper()
 
@@ -109,6 +110,13 @@ def NFC_NCI_DECODER(length, string, vendor, model, mode):
 
 	elif(int(first_oct_b[3:] + second_oct_b, 2) == int(length)-4): # 2 Bytes header (HDLL) + CRC16 (2 Bytes)
 		# Nxp: Host Data Link Layer (HDLL)
+		if not hasattr(pkg, "HDLL"):
+			# same output as the web decoder (decoder.js) for a vendor without HDLL support
+			print("  << HDLL >>  ", end="")
+			print(raw if mode == 1 else "")
+			print("Error: HDLL frames are only decoded with the NXP vendor (current: " + vendor_pkg.label + ").")
+			print("#end")
+			return
 		pkg.HDLL(raw, mode)
 
 	else:

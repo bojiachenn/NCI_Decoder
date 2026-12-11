@@ -42,3 +42,11 @@ def test_registering_a_new_vendor_requires_no_other_code_changes():
     # plain dict a future vendor package registers into directly.
     assert isinstance(vendor_registry.VENDOR_PACKAGES, dict)
     assert "nxp" in vendor_registry.VENDOR_PACKAGES
+
+
+def test_labels_match_web_registry():
+    # Shown in messages (e.g. HDLL with a non-NXP vendor); must equal Web_ver/src/core/registry.js labels.
+    assert vendor_registry.resolve("Nxp").label == "NXP (SN2x0)"
+    assert vendor_registry.DEFAULT_VENDOR_PACKAGE.label == "NFC Forum NCI 2.0"
+    # an unlabelled registration falls back to its own package dir, never another vendor's name
+    assert vendor_registry._package("st_pkg").label == "st_pkg"

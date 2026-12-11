@@ -70,9 +70,13 @@ def CORE_RESET_NTF(raw):
 			print("  * Manufacturer ID:", mfg_id)
 		p_payload = p_payload + 2*1
 
-		mfg_spec_info_len = raw[p_payload:(p_payload+2*1)]
-		n = int(mfg_spec_info_len, 16) if mfg_spec_info_len else 0
-		p_payload = p_payload + 2*1
+		# NCI 2.0 makes this Length mandatory; NXP NFCCs may omit it, so it is tolerated here
+		# (same as JS `r.done ? 0 : ...`). The forum package keeps it mandatory.
+		if p_payload >= len(raw):
+			n = 0
+		else:
+			n = int(raw[p_payload:(p_payload+2*1)], 16)
+			p_payload = p_payload + 2*1
 		if(n >= 5):
 			print("  * Model ID: "+raw[p_payload:(p_payload+2*1)])
 			p_payload = p_payload + 2*1

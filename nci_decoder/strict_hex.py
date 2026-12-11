@@ -35,3 +35,10 @@ def peek(s, start, n=1):
 	"""Look at the next n octets without a bounds check (mirrors JS Reader.peekHex):
 	for values that are only inspected, not consumed as a field."""
 	return str.__getitem__(s, slice(start, start + 2 * n))
+
+
+def read_le(raw, start, n):
+	"""Read n octets as one little-endian integer (one bounds-checked read of all n
+	octets, like JS Reader.uintLE / u16le), instead of slicing the bytes one by one."""
+	octets = raw[start:start + 2 * n]
+	return int("".join(octets[i:i + 2] for i in range(2 * n - 2, -2, -2)), 16)

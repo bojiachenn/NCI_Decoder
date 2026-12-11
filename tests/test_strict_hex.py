@@ -79,3 +79,55 @@ def test_hdll_truncated_payload_still_prints_crc():
 def test_peeked_sub_command_id_does_not_raise():
 	# OPTIONAL_CMD only peeks at the Test ID; an empty payload is not an error
 	assert decode_lines("2F 3F 00", vendor="Nxp") == ["  << OPTIONAL_CMD >>  ", "#end"]
+
+
+# --- read_le / parity with the web decoder's read granularity (fuzz_parity.py) ---
+
+from strict_hex import read_le
+
+
+def test_read_le_reads_all_octets_at_once():
+	assert read_le(StrictHex("3412"), 0, 2) == 0x1234
+	assert read_le(StrictHex("AA785634"), 2, 3) == 0x345678
+	with pytest.raises(PayloadTooShort) as e:
+		read_le(StrictHex("AA34"), 2, 2)
+	assert str(e.value) == "Payload too short: need 2 byte(s), 1 left"   # not "need 1" for the high byte
+
+
+def test_tlv_value_printed_before_payload_too_short():
+	# A: like JS (peekHex then sub-reader), the partial Val line comes before the error
+	assert decode_lines("21 01 04 00 02 00 03")[-3:] == [
+		"    * Val: ", "Error: Payload too short: need 3 byte(s), 0 left", "#end"]
+
+
+@pytest.mark.parametrize("hex_str, error", [
+	("6F 35 00", "need 2 byte(s), 0 left"),               # L1_DEBUG_NTF: 2-octet LE time
+	("6F 36 00", "need 1 byte(s), 0 left"),               # L2_DEBUG_NTF: tag/length is one octet
+	("6F 3D 04 00 05 10 34", "need 2 byte(s), 1 left"),   # RF_SPC_NTF: RSSI is one 2-octet read
+	("61 20 01 02", "need 1 byte(s), 0 left"),            # FIELD_DETECT_NTF: RFU octet is read
+])
+def test_read_granularity_matches_web(hex_str, error):
+	# B
+	assert decode_lines(hex_str, vendor="Nxp")[-2:] == ["Error: Payload too short: " + error, "#end"]
+
+
+def test_core_init_rsp_rf_interface_list_is_bounds_checked():
+	# C: used to raise ValueError (int('', 16)) on the sub-string
+	assert decode_lines("40 01 0E 00 11 1E 0E 00 08 00 02 FF FF 01 01 00 03")[-3:] == [
+		"   ~ [RF_IF_0] ~  ", "Error: Payload too short: need 1 byte(s), 0 left", "#end"]
+
+
+def test_nxp_core_reset_ntf_tolerates_missing_mfg_info_length():
+	# D: NXP only (JS: r.done ? 0 : ...); the forum package keeps the field mandatory
+	assert decode_lines("60 00 04 02 01 20 02", vendor="Nxp")[-2:] == ["  * Manufacturer ID: 02", "#end"]
+	assert decode_lines("60 00 04 02 01 20 02", vendor="None")[-2:] == [
+		"Error: Payload too short: need 1 byte(s), 0 left", "#end"]
+
+
+def test_hdll_frame_with_vendor_without_hdll():
+	# E: used to raise AttributeError
+	assert decode_lines("00 00 00 AA", vendor="None") == [
+		"  << HDLL >>  ",
+		"Error: HDLL frames are only decoded with the NXP vendor (current: NFC Forum NCI 2.0).",
+		"#end",
+	]
