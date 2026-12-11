@@ -1,0 +1,362 @@
+[
+ {
+  "vendor": "None",
+  "hex": "00 00 02 01 02",
+  "prev": [],
+  "note": "DATA: Conn ID 0 (static RF), credits 0"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "01 01 02 01 02",
+  "prev": [],
+  "note": "DATA: Conn ID 1 (static HCI), credits 1"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "05 03 02 01 02",
+  "prev": [],
+  "note": "DATA: dynamic Conn ID 5, credits 3"
+ },
+ {
+  "vendor": "None",
+  "hex": "30 00 01 01",
+  "prev": [],
+  "note": "CMD with PBF = 1 (CORE_RESET_CMD segment)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "01F6C0000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F457EA",
+  "prev": [],
+  "note": "HDLL DL_SEC_WRITE first frame (len 502)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "0314C1000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738393A3B3C3D3E3F404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F707172737475767778797A7B7C7D7E7F808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9FA0A1A2A3A4A5A6A7A8A9AAABACADAEAFB0B1B2B3B4B5B6B7B8B9BABBBCBDBEBFC0C1C2C3C4C5C6C7C8C9CACBCCCDCECFD0D1D2D3D4D5D6D7D8D9DADBDCDDDEDFE0E1E2E3E4E5E6E7E8E9EAEBECEDEEEFF0F1F2F3F4F5F6F7F8F9FAFBFCFDFEFF000102030405060708090A0B0C0D0E0F101112859E",
+  "prev": [],
+  "note": "HDLL DL_CERT_FRAME (len 788)"
+ },
+ {
+  "vendor": "None",
+  "hex": "40 01 15 00 13 1E 0E 00 08 00 02 FF FF 01 01 00 03 01 00 02 00 03 01 01",
+  "prev": [],
+  "note": "CORE_INIT_RSP: Discovery Cfg Mode 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 01 13 00 1F 0E 02 00 0F 00 00 FF 02 FF 00 01 02 02 00 03 01 00",
+  "prev": [],
+  "note": "CORE_INIT_RSP (Nxp): Max Logical Connections 0F"
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 02 01 00",
+  "prev": [],
+  "note": "CORE_SET_CONFIG_CMD: CON_DISCOVERY_PARAM polling disabled"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 02 01 00",
+  "prev": [],
+  "note": "CORE_SET_CONFIG_CMD (Nxp): CON_DISCOVERY_PARAM polling disabled"
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 03 01 02 00",
+  "prev": [],
+  "note": "CORE_SET_CONFIG_CMD: parameter with Len 0"
+ },
+ {
+  "vendor": "None",
+  "hex": "61 09 03 C0 10 00",
+  "prev": [],
+  "note": "RF_NFCEE_ACTION_NTF: RFU trigger, no supporting data"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 02 04 00 01 A1 0F",
+  "prev": [],
+  "note": "CORE_SET_CONFIG_RSP: A1xx parameter ID"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 0B 00 01 A0 0D 06 01 4F FF FF FF FF",
+  "prev": [],
+  "note": "RF_TRANSITION_CFG: register 4F (TX2)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 07 00 01 A0 0D 02 01 AB",
+  "prev": [],
+  "note": "RF_TRANSITION_CFG: register AB without value"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40032F0001A0682A000000000000000000A01003E803000000000000000000000000000000000000000000007C0100000000",
+  "prev": [],
+  "note": "RF_LPCD_CFG: bit5 set, bit3 clear (no retry poll)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 0D 00 01 A0 AF 08 00 00 00 14 0F 00 00 14",
+  "prev": [],
+  "note": "Card Mode Cfg: DLMA AB off, F on"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 09 00 01 A0 CB 04 01 00 00 00",
+  "prev": [],
+  "note": "SWP_TS1_HIGHV: tiny time-out printed in exponent form"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 11 00 01 A0 9E 0C 0C 00 01 64 00 C8 00 32 2C 01 F4 01",
+  "prev": [],
+  "note": "RX_CTRL_CFG: RSSI 0.125 mV, a .xx5 tie rounded half-to-even"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 1E 01 01",
+  "prev": [],
+  "note": "SYSTEM_ESE_POWER_CYCLE_RSP: status 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 1E 01 03",
+  "prev": [],
+  "note": "SYSTEM_ESE_POWER_CYCLE_RSP: forbidden status"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 1C 01 01",
+  "prev": [],
+  "note": "LOW_POWER_TAG_REMOVAL_RSP: status 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 1C 01 09",
+  "prev": [],
+  "note": "LOW_POWER_TAG_REMOVAL_RSP: status 09"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 21 01 01",
+  "prev": [],
+  "note": "FLUSH_SRAM_AO_TO_FLASH_RSP: status 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 21 01 06",
+  "prev": [],
+  "note": "FLUSH_SRAM_AO_TO_FLASH_RSP: status 06"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 21 01 09",
+  "prev": [],
+  "note": "FLUSH_SRAM_AO_TO_FLASH_RSP: status 09"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 14 04 01 02 34 12",
+  "prev": [],
+  "note": "RF_GET_TRANSITION_RSP: status 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 14 04 06 02 34 12",
+  "prev": [],
+  "note": "RF_GET_TRANSITION_RSP: status 06"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 30 01 05",
+  "prev": [],
+  "note": "TEST_PRBS_RSP: status 05"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 30 01 06",
+  "prev": [],
+  "note": "TEST_PRBS_RSP: status 06"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 30 01 09",
+  "prev": [],
+  "note": "TEST_PRBS_RSP: status 09"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "2F 30 06 00 00 02 01 01 00",
+  "prev": [],
+  "note": "TEST_PRBS_CMD: Type F, bitrate 01"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "2F 30 06 00 00 05 02 01 00",
+  "prev": [],
+  "note": "TEST_PRBS_CMD: RFU technology, bitrate 02"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "2F 30 06 00 00 03 03 01 00",
+  "prev": [],
+  "note": "TEST_PRBS_CMD: bitrate 03"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 3E 02 00 00",
+  "prev": [],
+  "note": "TEST_SWP_NTF: power mode 00 (no SIMVCC)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 0A 10 00 20 00 01 02 03 04 81 AA",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: TX event with extra debug data (6 octets)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 07 10 00 20 00 01 23 92",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: CLIF state 92"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 07 10 00 20 00 01 23 22",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: CLIF state 22"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 07 10 00 20 00 01 23 B1",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: CLIF state B1"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 0A 19 10 00 20 00 01 02 03 04 81",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: L2 event, TX (length 9)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 08 17 10 00 20 00 01 23 05",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CLIF state 05"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 08 17 10 00 20 00 01 23 35",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CLIF state 35"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 08 17 10 00 20 00 01 23 22",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CLIF state 22"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 08 17 10 00 20 00 01 23 92",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CLIF state 92"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 08 17 10 00 20 00 01 23 B1",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CLIF state B1"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 0D 4C 10 00 20 00 01 02 03 04 07 00 00 AA",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: FeliCa RSP with extra data (length 12)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 07 A6 10 00 20 00 03 09",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA CLT_CMD, CLT_HALT"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 09 A8 10 00 20 00 05 02 AA BB",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA CLT_DATA_TX"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 09 A8 10 00 20 00 07 52 04 00",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA ATQA_SENT after WUPA"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 07 A6 10 00 20 00 0D 01",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA trigger without decoded extra data"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "00 04 02 01 02",
+  "prev": [],
+  "note": "DATA header with RFU bits set in octet 1"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 05 00 01 02 01 00",
+  "prev": [],
+  "note": "CORE_GET_CONFIG_RSP (Nxp): CON_DISCOVERY_PARAM polling disabled"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 09 10 00 20 00 01 02 03 04 81",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: TX event without extra data (5 octets)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 06 16 10 00 20 00 81",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: L2 event with an unlisted length (6)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 0C 4B 10 00 20 00 01 02 03 04 07 00 00",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: FeliCa RSP without extra data (length 11)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 07 A6 10 00 20 00 03 01",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA CLT_CMD, other type"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 36 09 A8 10 00 20 00 07 00 04 00",
+  "prev": [],
+  "note": "L2_DEBUG_NTF: CMA ATQA_SENT, other request type"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 11 00 01 A0 9E 0C 0C 00 03 64 00 C8 00 32 2C 01 F4 01",
+  "prev": [],
+  "note": "RX_CTRL_CFG: RSSI 0.375 mV, a .xx5 tie rounded up to even"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 0D 00 01 A0 09 08 00 00 E8 89 04 23 C7 8A",
+  "prev": [],
+  "note": "TO_BEFORE_STDBY_CFG: 10^19 ms, printed as 1e+16 s"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "6F 35 06 10 00 20 00 01 23",
+  "prev": [],
+  "note": "L1_DEBUG_NTF: neither RSSI nor DLMA (2 octets left)"
+ }
+]
