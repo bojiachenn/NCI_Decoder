@@ -65,6 +65,7 @@ test('fuzz parity: JS side', () => {
 """
 
 JS_NOT_FOUND = "Error: control code not found"  # decoder.js, unknown GID/OID/MT
+PY_NOT_FOUND = "<< ERROR_NOT_FOUND >>"           # Decoder_Main.py, printed only when the dispatch lookup fails
 
 CONFIG = """export default { test: { include: ['fuzz_out/*.vt.js'], globals: true } };
 """
@@ -149,6 +150,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--show", type=int, default=0, help="print the first N mismatches as diffs")
     args = ap.parse_args()
+    # decoder output contains non-cp950 characters (e.g. "µ"); don't crash --show when piped on Windows
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
     os.makedirs(OUT, exist_ok=True)
     cases = gen_cases()
@@ -165,8 +168,9 @@ def main():
             stats["js_throws"] += 1
             bad.append({"case": c, "py": p, "js": j, "kind": "js_throws"})
         elif p["error"]:
-            # expected only if the web decoder also says "not found" for this command
-            not_found = p["error"].startswith("KeyError") and JS_NOT_FOUND in j["output"]
+            # expected only for a dispatch miss in both decoders (not a KeyError inside a handler)
+            not_found = (p["error"].startswith("KeyError") and PY_NOT_FOUND in p["output"]
+                         and JS_NOT_FOUND in j["output"])
             kind = "py_keyerror" if not_found else "py_raises_other"
             stats[kind] += 1
             if kind != "py_keyerror":
