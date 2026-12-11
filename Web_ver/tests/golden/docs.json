@@ -284,7 +284,7 @@
   "hex": "40 02 04 09 02 A0 15",
   "prev": [],
   "source": "Docs/nxp/NCI_Core.md",
-  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_INVALID_PARAM (09)\n  * Number of Params: 2\n  * Set Param ID:\n    * ID 0: DEFAULT_POWER (A015)\n    * ID 1: RFU ()\n#end\n",
+  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_INVALID_PARAM (09)\n  * Number of Params: 2\n  * Set Param ID:\n    * ID 0: DEFAULT_POWER (A015)\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
   "error": null
  },
  {

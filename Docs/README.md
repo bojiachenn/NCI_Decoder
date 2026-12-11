@@ -58,6 +58,7 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 
 ## 解碼流程（`nci_decoder/Decoder_Main.py` → `NFC_NCI_DECODER`）
 
+0. 輸入檢查：不是偶數長度的 hex → `Error: NCI raw data invalid (not an even-length hex string)`；不足 3 bytes → `Error: Unknown raw data!`（都不印 `#end`）。
 1. `vendor_registry.resolve(vendor)` 取得 package：`"Nxp"`（不分大小寫）→ `Nxp_pkg`，其他 → `nfc_forum_2_0_pkg`。
 2. 解析 Octet 0 → MT / PBF / GID，Octet 1 → OID，Octet 2 → Payload Length。
 3. 若 `Payload Length == 封包總長 - 3`：
@@ -66,7 +67,9 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 4. 否則若符合 NXP HDLL 長度規則（13-bit frame length == 封包總長 - 4）→ `pkg.HDLL(raw, mode)`，見 [nxp/HDLL.md](nxp/HDLL.md)。
 5. 都不符合 → `Error: Unknown raw data!`。
 
-每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `NFC_table.tbl_xxx.get(value, "RFU")` 查表，查不到的值顯示 `RFU`。
+每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查表（先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
+
+handler 收到的 payload 是 `StrictHex`（`nci_decoder/strict_hex.py`）：讀取超過封包尾端時不再印空欄位或丟 `ValueError`，而是停止解析並印 `Error: Payload too short: need <k> byte(s), <r> left`，接著照常印 `#end`（HDLL 會先印 CRC 再 `#end`）。網頁版輸出相同。另有欄位名稱版本 `* Error: <結構名稱>: Payload too short: need <k> byte(s) for <欄位>, <r> left`，用在以宣告長度為界的子結構（見 [nfc_forum_2_0/RF_Management.md](nfc_forum_2_0/RF_Management.md)），印完會繼續解析下一個欄位。
 
 ## 參考
 

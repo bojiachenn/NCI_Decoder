@@ -1808,7 +1808,7 @@
   "hex": "60 00 08 02 01 20 02 05 01 02 03",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: CORE_RESET_CMD (02)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: 02\n  * Model ID: 01\n  * Hw Ver nb: 02\n  * ROM Code Ver nb: 03\n  * FLASH Ver: \nError: Payload error!!\n  Packet Len: 11 Octet(s)\n  Payload Len: 8 Octet(s)\n  Check Len: 10.0 Octet(s)\n#end\n",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: CORE_RESET_CMD (02)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: 02\n  * Model ID: 01\n  * Hw Ver nb: 02\n  * ROM Code Ver nb: 03\nError: Payload too short: need 2 byte(s), 0 left\n#end\n",
   "error": null
  },
  {
@@ -1816,8 +1816,8 @@
   "hex": "20 03 00",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_CMD >>  \n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << CORE_GET_CONFIG_CMD >>  \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",
@@ -1832,7 +1832,7 @@
   "hex": "20 03 03 02 A1 0F",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_CMD >>  \n  * Number of Params: 2\n  * Get Param ID:\n    * Register: ULPDET_CFG (A10F)\n    * ID 1: RFU ()\nError: Payload error!!\n  Packet Len: 6 Octet(s)\n  Payload Len: 3 Octet(s)\n  Check Len: 4.0 Octet(s)\n#end\n",
+  "output": "  << CORE_GET_CONFIG_CMD >>  \n  * Number of Params: 2\n  * Get Param ID:\n    * Register: ULPDET_CFG (A10F)\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
   "error": null
  },
  {
@@ -1856,7 +1856,7 @@
   "hex": "40 02 04 09 02 A0 15",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_INVALID_PARAM (09)\n  * Number of Params: 2\n  * Set Param ID:\n    * ID 0: DEFAULT_POWER (A015)\n    * ID 1: RFU ()\n#end\n",
+  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_INVALID_PARAM (09)\n  * Number of Params: 2\n  * Set Param ID:\n    * ID 0: DEFAULT_POWER (A015)\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
   "error": null
  },
  {
@@ -2448,8 +2448,8 @@
   "hex": "20 02 13 06 A1 01 1E A2 01 19 80 01 01 08 01 01 11 01 01 19 01 01",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 6\n\n   ~ [Param_0] ~  \n    * Register: RFU (A101)\n    * Len: 30\n    * Val: A20119800101080101110101190101\n\n   ~ [Param_1] ~  \n    * ID: RFU ()\n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 6\n\n   ~ [Param_0] ~  \n    * Register: RFU (A101)\n    * Len: 30\nError: Payload too short: need 30 byte(s), 15 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",

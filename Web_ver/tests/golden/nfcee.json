@@ -172,23 +172,23 @@
   "hex": "62 00 0D 10 00 01 02 01 02 05 01 02 03 04 05 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 5\n    * Val: 0102030405\n      * PMm: 0102030405\n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 5\n    * Val: 0102030405\nError: Payload too short: need 8 byte(s), 5 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "None",
   "hex": "62 00 0B 10 00 01 03 01 04 03 00 10 00 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 3\n    * Val: 001000\n      * NDEF max size: 4096 Bytes (001000)\n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 3\n    * Val: 001000\nError: Payload too short: need 4 byte(s), 3 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "None",
   "hex": "62 00 11 10 00 01 02 01 02 09 01 02 03 04 05 06 07 08 01 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 9\n    * Val: 010203040506070801\n      * PMm: 0102030405060708\n      * Number of Entries: 1\n       ~ [Entry_0] ~   \n        * System Code: \n        * Idm: \n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 9\n    * Val: 010203040506070801\n      * PMm: 0102030405060708\n      * Number of Entries: 1\n       ~ [Entry_0] ~   \nError: Payload too short: need 2 byte(s), 0 left\n#end\n",
   "error": null
  },
  {
@@ -204,16 +204,16 @@
   "hex": "62 00 08 10 00 00 02 00 05 11 22",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 2\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Hardware / Registration Identification (00)\n    * Len: 5\n    * Val: 1122\n\n   ~ [NFCEE Info TLV_1] ~  \n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 2\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Hardware / Registration Identification (00)\n    * Len: 5\nError: Payload too short: need 5 byte(s), 2 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "None",
   "hex": "62 00 03 10 00 02",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 2\n  * Supported NFCEE Protocols: RFU (), RFU (), \n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 2\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "None",
@@ -316,8 +316,8 @@
   "hex": "42 00 01 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_RSP >>  \n  * Status: STATUS_OK (00)\n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_RSP >>  \n  * Status: STATUS_OK (00)\nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "None",
@@ -412,8 +412,8 @@
   "hex": "62 00 0B 10 00 01 03 01 04 03 00 10 00 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10 NFCEE_NDEF (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 3\n    * Val: 001000\n      * NDEF max size: 4096 Bytes (001000)\n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10 NFCEE_NDEF (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 3\n    * Val: 001000\nError: Payload too short: need 4 byte(s), 3 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",

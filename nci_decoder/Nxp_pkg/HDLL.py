@@ -1,3 +1,5 @@
+from strict_hex import peek
+
 def crc16_ccitt_false(hex_str):
     """CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection, xorout 0)
     over a hex string; returns 4 uppercase hex chars."""
@@ -150,7 +152,7 @@ def DL_OK(len, raw, pre_op):
 
     elif(pre_op == 'F2'):
         tbl_ssta = {'00': 'closed', '01': 'open', '02': 'locked'}
-        ssta = raw[p_payload:(p_payload+2*1)]
+        ssta = peek(raw, p_payload)   # Session State is not bounds-checked (JS: peekHex)
         print("  * Session State:", tbl_ssta.get(ssta, "RFU ("+ssta+")"))
         p_payload = p_payload + 2*3
 
@@ -166,13 +168,14 @@ def DL_OK(len, raw, pre_op):
         code_num = int(raw[p_payload:(p_payload+2*1)], 16)
         # print("  * Nb of code sections:", code_num, "("+raw[p_payload:(p_payload+2*1)]+")")
         p_payload = p_payload + 2*2
-        check_1to8 = raw[(p_payload+2*3):(p_payload+2*4)]
+        crc_status = raw[p_payload:(p_payload+2*4)]   # 4 octets, little-endian: octet 3 = sections 1..8
+        check_1to8 = crc_status[6:8]
         print("  * CRC check for sections  1 to  8:", check_1to8)
-        check_9to16 = raw[(p_payload+2*2):(p_payload+2*3)]
+        check_9to16 = crc_status[4:6]
         print("  *                         9 to 16:", check_9to16)
-        check_17to24 = raw[(p_payload+2*1):(p_payload+2*2)]
+        check_17to24 = crc_status[2:4]
         print("  *                        17 to 24:", check_17to24)
-        check_25to32 = raw[p_payload:(p_payload+2*1)]
+        check_25to32 = crc_status[0:2]
         print("  *                        25 to 32:", check_25to32)
         crc_check_status = bin(int(check_1to8, 16))[2::].zfill(8) + bin(int(check_9to16, 16))[2::].zfill(8) + bin(int(check_17to24, 16))[2::].zfill(8) + bin(int(check_25to32, 16))[2::].zfill(8)
         p_payload = p_payload + 2*4

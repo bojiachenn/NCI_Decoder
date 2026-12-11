@@ -16,7 +16,7 @@
    "00 04 F1 00 00 00 6E EF"
   ],
   "source": "golden_inputs/nxp_hdll.json",
-  "output": "  << Nxp HDLL: DL_OK >>  \n  * HDLL RSP: DL_STATUS_OK\n  * HW version: 00\n  * ROM code: 00\n  * Model ID: 00\n  * FW version: \n  * Internal FW build revision: \n  * Chip version: \n  * Chip Life Cycle: \n  * Certificate version: \n  * CRC: 8716 (CRC-16-CCITT-FALSE)\n\nError: Payload error!!\n  check: 15 Octet(s)\n  Packet Len: 8.0 Octet(s)\n  Frame Len: 4 Octet(s)\n#end\n",
+  "output": "  << Nxp HDLL: DL_OK >>  \n  * HDLL RSP: DL_STATUS_OK\n  * HW version: 00\n  * ROM code: 00\n  * Model ID: 00\nError: Payload too short: need 2 byte(s), 0 left\n  * CRC: 8716 (CRC-16-CCITT-FALSE)\n#end\n",
   "error": null
  },
  {
@@ -107,8 +107,8 @@
    "00 04 E0 00 00 00 03 FC"
   ],
   "source": "golden_inputs/nxp_hdll.json",
-  "output": "  << Nxp HDLL: DL_OK >>  \n  * HDLL RSP: DL_STATUS_OK\n  * CRC check for sections  1 to  8: \n  *                         9 to 16: \n  *                        17 to 24: \n  *                        25 to 32: \n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << Nxp HDLL: DL_OK >>  \n  * HDLL RSP: DL_STATUS_OK\nError: Payload too short: need 4 byte(s), 0 left\n  * CRC: 8716 (CRC-16-CCITT-FALSE)\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",
@@ -195,7 +195,7 @@
    "00 04 F1 00 00 00 6E EF"
   ],
   "source": "golden_inputs/nxp_hdll.json",
-  "output": "  << Nxp HDLL: DL_OK >>  \n  * Chunk: 1\n  * HDLL RSP: DL_STATUS_OK\n  * HW version: \n  * ROM code: \n  * Model ID: \n  * FW version: \n  * Internal FW build revision: \n  * Chip version: \n  * Chip Life Cycle: \n  * Certificate version: \n  * CRC: 796B (CRC-16-CCITT-FALSE)\n\nError: Payload error!!\n  check: 15 Octet(s)\n  Packet Len: 5.0 Octet(s)\n  Frame Len: 1 Octet(s)\n#end\n",
+  "output": "  << Nxp HDLL: DL_OK >>  \n  * Chunk: 1\n  * HDLL RSP: DL_STATUS_OK\nError: Payload too short: need 1 byte(s), 0 left\n  * CRC: 796B (CRC-16-CCITT-FALSE)\n#end\n",
   "error": null
  }
 ]

@@ -83,7 +83,7 @@ export function decodePacket(hexInput, ctx, mode = 2) {
     try {
       h.fn(r, out, ctx);
     } catch (e) {
-      out.error(`Error: ${e instanceof DecodeError ? e.message : `${e.name}: ${e.message}`}`);
+      out.error(`Error: ${e instanceof DecodeError ? (e.packetMessage ?? e.message) : `${e.name}: ${e.message}`}`);
       res.exception = e;
       return res;
     }
@@ -116,7 +116,7 @@ export function decodePacket(hexInput, ctx, mode = 2) {
       }
     } catch (e) {
       res.title = res.title || 'Nxp HDLL';
-      out.error(`Error: ${e instanceof DecodeError ? e.message : `${e.name}: ${e.message}`}`);
+      out.error(`Error: ${e instanceof DecodeError ? (e.packetMessage ?? e.message) : `${e.name}: ${e.message}`}`);
       res.exception = e;
     }
     return res;

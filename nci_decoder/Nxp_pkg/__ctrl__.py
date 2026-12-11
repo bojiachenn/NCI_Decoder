@@ -3,6 +3,7 @@ from Nxp_pkg import RF_Management
 from Nxp_pkg import NFCEE_Management
 from Nxp_pkg import Proprietary
 from Nxp_pkg import HDLL
+from strict_hex import StrictHex, PayloadTooShort
 
 HDLL_CMD = '00'
 
@@ -148,7 +149,11 @@ def HDLL(raw, mode):
 		print("Error: unknown HDLL op code "+op_code+", raw: "+raw)
 		check = None
 	else:
-		check = handler(frame_len, msg, HDLL_CMD)
+		try:
+			check = handler(frame_len, StrictHex(msg), HDLL_CMD)
+		except PayloadTooShort as e:
+			print(f"Error: {e}")
+			check = None
 	# print("  * Frame Len:", frame_len)
 	# print("  * Op Code:", op_code)
 	# print("  * Payload:", msg)

@@ -5,13 +5,13 @@
 // decoder.js prints the title "Nxp HDLL: <name>" and "#end"; frame() prints the rest.
 // Python global HDLL_CMD (op code of the previous frame, initially '00') -> ctx.state.HDLL_CMD.
 //
-// Bug fixes vs Python (see tests/known_diffs/nxp_hdll.json):
+// Bug fixes vs the original Python (Python now matches - tests/known_diffs is empty since 2026-12):
 //   * chunk bit was compared with '01' (one-char string) -> "* Chunk:" never printed.
 //   * unknown op code raised KeyError -> now an error line.
 //   * CRC was only echoed -> additionally verified (CRC-16-CCITT-FALSE); a mismatch adds a line.
 //   * handlers reading past the payload (e.g. DL_OK after E0 with a 3-byte payload raised
 //     ValueError) -> "Error: Payload too short ..." line, CRC still printed.
-// The first three are now fixed in Python too. Round-2 fixes (Python + JS): unknown Session
+// All four are now fixed in Python too (the last via nci_decoder/strict_hex.py). Round-2 fixes (Python + JS): unknown Session
 // State -> "RFU (xx)"; DL_OK after DL_CHECK_INTEGRITY also prints code-only section rows.
 import { Reader, DecodeError } from '../../core/reader.js';
 
@@ -194,7 +194,7 @@ function frame(raw, out, ctx) {
       ops[name](r, out, frameLen, ctx.state.HDLL_CMD);
     } catch (e) {
       if (!(e instanceof DecodeError)) throw e;
-      out.error(`Error: ${e.message}`);
+      out.error(`Error: ${e.packetMessage ?? e.message}`);
       handlerError = true;
     }
   }

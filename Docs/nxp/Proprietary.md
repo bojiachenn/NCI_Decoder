@@ -50,7 +50,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x00 / CMD |
-| Handler | [`Proprietary.py:15`](../../nci_decoder/Nxp_pkg/Proprietary.py#L15) `CORE_SET_POWER_MODE_CMD` |
+| Handler | [`Proprietary.py:16`](../../nci_decoder/Nxp_pkg/Proprietary.py#L16) `CORE_SET_POWER_MODE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -80,7 +80,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x00 / RSP |
-| Handler | [`Proprietary.py:46`](../../nci_decoder/Nxp_pkg/Proprietary.py#L46) `CORE_SET_POWER_MODE_RSP` |
+| Handler | [`Proprietary.py:47`](../../nci_decoder/Nxp_pkg/Proprietary.py#L47) `CORE_SET_POWER_MODE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -101,7 +101,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x01 / CMD |
-| Handler | [`Proprietary.py:60`](../../nci_decoder/Nxp_pkg/Proprietary.py#L60) `SET_NFC_SERVICE_STATUS_CMD` |
+| Handler | [`Proprietary.py:61`](../../nci_decoder/Nxp_pkg/Proprietary.py#L61) `SET_NFC_SERVICE_STATUS_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -122,7 +122,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x01 / RSP |
-| Handler | [`Proprietary.py:79`](../../nci_decoder/Nxp_pkg/Proprietary.py#L79) `SET_NFC_SERVICE_STATUS_RSP` |
+| Handler | [`Proprietary.py:80`](../../nci_decoder/Nxp_pkg/Proprietary.py#L80) `SET_NFC_SERVICE_STATUS_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -143,7 +143,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x02 / CMD |
-| Handler | [`Proprietary.py:93`](../../nci_decoder/Nxp_pkg/Proprietary.py#L93) `NCI_PROPRIETARY_ACT_CMD` |
+| Handler | [`Proprietary.py:94`](../../nci_decoder/Nxp_pkg/Proprietary.py#L94) `NCI_PROPRIETARY_ACT_CMD` |
 
 ### Payload 格式
 無 payload（印出置中的 `(Empty)`）。
@@ -162,7 +162,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x02 / RSP |
-| Handler | [`Proprietary.py:106`](../../nci_decoder/Nxp_pkg/Proprietary.py#L106) `NCI_PROPRIETARY_ACT_RSP` |
+| Handler | [`Proprietary.py:107`](../../nci_decoder/Nxp_pkg/Proprietary.py#L107) `NCI_PROPRIETARY_ACT_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -192,7 +192,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x04 / NTF |
-| Handler | [`Proprietary.py:127`](../../nci_decoder/Nxp_pkg/Proprietary.py#L127) `APDU_LOGGING_NTF` |
+| Handler | [`Proprietary.py:128`](../../nci_decoder/Nxp_pkg/Proprietary.py#L128) `APDU_LOGGING_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -232,7 +232,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x14 / CMD |
-| Handler | [`Proprietary.py:185`](../../nci_decoder/Nxp_pkg/Proprietary.py#L185) `RF_GET_TRANSITION_CMD` |
+| Handler | [`Proprietary.py:186`](../../nci_decoder/Nxp_pkg/Proprietary.py#L186) `RF_GET_TRANSITION_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -255,7 +255,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x14 / RSP |
-| Handler | [`Proprietary.py:204`](../../nci_decoder/Nxp_pkg/Proprietary.py#L204) `RF_GET_TRANSITION_RSP` |
+| Handler | [`Proprietary.py:205`](../../nci_decoder/Nxp_pkg/Proprietary.py#L205) `RF_GET_TRANSITION_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -283,7 +283,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x17 / NTF |
-| Handler | [`Proprietary.py:231`](../../nci_decoder/Nxp_pkg/Proprietary.py#L231) `WTX_NTF` |
+| Handler | [`Proprietary.py:232`](../../nci_decoder/Nxp_pkg/Proprietary.py#L232) `WTX_NTF` |
 
 ### Payload 格式
 無 payload（表示 RF 通訊處於長時間 WTX(RTOX) REQ/RESP 交換）。
@@ -302,7 +302,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1C / CMD |
-| Handler | [`Proprietary.py:245`](../../nci_decoder/Nxp_pkg/Proprietary.py#L245) `LOW_POWER_TAG_REMOVAL_CMD` |
+| Handler | [`Proprietary.py:246`](../../nci_decoder/Nxp_pkg/Proprietary.py#L246) `LOW_POWER_TAG_REMOVAL_CMD` |
 
 ### Payload 格式
 無 payload（啟動 low power tag removal detection）。
@@ -321,7 +321,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1C / RSP |
-| Handler | [`Proprietary.py:258`](../../nci_decoder/Nxp_pkg/Proprietary.py#L258) `LOW_POWER_TAG_REMOVAL_RSP` |
+| Handler | [`Proprietary.py:259`](../../nci_decoder/Nxp_pkg/Proprietary.py#L259) `LOW_POWER_TAG_REMOVAL_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -346,7 +346,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1C / NTF |
-| Handler | [`Proprietary.py:276`](../../nci_decoder/Nxp_pkg/Proprietary.py#L276) `LOW_POWER_TAG_REMOVAL_NTF` |
+| Handler | [`Proprietary.py:277`](../../nci_decoder/Nxp_pkg/Proprietary.py#L277) `LOW_POWER_TAG_REMOVAL_NTF` |
 
 ### Payload 格式
 無 payload（通知 host 先前偵測到的 target 已離開 NFCC 感應範圍）。印 `(Empty)`，回傳 0。
@@ -368,7 +368,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1E / CMD |
-| Handler | [`Proprietary.py:290`](../../nci_decoder/Nxp_pkg/Proprietary.py#L290) `SYSTEM_ESE_POWER_CYCLE_CMD` |
+| Handler | [`Proprietary.py:291`](../../nci_decoder/Nxp_pkg/Proprietary.py#L291) `SYSTEM_ESE_POWER_CYCLE_CMD` |
 
 ### Payload 格式
 無 payload（要求重置 eSE）。
@@ -387,7 +387,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1E / RSP |
-| Handler | [`Proprietary.py:303`](../../nci_decoder/Nxp_pkg/Proprietary.py#L303) `SYSTEM_ESE_POWER_CYCLE_RSP` |
+| Handler | [`Proprietary.py:304`](../../nci_decoder/Nxp_pkg/Proprietary.py#L304) `SYSTEM_ESE_POWER_CYCLE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -408,7 +408,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1F / CMD |
-| Handler | [`Proprietary.py:321`](../../nci_decoder/Nxp_pkg/Proprietary.py#L321) `COLD_RESET_CMD` |
+| Handler | [`Proprietary.py:322`](../../nci_decoder/Nxp_pkg/Proprietary.py#L322) `COLD_RESET_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -432,7 +432,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1F / RSP |
-| Handler | [`Proprietary.py:335`](../../nci_decoder/Nxp_pkg/Proprietary.py#L335) `COLD_RESET_RSP` |
+| Handler | [`Proprietary.py:336`](../../nci_decoder/Nxp_pkg/Proprietary.py#L336) `COLD_RESET_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -453,7 +453,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x1F / NTF |
-| Handler | [`Proprietary.py:349`](../../nci_decoder/Nxp_pkg/Proprietary.py#L349) `COLD_RESET_NTF` |
+| Handler | [`Proprietary.py:350`](../../nci_decoder/Nxp_pkg/Proprietary.py#L350) `COLD_RESET_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -480,7 +480,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x21 / CMD |
-| Handler | [`Proprietary.py:366`](../../nci_decoder/Nxp_pkg/Proprietary.py#L366) `FLUSH_SRAM_AO_TO_FLASH_CMD` |
+| Handler | [`Proprietary.py:367`](../../nci_decoder/Nxp_pkg/Proprietary.py#L367) `FLUSH_SRAM_AO_TO_FLASH_CMD` |
 
 ### Payload 格式
 無 payload（將 SRAM Always ON 內容存到 FLASH）。
@@ -499,7 +499,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x21 / RSP |
-| Handler | [`Proprietary.py:379`](../../nci_decoder/Nxp_pkg/Proprietary.py#L379) `FLUSH_SRAM_AO_TO_FLASH_RSP` |
+| Handler | [`Proprietary.py:380`](../../nci_decoder/Nxp_pkg/Proprietary.py#L380) `FLUSH_SRAM_AO_TO_FLASH_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -520,7 +520,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x30 / CMD |
-| Handler | [`Proprietary.py:397`](../../nci_decoder/Nxp_pkg/Proprietary.py#L397) `TEST_PRBS_CMD` |
+| Handler | [`Proprietary.py:398`](../../nci_decoder/Nxp_pkg/Proprietary.py#L398) `TEST_PRBS_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -554,7 +554,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x30 / RSP |
-| Handler | [`Proprietary.py:456`](../../nci_decoder/Nxp_pkg/Proprietary.py#L456) `TEST_PRBS_RSP` |
+| Handler | [`Proprietary.py:457`](../../nci_decoder/Nxp_pkg/Proprietary.py#L457) `TEST_PRBS_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -575,7 +575,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x32 / CMD |
-| Handler | [`Proprietary.py:473`](../../nci_decoder/Nxp_pkg/Proprietary.py#L473) `READ_OPTION_CMD` |
+| Handler | [`Proprietary.py:474`](../../nci_decoder/Nxp_pkg/Proprietary.py#L474) `READ_OPTION_CMD` |
 
 此 OID 原本有三個替代 handler（見[未註冊 / 已停用的 handler](#未註冊--已停用的-handler)），現合併為 `READ_OPTION_CMD`，**由模組全域 `AST_LOOP` 決定 sub-command**（不是由 payload 內容決定），並額外印出一行 `<< 子命令名 >>`。
 
@@ -620,7 +620,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x32 / RSP |
-| Handler | [`Proprietary.py:508`](../../nci_decoder/Nxp_pkg/Proprietary.py#L508) `READ_OPTION_RSP` |
+| Handler | [`Proprietary.py:509`](../../nci_decoder/Nxp_pkg/Proprietary.py#L509) `READ_OPTION_RSP` |
 
 ### Payload 格式（依 `AST_LOOP`）
 
@@ -667,7 +667,7 @@ Header 首 byte：CMD = `2F`、RSP = `4F`、NTF = `6F`。Dispatch 時 vendor 需
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x33 / CMD |
-| Handler | [`Proprietary.py:551`](../../nci_decoder/Nxp_pkg/Proprietary.py#L551) `TEST_PRBS_CARD_CMD` |
+| Handler | [`Proprietary.py:552`](../../nci_decoder/Nxp_pkg/Proprietary.py#L552) `TEST_PRBS_CARD_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -730,7 +730,7 @@ Test Type bit field（b7 為 MSB）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x33 / RSP |
-| Handler | [`Proprietary.py:594`](../../nci_decoder/Nxp_pkg/Proprietary.py#L594) `TEST_PRBS_CARD_RSP` |
+| Handler | [`Proprietary.py:595`](../../nci_decoder/Nxp_pkg/Proprietary.py#L595) `TEST_PRBS_CARD_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -751,7 +751,7 @@ Test Type bit field（b7 為 MSB）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x35 / NTF |
-| Handler | [`Proprietary.py:609`](../../nci_decoder/Nxp_pkg/Proprietary.py#L609) `L1_DEBUG_NTF` |
+| Handler | [`Proprietary.py:610`](../../nci_decoder/Nxp_pkg/Proprietary.py#L610) `L1_DEBUG_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -804,7 +804,7 @@ CLIF State 低 nibble（Trigger Type，高 nibble 為 `0`/`3` 時不印）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x36 / NTF |
-| Handler | [`Proprietary.py:697`](../../nci_decoder/Nxp_pkg/Proprietary.py#L697) `L2_DEBUG_NTF` |
+| Handler | [`Proprietary.py:698`](../../nci_decoder/Nxp_pkg/Proprietary.py#L698) `L2_DEBUG_NTF` |
 
 ### Payload 格式
 共同前段：
@@ -964,7 +964,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / CMD |
-| Handler | [`Proprietary.py:924`](../../nci_decoder/Nxp_pkg/Proprietary.py#L924) `RF_SPC_CMD` |
+| Handler | [`Proprietary.py:925`](../../nci_decoder/Nxp_pkg/Proprietary.py#L925) `RF_SPC_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -995,7 +995,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / RSP |
-| Handler | [`Proprietary.py:952`](../../nci_decoder/Nxp_pkg/Proprietary.py#L952) `RF_SPC_RSP` |
+| Handler | [`Proprietary.py:953`](../../nci_decoder/Nxp_pkg/Proprietary.py#L953) `RF_SPC_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1016,7 +1016,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / NTF |
-| Handler | [`Proprietary.py:967`](../../nci_decoder/Nxp_pkg/Proprietary.py#L967) `RF_SPC_NTF` |
+| Handler | [`Proprietary.py:968`](../../nci_decoder/Nxp_pkg/Proprietary.py#L968) `RF_SPC_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1059,7 +1059,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / CMD |
-| Handler | [`Proprietary.py:1011`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1011) `TEST_SWP_CMD` |
+| Handler | [`Proprietary.py:1012`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1012) `TEST_SWP_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1080,7 +1080,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / RSP |
-| Handler | [`Proprietary.py:1032`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1032) `TEST_SWP_RSP` |
+| Handler | [`Proprietary.py:1033`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1033) `TEST_SWP_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1101,7 +1101,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / NTF |
-| Handler | [`Proprietary.py:1049`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1049) `TEST_SWP_NTF` |
+| Handler | [`Proprietary.py:1050`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1050) `TEST_SWP_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1124,7 +1124,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3F / CMD |
-| Handler | [`Proprietary.py:1081`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1081) `OPTIONAL_CMD` |
+| Handler | [`Proprietary.py:1082`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1082) `OPTIONAL_CMD` |
 
 此 OID 原本有三個替代 handler（AST_UTILITY / DPC_HELPER / SWITCH_RF_FIELD，見[未註冊 / 已停用的 handler](#未註冊--已停用的-handler)），現合併為 `OPTIONAL_CMD`，**以 payload 第 1 byte（Test ID / Param 1）區分 sub-command**，並存入全域 `TEST_ID_3F` 供 `OPTIONAL_RSP` 使用；另外印一行 `<< 子命令名 >>`。
 
@@ -1213,7 +1213,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3F / RSP |
-| Handler | [`Proprietary.py:1135`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1135) `OPTIONAL_RSP` |
+| Handler | [`Proprietary.py:1136`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1136) `OPTIONAL_RSP` |
 
 RSP 本身沒有 sub-command 欄位，**完全依前一個 `OPTIONAL_CMD` 留下的 `TEST_ID_3F`（初始 `'32'`）與 `DPC_TYPE`（初始 `'02'`）決定格式**。
 
@@ -1338,7 +1338,7 @@ DPC Info 每筆 6 octets（以 hex 字元索引描述）：
 | 0x3F CMD/RSP | `DPC_HELPER_CMD` / `_RSP` | 無同名函式；併入 Test ID `04`（DPC_HELPER_ACT）與 `05`（DPC_HELPER）分支 | 正常解析 |
 | 0x3F CMD/RSP | `SWITCH_RF_FIELD_CMD` / `_RSP` | 無同名函式；併入 Test ID `32` 分支 | 正常解析 |
 | 0x25 NTF | `LPCD_FPC_NTF`（註解「找不到實作」） | **不存在**任何實作 | `6F 25 00` → `<< ERROR_NOT_FOUND >>` 並丟出 `KeyError: '25'` |
-| 0x1C NTF | ✅ 已修正（2026-10）：已註冊於 `__ctrl__.py` OID `1C` | `LOW_POWER_TAG_REMOVAL_NTF`（[`Proprietary.py:276`](../../nci_decoder/Nxp_pkg/Proprietary.py#L276)）；無 payload，印 `(Empty)`，回傳 0 | 正常解析（見 [LOW_POWER_TAG_REMOVAL_NTF](#low_power_tag_removal_ntf--6f-1c)） |
+| 0x1C NTF | ✅ 已修正（2026-10）：已註冊於 `__ctrl__.py` OID `1C` | `LOW_POWER_TAG_REMOVAL_NTF`（[`Proprietary.py:277`](../../nci_decoder/Nxp_pkg/Proprietary.py#L277)）；無 payload，印 `(Empty)`，回傳 0 | 正常解析（見 [LOW_POWER_TAG_REMOVAL_NTF](#low_power_tag_removal_ntf--6f-1c)） |
 
 ### OID 0x32 已停用分支的 payload 格式
 

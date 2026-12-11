@@ -1,0 +1,37 @@
+"""Bounds-checked hex payload for the decode handlers.
+
+Handlers walk the payload with slices such as ``payload[p:p+2]``. On a plain str,
+a slice past the end silently yields '' (or a short string), so a truncated
+packet either printed empty fields or crashed later in ``int('', 16)``.
+
+Handlers receive a ``StrictHex`` instead: any slice whose end lies past the
+payload raises ``PayloadTooShort``, which the dispatchers (Decoder_Main and
+Nxp_pkg.__ctrl__.HDLL) turn into one "Error: Payload too short ..." line.
+The message matches the web decoder's Reader.need() (Web_ver/src/core/reader.js).
+
+Open-ended slices (``payload[p:]``) and single-character indexing are unchanged.
+Slices return a plain str, so only reads made directly on the payload are checked.
+"""
+
+
+class PayloadTooShort(ValueError):
+	pass
+
+
+class StrictHex(str):
+	def __getitem__(self, key):
+		if isinstance(key, slice) and key.stop is not None and key.step in (None, 1):
+			size = len(self)
+			start = 0 if key.start is None else key.start
+			if key.stop > size and 0 <= start <= key.stop:
+				raise PayloadTooShort(
+					f"Payload too short: need {(key.stop - start) // 2} byte(s), "
+					f"{max(size - start, 0) // 2} left"
+				)
+		return str.__getitem__(self, key)
+
+
+def peek(s, start, n=1):
+	"""Look at the next n octets without a bounds check (mirrors JS Reader.peekHex):
+	for values that are only inspected, not consumed as a field."""
+	return str.__getitem__(s, slice(start, start + 2 * n))

@@ -28,7 +28,12 @@ export class Reader {
 
   need(n, what = 'field') {
     if (n < 0 || this.remaining < n) {
-      throw new DecodeError(`Payload too short: need ${n} byte(s) for ${what}, ${Math.max(this.remaining, 0)} left`);
+      const left = Math.max(this.remaining, 0);
+      const e = new DecodeError(`Payload too short: need ${n} byte(s) for ${what}, ${left} left`);
+      // Packet-level message (decoder.js / hdll.js catch): no field name, so it matches
+      // Python's StrictHex (nci_decoder/strict_hex.py), which cannot know the field.
+      e.packetMessage = `Payload too short: need ${n} byte(s), ${left} left`;
+      throw e;
     }
   }
 

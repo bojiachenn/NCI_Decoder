@@ -1,6 +1,7 @@
 # import nfc_forum_pkg.__table__ as NFC_table
 import __pkg_import__ as pkg_import
 import range_lookup
+from strict_hex import StrictHex
 
 # 22 00
 def NFCEE_DISCOVER_CMD(raw, vendor="None", model="None"):
@@ -71,16 +72,15 @@ def NFCEE_DISCOVER_NTF(raw, vendor="None", model="None"):
 	p_payload = p_payload + 2*1
 
 	if(n != 0):
-		support_proto_val = raw[p_payload:(p_payload+2*n)]
-		print("  * Supported NFCEE Protocols:", end=" ")
-		entry_payload = 0
+		# read one octet at a time (bounds-checked) and print the line once complete
+		protos = ""
 		for i in range(n):
-			# print()
-			nfcee_proto = support_proto_val[entry_payload:(entry_payload+2*1)]	
-			print(range_lookup.lookup(NFC_table.tbl_nfcee_proto, nfcee_proto), "("+nfcee_proto+")", end=", ")
-			entry_payload = entry_payload + 2*1	
-		p_payload = p_payload + 2*n	
-	print()
+			nfcee_proto = raw[p_payload:(p_payload+2*1)]
+			protos += range_lookup.lookup(NFC_table.tbl_nfcee_proto, nfcee_proto) + " (" + nfcee_proto + "), "
+			p_payload = p_payload + 2*1
+		print("  * Supported NFCEE Protocols:", protos)
+	else:
+		print()
 
 	num_nfcee_info_tlv = raw[p_payload:(p_payload+2*1)]	
 	m = int(num_nfcee_info_tlv, 16)
@@ -102,7 +102,9 @@ def NFCEE_DISCOVER_NTF(raw, vendor="None", model="None"):
 			print("    * Len:", x)
 			p_payload = p_payload + 2*1	
 
-			tlv_val = raw[p_payload:(p_payload+2*x)]
+			# bounds-checked like the payload itself: a Value shorter than its sub-fields
+			# reports "Payload too short" (relative to the Value) instead of empty fields
+			tlv_val = StrictHex(raw[p_payload:(p_payload+2*x)])
 			print("    * Val: "+tlv_val)
 
 			if(tlv_type == "02"):
@@ -116,7 +118,8 @@ def NFCEE_DISCOVER_NTF(raw, vendor="None", model="None"):
 					# print("")
 
 			elif(tlv_type == "04"):
-				print("      * NDEF max size:", int(tlv_val[6:8] + tlv_val[4:6] + tlv_val[2:4] + tlv_val[0:2], 16), "Bytes", "("+tlv_val[0:8]+")")
+				ndef_size = tlv_val[0:8]
+				print("      * NDEF max size:", int(ndef_size[6:8] + ndef_size[4:6] + ndef_size[2:4] + ndef_size[0:2], 16), "Bytes", "("+ndef_size+")")
 				pwr_state = tlv_val[8:10]
 				pwr_state_b = bin(int(pwr_state,16))[2::].zfill(8)
 				print("      * Power State: "+pwr_state_b+" ("+pwr_state+")")

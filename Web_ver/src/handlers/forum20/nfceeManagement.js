@@ -1,6 +1,6 @@
 // Port of nfc_forum_2_0_pkg/NFCEE_Management.py (GID 0x2 NFCEE Management).
 // Conventions: see web/PORTING.md.
-// Bug fixes vs Python (recorded in tests/known_diffs/nfcee.json):
+// Bug fixes vs the original Python (Python now matches - tests/known_diffs is empty since 2026-12):
 //   * Supported NFCEE Protocols / NFCEE Status lookups resolve range keys
 //     (global lookup(): 80-FE "For proprietary use", 80-FF "Proprietary").
 //   * T3T / NDEF TLV sub-fields are read from the TLV Value with bounds checks:

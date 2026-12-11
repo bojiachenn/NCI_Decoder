@@ -2,7 +2,7 @@
 // Conventions: see web/PORTING.md. Python module globals live in ctx.state with the
 // same names: PWR_MODE_00 (read by the NXP NCI Core port), TEST_ID_3F, DPC_TYPE, AST_LOOP.
 //
-// Bug fixes vs Python (see tests/known_diffs/nxp_prop.json):
+// Bug fixes vs the original Python (Python now matches - tests/known_diffs is empty since 2026-12):
 //   * COLD_RESET_CMD called the dict tbl_general_status_n -> TypeError; now looked up.
 //   * TEST_PRBS_CMD had no `return p_payload` -> TypeError in Decoder_Main; now consumes 6 bytes.
 //   * L1_DEBUG_NTF compared the remaining *hex-char* count with byte counts 3/4/5/6.

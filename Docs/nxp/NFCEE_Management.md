@@ -1,6 +1,6 @@
 # NXP NFCEE Management（GID 0x2）— `Nxp_pkg/NFCEE_Management.py`
 
-本文件說明 vendor = `Nxp` 時，GID `0x2`（NFCEE Management）各 command 的解析方式。Dispatch 表為 [`Nxp_pkg/__ctrl__.py`](../../nci_decoder/Nxp_pkg/__ctrl__.py#L53) 的 `"NFCEE Management"` 群組，handler 位於 [`Nxp_pkg/NFCEE_Management.py`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py)。
+本文件說明 vendor = `Nxp` 時，GID `0x2`（NFCEE Management）各 command 的解析方式。Dispatch 表為 [`Nxp_pkg/__ctrl__.py`](../../nci_decoder/Nxp_pkg/__ctrl__.py#L54) 的 `"NFCEE Management"` 群組，handler 位於 [`Nxp_pkg/NFCEE_Management.py`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py)。
 
 **本群組 9 個 handler 全部只是 delegate**：`Origin.<HANDLER>(raw, "nxp")`，`Origin` = `nfc_forum_2_0_pkg.NFCEE_Management`。forum 函式以 `pkg_import.tbl_import("nxp", ...)` → `vendor_registry.resolve()`（不分大小寫）載入 **`Nxp_pkg.__table__`**，因此解析流程與 [forum 版文件](../nfc_forum_2_0/NFCEE_Management.md) 完全相同，唯一差異是查表內容改用 NXP 的表（見 [Tables](Tables.md)）：
 

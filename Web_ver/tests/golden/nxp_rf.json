@@ -20,8 +20,8 @@
   "hex": "61 18 00",
   "prev": [],
   "source": "golden_inputs/nxp_rf.json",
-  "output": "  << IOT_RETRY_NTF >>  \n",
-  "error": "ValueError: invalid literal for int() with base 16: ''"
+  "output": "  << IOT_RETRY_NTF >>  \nError: Payload too short: need 1 byte(s), 0 left\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",
@@ -60,7 +60,7 @@
   "hex": "61 20 02 02 00",
   "prev": [],
   "source": "golden_inputs/nxp_rf.json",
-  "output": "  << FIELD_DETECT_NTF >>  \n  * Detection: 00000010 (02)\n   ~ Bit0 = RFU\n   ~ Bit1 = WupA/ReqA detected\n   ~ Bit2 = WupB/ReqB detected\n   ~ Bit3 = PollReq (typeF) detected\n   ~ Bit6 = RFU\n   ~ Bit7 = RX error detected\n  * System Code: \nError: Payload error!!\n  Packet Len: 5 Octet(s)\n  Payload Len: 2 Octet(s)\n  Check Len: 4.0 Octet(s)\n#end\n",
+  "output": "  << FIELD_DETECT_NTF >>  \n  * Detection: 00000010 (02)\n   ~ Bit0 = RFU\n   ~ Bit1 = WupA/ReqA detected\n   ~ Bit2 = WupB/ReqB detected\n   ~ Bit3 = PollReq (typeF) detected\n   ~ Bit6 = RFU\n   ~ Bit7 = RX error detected\nError: Payload too short: need 2 byte(s), 0 left\n#end\n",
   "error": null
  },
  {

@@ -2,6 +2,7 @@ import importlib
 import re
 
 import vendor_registry
+from strict_hex import StrictHex, PayloadTooShort
 
 
 # Message Type (octet 0, bits 7-5)
@@ -92,13 +93,16 @@ def NFC_NCI_DECODER(length, string, vendor, model, mode):
 				print(raw)
 			else:
 				print("")
-			check = handler(raw[6::]) # 呼叫對應func，輸入rawdata
-
-			if(check != 2*(int(length)-3)):
-				print("Error: Payload error!!")
-				print("  Packet Len:", length, "Octet(s)")
-				print("  Payload Len:", payload_len, "Octet(s)")
-				print("  Check Len:", check/2, "Octet(s)")
+			try:
+				check = handler(StrictHex(raw[6::])) # 呼叫對應func，輸入rawdata
+			except PayloadTooShort as e:
+				print(f"Error: {e}")
+			else:
+				if(check != 2*(int(length)-3)):
+					print("Error: Payload error!!")
+					print("  Packet Len:", length, "Octet(s)")
+					print("  Payload Len:", payload_len, "Octet(s)")
+					print("  Check Len:", check/2, "Octet(s)")
 		if(pbf == "1"):
 			print("PBF: "+pbf)
 		print("#end")

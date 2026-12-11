@@ -28,6 +28,7 @@ python scripts/gen_log_golden.py   # log 模式的 golden
 
 - 架構與移植慣例：[PORTING.md](PORTING.md)
 - 行為以 Python 為準：`tests/golden/*.json` 是 Python 的實際輸出。JS 必須逐行一致，例外有兩類：
-  - `tests/known_diffs/*.json`：刻意修正 Python bug 的案例，每筆都附原因。
-  - Python 本身會 crash 的案例：只要求 JS 不 crash。
+  - `tests/known_diffs/*.json`：刻意修正 Python bug 的案例，每筆都附原因。目前全部清空（2026-12 起兩邊完全一致）；之後若 JS 先修了 Python 的 bug，才在這裡登記，Python 跟上後要刪除。
+  - Python 本身會 crash 的案例：只要求 JS 不 crash（目前只剩 `6F 25 00` 這類找不到指令的 KeyError）。
+- 讀超過封包尾端：Python 由 `nci_decoder/strict_hex.py` 的 `StrictHex` 偵測，JS 由 `Reader.need()` 偵測，兩邊都印 `Error: Payload too short: need <k> byte(s), <r> left`。只「偷看」不消耗的值，Python 用 `strict_hex.peek()`、JS 用 `peekHex()`，兩者都不做邊界檢查。
 - 在 Python 端新增 command 時：先在 `src/core/ctrl_spec.js` 加入名稱（由 `__ctrl__.py` 產生），再到 `src/handlers/<vendor>/` 實作 handler。`tests/registry.test.js` 會檢查是否有遺漏的 handler。

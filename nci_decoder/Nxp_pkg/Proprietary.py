@@ -1,5 +1,6 @@
 import Nxp_pkg.__table__ as NFC_table
 from range_lookup import lookup
+from strict_hex import peek
 
 # Table 13. SN2x0 NFCC-NCI additional commands/notifications
 
@@ -1088,7 +1089,7 @@ def OPTIONAL_CMD(raw):
     p_payload = 0
 
     global TEST_ID_3F
-    TEST_ID_3F = raw[p_payload:(p_payload+2*1)]
+    TEST_ID_3F = peek(raw, p_payload)   # selects the sub-command; not consumed here (JS: peekHex)
     if(TEST_ID_3F == '70'):
         print("  << AST_UTILITY_CMD >>  ")
         print("  * Param 1:", "Antenna Self-Test utility APIs")

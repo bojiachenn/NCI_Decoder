@@ -1,6 +1,6 @@
 # NXP NCI Core（GID 0x0）— `Nxp_pkg/NCI_Core.py`
 
-本文件說明 vendor = `Nxp` 時，GID `0x0`（NCI Core）各 command 的解析方式。Dispatch 表為 [`Nxp_pkg/__ctrl__.py`](../../nci_decoder/Nxp_pkg/__ctrl__.py#L10) 的 `"NCI Core"` 群組，handler 實作於 [`Nxp_pkg/NCI_Core.py`](../../nci_decoder/Nxp_pkg/NCI_Core.py)。對照表一律來自 `Nxp_pkg/__table__.py`（見 [Tables](Tables.md)）。
+本文件說明 vendor = `Nxp` 時，GID `0x0`（NCI Core）各 command 的解析方式。Dispatch 表為 [`Nxp_pkg/__ctrl__.py`](../../nci_decoder/Nxp_pkg/__ctrl__.py#L11) 的 `"NCI Core"` 群組，handler 實作於 [`Nxp_pkg/NCI_Core.py`](../../nci_decoder/Nxp_pkg/NCI_Core.py)。對照表一律來自 `Nxp_pkg/__table__.py`（見 [Tables](Tables.md)）。
 
 NXP 版與 forum 版（[`nfc_forum_2_0/NCI_Core.md`](../nfc_forum_2_0/NCI_Core.md)）的關係：
 
@@ -335,12 +335,12 @@ NXP 差異：
   * Number of Params: 2
   * Set Param ID:
     * ID 0: DEFAULT_POWER (A015)
-    * ID 1: RFU ()
+Error: Payload too short: need 1 byte(s), 0 left
 #end
 ```
 
 ### 實作備註
-- ✅ 已修正（2026-10）：改為 NXP 自行實作，`A0xx`/`A1xx` 以 2-octet ID 讀取（如 `A0 15` → `DEFAULT_POWER (A015)`）；上例第 2 筆 `RFU ()` 是因為範例封包本身只帶 1 個 ID 卻宣告 2 個。
+- ✅ 已修正（2026-10）：改為 NXP 自行實作，`A0xx`/`A1xx` 以 2-octet ID 讀取（如 `A0 15` → `DEFAULT_POWER (A015)`）；上例的範例封包只帶 1 個 ID 卻宣告 2 個，所以讀第 2 筆時印 `Payload too short`（2026-12 起；之前印空的 `ID 1: RFU ()`）。
 
 <a id="core_get_config_cmd"></a><a id="CORE_GET_CONFIG_CMD"></a>
 ## CORE_GET_CONFIG_CMD  (`20 03`)
