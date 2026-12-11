@@ -1,0 +1,34 @@
+[
+ {
+  "vendor": "None",
+  "hex": "6",
+  "prev": [],
+  "source": "golden_inputs/input_validation.json",
+  "output": "Error: NCI raw data invalid (not an even-length hex string)\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "0G 00 00",
+  "prev": [],
+  "source": "golden_inputs/input_validation.json",
+  "output": "Error: NCI raw data invalid (not an even-length hex string)\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00",
+  "prev": [],
+  "source": "golden_inputs/input_validation.json",
+  "output": "Error: Unknown raw data!\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "",
+  "prev": [],
+  "source": "golden_inputs/input_validation.json",
+  "output": "Error: Unknown raw data!\n",
+  "error": null
+ }
+]

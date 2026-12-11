@@ -73,6 +73,17 @@ def test_unknown_raw_data_fallback():
     assert "Unknown raw data" in out
 
 
+@pytest.mark.parametrize("hex_str, expected", [
+    ("6", "Error: NCI raw data invalid (not an even-length hex string)"),
+    ("0G0000", "Error: NCI raw data invalid (not an even-length hex string)"),
+    ("6000", "Error: Unknown raw data!"),
+    ("", "Error: Unknown raw data!"),
+])
+def test_malformed_input_reports_error_without_raising(hex_str, expected):
+    # used to raise ValueError (int('', 16) / int('0G', 16)) - same messages as the web decoder
+    assert decode(hex_str, vendor="Nxp").splitlines() == [expected]
+
+
 # --- reset_state ------------------------------------------------------
 
 def test_reset_state_nxp_restores_import_time_globals():
