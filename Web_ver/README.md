@@ -30,5 +30,6 @@ python scripts/gen_log_golden.py   # log 模式的 golden
 - 行為以 Python 為準：`tests/golden/*.json` 是 Python 的實際輸出。JS 必須逐行一致，例外有兩類：
   - `tests/known_diffs/*.json`：刻意修正 Python bug 的案例，每筆都附原因。目前全部清空（2026-12 起兩邊完全一致）；之後若 JS 先修了 Python 的 bug，才在這裡登記，Python 跟上後要刪除。
   - Python 本身會 crash 的案例：只要求 JS 不 crash（目前只剩 `6F 25 00` 這類找不到指令的 KeyError）。
+- 截斷／邊界封包的一致性：`python scripts/fuzz_parity.py`（從 repo 根目錄執行則為 `python Web_ver/scripts/fuzz_parity.py`）。它會從 golden 衍生約 9400 筆截斷與邊界封包，分別用 Python 和 JS 解碼後比對，有不一致時 exit 1（`--show N` 顯示前 N 筆差異）。產物在 `fuzz_out/`（不進 git）。限制：輸入只從 golden 衍生，沒有 golden 範例的分支測不到；mode 1（標題後接 raw）沒有比對。修改 handler 後建議執行。
 - 讀超過封包尾端：Python 由 `nci_decoder/strict_hex.py` 的 `StrictHex` 偵測，JS 由 `Reader.need()` 偵測，兩邊都印 `Error: Payload too short: need <k> byte(s), <r> left`。只「偷看」不消耗的值，Python 用 `strict_hex.peek()`、JS 用 `peekHex()`，兩者都不做邊界檢查。
 - 在 Python 端新增 command 時：先在 `src/core/ctrl_spec.js` 加入名稱（由 `__ctrl__.py` 產生），再到 `src/handlers/<vendor>/` 實作 handler。`tests/registry.test.js` 會檢查是否有遺漏的 handler。

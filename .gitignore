@@ -6,3 +6,6 @@ __pycache__/
 
 # Web_ver (npm)
 node_modules/
+
+# Web_ver fuzz_parity.py artefacts
+Web_ver/fuzz_out/
