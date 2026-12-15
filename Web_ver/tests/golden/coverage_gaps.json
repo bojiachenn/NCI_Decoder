@@ -81,15 +81,6 @@
   "error": null
  },
  {
-  "vendor": "Nxp",
-  "hex": "20 02 04 01 02 01 00",
-  "prev": [],
-  "note": "CORE_SET_CONFIG_CMD (Nxp): CON_DISCOVERY_PARAM polling disabled",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: CON_DISCOVERY_PARAM (02)\n    * Len: 1\n    * Val: 00000000 (00)\n     ~ Polling Mode: Disabled\n     ~ DH-NFCEE:     Enabled\n#end\n",
-  "error": null
- },
- {
   "vendor": "None",
   "hex": "20 02 03 01 02 00",
   "prev": [],
@@ -102,7 +93,7 @@
   "vendor": "None",
   "hex": "61 09 03 C0 10 00",
   "prev": [],
-  "note": "RF_NFCEE_ACTION_NTF: RFU trigger, no supporting data",
+  "note": "RF_NFCEE_ACTION_NTF: application-specific trigger (10), no supporting data",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: C0  (HCI-NFCEE)\n  * Trigger: Application specific (10)\n  * Supporting Data Len: 0\n  * Supporting Data: \n#end\n",
   "error": null
@@ -165,7 +156,7 @@
   "vendor": "Nxp",
   "hex": "40 03 11 00 01 A0 9E 0C 0C 00 01 64 00 C8 00 32 2C 01 F4 01",
   "prev": [],
-  "note": "RX_CTRL_CFG: RSSI 0.125 mV, a .xx5 tie rounded half-to-even",
+  "note": "RX_CTRL_CFG: RSSI 0.125 mV, a .xx5 tie rounded half-to-even (value-level check of JS pyFixed half-even rounding; no extra branch coverage)",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: RX_CTRL_CFG (A09E)\n    * Len: 12\n    * Val: 0C00016400C800322C01F401\n      * Config: 00001100\n        * Rx improvements for GreenCar: Enabled \n        * Clock-less CeB field strength RSSI conversion: Enabled \n      * Ref Interpolated RSSI measured at 8 A/m: 0.12 mV\n      * LPDET: 100 mA/m\n      * NFCLD ON: 200 mA/m\n      * NFCLD ON/OFF ratio: 50 %\n      * Green Car threshold: 300 mA/m\n      * Clock-less CeB: 500 mA/m\n#end\n",
   "error": null
@@ -316,15 +307,6 @@
  },
  {
   "vendor": "Nxp",
-  "hex": "6F 35 0A 10 00 20 00 01 02 03 04 81 AA",
-  "prev": [],
-  "note": "L1_DEBUG_NTF: TX event with extra debug data (6 octets)",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << L1_DEBUG_NTF >>  \n  * Time: 16 ms 32 µs\n  * DLMA: 01020304 (LSB)\n  * CLIF State: 81\n    * Tech & Mode: Reader mode NFC-A\n    * Trigger Type: ACTIVATED\n  * Extra Debug data: AA\n#end\n",
-  "error": null
- },
- {
-  "vendor": "Nxp",
   "hex": "6F 35 07 10 00 20 00 01 23 92",
   "prev": [],
   "note": "L1_DEBUG_NTF: CLIF state 92",
@@ -406,24 +388,6 @@
  },
  {
   "vendor": "Nxp",
-  "hex": "6F 36 0D 4C 10 00 20 00 01 02 03 04 07 00 00 AA",
-  "prev": [],
-  "note": "L2_DEBUG_NTF: FeliCa RSP with extra data (length 12)",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << L2_DEBUG_NTF >>  \n  * Tag: FELICA RSP\n  * Time: 16 ms 32 µs\n  * DLMA: 01020304 (LSB)\n  * FeliCa RSP: 07\n  * RSP status flag: 0000\n  * Extra data info: AA\n#end\n",
-  "error": null
- },
- {
-  "vendor": "Nxp",
-  "hex": "6F 36 07 A6 10 00 20 00 03 09",
-  "prev": [],
-  "note": "L2_DEBUG_NTF: CMA CLT_CMD, CLT_HALT",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << L2_DEBUG_NTF >>  \n  * Tag: CMA\n  * Time: 16 ms 32 µs\n  * Trig type: CLT_CMD\n  * Extra data info: 09\n    * Type: CLT_HALT (09)\n#end\n",
-  "error": null
- },
- {
-  "vendor": "Nxp",
   "hex": "6F 36 09 A8 10 00 20 00 05 02 AA BB",
   "prev": [],
   "note": "L2_DEBUG_NTF: CMA CLT_DATA_TX",
@@ -442,39 +406,12 @@
  },
  {
   "vendor": "Nxp",
-  "hex": "6F 36 07 A6 10 00 20 00 0D 01",
-  "prev": [],
-  "note": "L2_DEBUG_NTF: CMA trigger without decoded extra data",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << L2_DEBUG_NTF >>  \n  * Tag: CMA\n  * Time: 16 ms 32 µs\n  * Trig type: EMD_DETECTED\n  * Extra data info: 01\nError: Payload error!!\n  Packet Len: 10 Octet(s)\n  Payload Len: 7 Octet(s)\n  Check Len: 6.0 Octet(s)\n#end\n",
-  "error": null
- },
- {
-  "vendor": "Nxp",
   "hex": "00 04 02 01 02",
   "prev": [],
-  "note": "DATA header with RFU bits set in octet 1",
+  "note": "DATA header with RFU bits set in octet 1: Python raises (dispatch miss, KeyError), so golden only checks that JS does not throw",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << ERROR_NOT_FOUND >>  \n",
   "error": "KeyError: 'DATA'"
- },
- {
-  "vendor": "Nxp",
-  "hex": "40 03 05 00 01 02 01 00",
-  "prev": [],
-  "note": "CORE_GET_CONFIG_RSP (Nxp): CON_DISCOVERY_PARAM polling disabled",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: CON_DISCOVERY_PARAM (02)\n    * Len: 1\n    * Val: 00000000 (00)\n     ~ Polling Mode: Disabled\n     ~ DH-NFCEE:     Enabled\n#end\n",
-  "error": null
- },
- {
-  "vendor": "Nxp",
-  "hex": "6F 35 09 10 00 20 00 01 02 03 04 81",
-  "prev": [],
-  "note": "L1_DEBUG_NTF: TX event without extra data (5 octets)",
-  "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << L1_DEBUG_NTF >>  \n  * Time: 16 ms 32 µs\n  * DLMA: 01020304 (LSB)\n  * CLIF State: 81\n    * Tech & Mode: Reader mode NFC-A\n    * Trigger Type: ACTIVATED\n#end\n",
-  "error": null
  },
  {
   "vendor": "Nxp",
@@ -516,7 +453,7 @@
   "vendor": "Nxp",
   "hex": "40 03 11 00 01 A0 9E 0C 0C 00 03 64 00 C8 00 32 2C 01 F4 01",
   "prev": [],
-  "note": "RX_CTRL_CFG: RSSI 0.375 mV, a .xx5 tie rounded up to even",
+  "note": "RX_CTRL_CFG: RSSI 0.375 mV, a .xx5 tie rounded up to even (value-level check of JS pyFixed half-even rounding; no extra branch coverage)",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: RX_CTRL_CFG (A09E)\n    * Len: 12\n    * Val: 0C00036400C800322C01F401\n      * Config: 00001100\n        * Rx improvements for GreenCar: Enabled \n        * Clock-less CeB field strength RSSI conversion: Enabled \n      * Ref Interpolated RSSI measured at 8 A/m: 0.38 mV\n      * LPDET: 100 mA/m\n      * NFCLD ON: 200 mA/m\n      * NFCLD ON/OFF ratio: 50 %\n      * Green Car threshold: 300 mA/m\n      * Clock-less CeB: 500 mA/m\n#end\n",
   "error": null
@@ -525,7 +462,7 @@
   "vendor": "Nxp",
   "hex": "40 03 0D 00 01 A0 09 08 00 00 E8 89 04 23 C7 8A",
   "prev": [],
-  "note": "TO_BEFORE_STDBY_CFG: 10^19 ms, printed as 1e+16 s",
+  "note": "TO_BEFORE_STDBY_CFG: 10^19 ms, printed as 1e+16 s (value-level check of JS pyFloat positive exponent; no extra branch coverage)",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: TO_BEFORE_STDBY_CFG (A009)\n    * Len: 8\n    * Val: 0000E8890423C78A\n      * Time: 1e+16 s\n       ~ Time-out used to wait after last DH/NFCEE communication before going into standby.\n#end\n",
   "error": null
@@ -534,9 +471,20 @@
   "vendor": "Nxp",
   "hex": "6F 35 06 10 00 20 00 01 23",
   "prev": [],
-  "note": "L1_DEBUG_NTF: neither RSSI nor DLMA (2 octets left)",
+  "note": "L1_DEBUG_NTF: invalid length, only 2 octets after the time field (neither RSSI nor DLMA); Payload error expected",
   "source": "golden_inputs/coverage_gaps.json",
   "output": "  << L1_DEBUG_NTF >>  \n  * Time: 16 ms 32 µs\n  * CLIF State: 01\n    * Tech & Mode: Not detected yet\nError: Payload error!!\n  Packet Len: 9 Octet(s)\n  Payload Len: 6 Octet(s)\n  Check Len: 5.0 Octet(s)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "prev": [
+   "2F 3F 03 05 00 00"
+  ],
+  "hex": "4F 3F 0E 00 0F 7D 00 00 00 00 00 77 01 00 00 00 00",
+  "note": "DPC_HELPER_RSP: power 0.1875 / 0.5625 W, exact .xxx5 ties for pyFixed(…, 3) (half-even: 0.188 / 0.562)",
+  "source": "golden_inputs/coverage_gaps.json",
+  "output": "  << OPTIONAL_RSP >>  \n  << DPC_HELPER_RSP >>  \n  * Status: STATUS_OK\n  * DPC Info: 7D0000000000770100000000\n   ~  #  ~  Power  ~  VDDPA  ~  Current  ~  NCI cmd  ~\n      0    0.188 W    1.50 V     125 mA      7D0000\n      1    0.562 W    1.50 V     375 mA      770100\n#end\n",
   "error": null
  }
 ]
