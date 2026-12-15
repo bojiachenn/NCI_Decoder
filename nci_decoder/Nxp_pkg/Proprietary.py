@@ -917,6 +917,8 @@ def L2_DEBUG_NTF(raw):
                 data = raw[p_payload:(p_payload+2*data_len)]
                 p_payload = p_payload + 2*data_len
                 print("    * Data received:", data)
+            else: # 0D EMD_DETECTED / RFU: no sub-fields, the extra data (already printed above) is consumed
+                p_payload = p_payload + 2*min(length - 5, len(raw[p_payload:]) // 2)
 
     return p_payload
 

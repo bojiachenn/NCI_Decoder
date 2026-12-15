@@ -406,6 +406,8 @@ const handlers = {
           n = Math.min(n, r.remaining);
           const d = r.hex(n, 'Data received');
           out.line(`    * Data received: ${d}`, { start, end: r.abs });
+        } else { // 0D EMD_DETECTED / RFU: no sub-fields, the extra data (printed above) is consumed
+          r.skip(Math.min(length - 5, r.remaining), 'Extra data info');
         }
       }
     }

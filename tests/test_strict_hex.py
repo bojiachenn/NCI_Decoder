@@ -131,3 +131,17 @@ def test_hdll_frame_with_vendor_without_hdll():
 		"Error: HDLL frames are only decoded with the NXP vendor (current: NFC Forum NCI 2.0).",
 		"#end",
 	]
+
+
+@pytest.mark.parametrize("hex_str", [
+	"6F 36 07 A6 10 00 20 00 0D 01",       # EMD_DETECTED + 1 octet extra data
+	"6F 36 08 A7 10 00 20 00 0E 01 02",    # RFU trig type + 2 octets
+])
+def test_cma_extra_data_without_sub_fields_is_consumed(hex_str):
+	# no sub-fields to decode, but the extra data still counts as read (no Payload error)
+	lines = decode_lines(hex_str, vendor="Nxp")
+	assert lines[-2].startswith("  * Extra data info: ") and lines[-1] == "#end"
+
+
+def test_cma_emd_without_extra_data_unchanged():
+	assert decode_lines("6F 36 06 A5 10 00 20 00 0D", vendor="Nxp")[-2:] == ["  * Trig type: EMD_DETECTED", "#end"]

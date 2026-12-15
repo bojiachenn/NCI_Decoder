@@ -880,7 +880,7 @@ CMA Extra data 細分：
 | `0A` ATS_SENT | 4 octets APC + 5 octets ATS |
 | `0B` HLTA_DETECTED | 2 octets HLTA |
 | `0C` ERROR | 2 octets 長度 n（little-endian）+ n octets Data received（n 只受剩餘資料長度限制） |
-| `0D` 及其他 | 只印 Extra data info，不消耗 offset |
+| `0D` EMD_DETECTED 及其他 | 沒有子欄位；Extra data（L − 5 octets，最多到剩餘資料結尾）印出後即視為已讀 |
 
 ### 範例
 - Raw：`6F 36 08 17 10 00 20 00 01 23 12`（L2 EVENT，RSSI）
@@ -951,12 +951,22 @@ CMA Extra data 細分：
     * Type: CLT_IDLE (08)
 #end
 ```
+- Raw：`6F 36 07 A6 10 00 20 00 0D 01`（CMA EMD_DETECTED + Extra）
+```text
+  << L2_DEBUG_NTF >>  
+  * Tag: CMA
+  * Time: 16 ms 32 µs
+  * Trig type: EMD_DETECTED
+  * Extra data info: 01
+#end
+```
 
 ### 實作備註
 - 一個 NTF 只解析一筆 TLV 記錄；Length nibble 只用來判斷選用欄位，不與實際 payload 長度比對。
 - Tag `1` 時若 L 不是 7/8/9/10，RSSI/DLMA 都不讀，CLIF State 會讀錯位置。
 - Tag `1` 的 `tbl_tech_mode` 沒有 `0`（不同於 L1）；Tag `3` 讀到的是 System Code，但印出標籤為 "FeliCa CMD"。
 - ✅ 已修正（2026-10）：CMA 的 RX/TX/ERROR 資料長度不再截為 9 / 9 / 8 bytes，改以宣告長度讀取（最多到剩餘資料結尾）。
+- ✅ 已修正（2026-12）：CMA `0D` EMD_DETECTED 及其他沒有子欄位的 Trig type，Extra data 印出後沒有計入已讀長度，格式正確的封包也會多印 `Error: Payload error!!`。現在會依 L − 5 計入（網頁版相同）。
 
 <a id="rf_spc_cmd"></a><a id="RF_SPC_CMD"></a>
 ## RF_SPC_CMD  (`2F 3D`)

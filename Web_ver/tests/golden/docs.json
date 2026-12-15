@@ -849,6 +849,14 @@
  },
  {
   "vendor": "Nxp",
+  "hex": "6F 36 07 A6 10 00 20 00 0D 01",
+  "prev": [],
+  "source": "Docs/nxp/Proprietary.md",
+  "output": "  << L2_DEBUG_NTF >>  \n  * Tag: CMA\n  * Time: 16 ms 32 µs\n  * Trig type: EMD_DETECTED\n  * Extra data info: 01\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
   "hex": "2F 3D 01 31",
   "prev": [],
   "source": "Docs/nxp/Proprietary.md",
