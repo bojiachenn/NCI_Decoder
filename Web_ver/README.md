@@ -32,8 +32,8 @@ python scripts/gen_log_golden.py   # log 模式的 golden
   - Python 本身會 crash 的案例：只要求 JS 不 crash（目前只剩 `6F 25 00` 這類找不到指令的 KeyError）。
 - 截斷／邊界封包的一致性：`python scripts/fuzz_parity.py`（從 repo 根目錄執行則為 `python Web_ver/scripts/fuzz_parity.py`）。它會從 golden 衍生約 11000 筆截斷與邊界封包，分別用 Python 和 JS 解碼後比對，有不一致時 exit 1（`--show N` 顯示前 N 筆差異）。產物在 `fuzz_out/`（不進 git）。限制：輸入只從 golden 衍生，沒有 golden 範例的分支測不到；mode 1（標題後接 raw）沒有比對。修改 handler 後建議執行。
 - golden 覆蓋率（哪些程式碼 golden 從沒走過，也就是上面兩項都比對不到）：
-  - Python：`python scripts/golden_coverage.py`。列出 `Decoder_Main`、`strict_hex`、forum／NXP 套件中沒執行過的行，以及只走過一邊的分支（含 `and`／`or` 短路、三元運算）。加上 `--summary` 只看各檔數字；也可以附上候選輸入檔（格式同 `tests/golden_inputs/*.json`），先試算再決定要不要加進 golden。只輸出報告、一律 exit 0。
-  - JS：`npm run coverage`。只跑 `tests/golden.test.js`，量 `src/core` 與 `src/handlers`；結果在 `coverage/`（不進 git）。
+  - Python：`python scripts/golden_coverage.py`。列出 `Decoder_Main`、`strict_hex`、forum／NXP 套件中沒執行過的行，以及只走過一邊或完全沒被判斷過的分支（含 `and`／`or` 短路、三元運算、generator expression 內的條件）；分支百分比是「兩邊都走過」佔全部分支的比例。加上 `--summary` 只看各檔數字；也可以附上候選輸入檔（格式同 `tests/golden_inputs/*.json`），先試算再決定要不要加進 golden。只輸出報告、一律 exit 0。
+  - JS：`npm run coverage`。只跑 `tests/golden.test.js`，量 `src/core`、`src/handlers` 與 `src/render/text.js`（`render/html.js` 只供 UI 使用，golden 走不到，所以不量）；結果在 `coverage/`（不進 git）。
   - 有些缺口是刻意保留的死碼或防禦性程式碼（例如 `READ_OPTION_*` 的 `AST_LOOP` 分支），清單見 `test_reports/` 最新的 golden coverage 報告。
 - 讀超過封包尾端：Python 由 `nci_decoder/strict_hex.py` 的 `StrictHex` 偵測，JS 由 `Reader.need()` 偵測，兩邊都印 `Error: Payload too short: need <k> byte(s), <r> left`。只「偷看」不消耗的值，Python 用 `strict_hex.peek()`、JS 用 `peekHex()`，兩者都不做邊界檢查。
 - 在 Python 端新增 command 時：先在 `src/core/ctrl_spec.js` 加入名稱（由 `__ctrl__.py` 產生），再到 `src/handlers/<vendor>/` 實作 handler。`tests/registry.test.js` 會檢查是否有遺漏的 handler。

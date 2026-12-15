@@ -2,13 +2,17 @@
 
 The golden tests and fuzz_parity.py only compare packets derived from the golden
 corpus, so a branch no golden case reaches is not checked against the web decoder
-at all. This report lists those lines and one-sided branches, so new golden cases
+at all. This report lists those lines and branches, so new golden cases
 (tests/golden_inputs/*.json) can be added for them.
 
-Measured with sys.monitoring (Python >= 3.12): LINE events for line coverage and
-BRANCH events for every conditional jump, including `and`/`or` short-circuits,
-ternaries and loops that never run / always run. `global` statements and
-docstrings are not executable code, so they are never reported.
+Measured with sys.monitoring: LINE events for line coverage and BRANCH events
+(BRANCH_LEFT/BRANCH_RIGHT on Python >= 3.14) for every conditional jump,
+including `and`/`or` short-circuits, ternaries, conditions inside generator
+expressions and loops that never run / always run. Each branch is "both" (both
+directions taken), "one side" or "unreached" (never evaluated); the branch
+percentage is both / all. `global` statements and docstrings are not executable
+code, so they are never reported. Verified on Python 3.13; 3.12 and 3.14 use the
+same code path (no version-specific dis attributes).
 
 Scope: Decoder_Main.py, strict_hex.py, nfc_forum_2_0_pkg/ and Nxp_pkg/ (lookup
 tables in __table__.py excluded). Each golden case runs with its "prev" packets,
@@ -47,6 +51,7 @@ M = sys.monitoring
 TOOL = M.COVERAGE_ID
 lines_hit = collections.defaultdict(set)     # filename -> {line}
 dests = collections.defaultdict(set)         # (filename, qualname, firstlineno, offset) -> {dest offset}
+ran_codes = set()                            # (filename, qualname, firstlineno) with a recorded branch
 
 
 def _key(code, offset):
@@ -58,31 +63,39 @@ def _on_line(code, line):
 
 
 def _on_branch(code, offset, dest):
-    dests[_key(code, offset)].add(dest)
+    k = _key(code, offset)
+    dests[k].add(dest)
+    ran_codes.add(k[:3])
 
 
 def run(cases):
+    if hasattr(M.events, "BRANCH_LEFT"):          # Python >= 3.14 splits BRANCH
+        branch_events = [M.events.BRANCH_LEFT, M.events.BRANCH_RIGHT]
+    else:
+        branch_events = [M.events.BRANCH]
+    registered = [M.events.LINE] + branch_events
+    snap = gg._snapshot()
     M.use_tool_id(TOOL, "golden_coverage")
     try:
         M.register_callback(TOOL, M.events.LINE, _on_line)
-        if hasattr(M.events, "BRANCH_LEFT"):      # Python >= 3.14 splits BRANCH
-            ev = M.events.BRANCH_LEFT | M.events.BRANCH_RIGHT
-            M.register_callback(TOOL, M.events.BRANCH_LEFT, _on_branch)
-            M.register_callback(TOOL, M.events.BRANCH_RIGHT, _on_branch)
-        else:
-            ev = M.events.BRANCH
-            M.register_callback(TOOL, M.events.BRANCH, _on_branch)
-        snap = gg._snapshot()
-        M.set_events(TOOL, M.events.LINE | ev)
+        for ev in branch_events:
+            M.register_callback(TOOL, ev, _on_branch)
+        mask = 0
+        for ev in registered:
+            mask |= ev
+        M.set_events(TOOL, mask)
         for c in cases:
             gg._restore(snap)
             for p in c.get("prev") or []:
                 gg._run(p, c["vendor"])
             gg._run(c["hex"], c["vendor"])
-        M.set_events(TOOL, 0)
-        gg._restore(snap)
     finally:
+        # free_tool_id alone leaves events and callbacks active
+        M.set_events(TOOL, 0)
+        for ev in registered:
+            M.register_callback(TOOL, ev, None)
         M.free_tool_id(TOOL)
+        gg._restore(snap)
 
 
 def _codes(co):
@@ -92,6 +105,10 @@ def _codes(co):
             yield from _codes(k)
 
 
+Gap = collections.namedtuple("Gap", "line qualname kind text")
+# kind: "func" (never executed), "line" (line not run), "one_side", "unreached"
+
+
 def analyse(rel):
     path = os.path.join(SRC, rel)
     src = open(path, encoding="utf-8").read()
@@ -99,45 +116,54 @@ def analyse(rel):
     top = compile(src, path, "exec")    # same file name/line numbers as the imported module
     fname = os.path.normcase(path)
     hit = lines_hit.get(fname, set())
-    n_lines = n_br = 0
-    gaps = []                             # (line, qualname, description)
+    st = collections.Counter()
+    gaps = []
     for co in _codes(top):
         if not co.co_flags & inspect.CO_OPTIMIZED:
             continue                      # class body: runs at import time, before measuring
         exe = {ln for _, _, ln in co.co_lines() if ln and ln != co.co_firstlineno}
-        if not exe:
-            continue                      # genexpr / lambda on its parent's line: counted there
-        n_lines += len(exe)
-        ran = bool(exe & hit)
-        if not ran:
-            gaps.append((co.co_firstlineno, co.co_qualname, f"never executed ({len(exe)} lines)"))
-        else:
-            missed = sorted(exe - hit)
-            for ln in missed:
-                gaps.append((ln, co.co_qualname, "line not run | " + text[ln - 1].strip()[:80]))
-        for ins in dis.get_instructions(co):
+        if exe:
+            ran = bool(exe & hit)
+            st["lines"] += len(exe)
+            if not ran:
+                st["missed"] += len(exe)
+                gaps.append(Gap(co.co_firstlineno, co.co_qualname, "func", f"never executed ({len(exe)} lines)"))
+            else:
+                for ln in sorted(exe - hit):
+                    st["missed"] += 1
+                    gaps.append(Gap(ln, co.co_qualname, "line", "line not run | " + text[ln - 1].strip()[:80]))
+        else:                             # genexpr / lambda on its parent's line
+            ran = co.co_firstlineno in hit or (fname, co.co_qualname, co.co_firstlineno) in ran_codes
+        ins_list = list(dis.get_instructions(co))
+        for i, ins in enumerate(ins_list):
             if not ins.opname.startswith(BRANCH_OPS):
                 continue
-            n_br += 1
+            st["branches"] += 1
+            fall = ins_list[i + 1].offset if i + 1 < len(ins_list) else None   # fall-through target
             d = dests.get((fname, co.co_qualname, co.co_firstlineno, ins.offset), set())
-            if not ran or len(d) >= 2:
-                continue
             pos = ins.positions
-            if pos.lineno and pos.lineno in hit and pos.lineno == pos.end_lineno:
-                seg = text[pos.lineno - 1][pos.col_offset:pos.end_col_offset]
-            else:
-                seg = text[(pos.lineno or 1) - 1].strip()
+            ln = pos.lineno or 0
+            if len(d) >= 2:
+                st["both"] += 1
+                continue
             if not d:
-                what = "branch never reached"
-                if pos.lineno not in hit:
-                    continue              # its line is already reported as not run
-            else:
-                what = "only " + ("jumped" if ins.jump_target in d else "fell through")
-            gaps.append((pos.lineno or 0, co.co_qualname, f"{ins.opname} {what} | {seg.strip()[:80]}"))
-    n_gap_lines = sum(1 for g in gaps if g[2].startswith("line"))
-    n_gap_lines += sum(int(g[2].split("(")[1].split()[0]) for g in gaps if g[2].startswith("never"))
-    n_gap_br = sum(1 for g in gaps if "branch" in g[2] or "only " in g[2])
-    return n_lines, n_gap_lines, n_br, n_gap_br, sorted(set(gaps))
+                st["unreached"] += 1
+                if ran and ln in hit:     # otherwise its line / function is already listed
+                    gaps.append(Gap(ln, co.co_qualname, "unreached",
+                                    f"{ins.opname} never evaluated | {_segment(text, pos)}"))
+                continue
+            st["one_side"] += 1
+            side = "fell through" if fall in d else "jumped"
+            gaps.append(Gap(ln, co.co_qualname, "one_side", f"{ins.opname} only {side} | {_segment(text, pos)}"))
+    return st, sorted(set(gaps))
+
+
+def _segment(text, pos):
+    if pos.lineno and pos.lineno == pos.end_lineno and pos.col_offset is not None:
+        seg = text[pos.lineno - 1][pos.col_offset:pos.end_col_offset]
+    else:
+        seg = text[(pos.lineno or 1) - 1]
+    return seg.strip()[:80]
 
 
 def main():
@@ -152,21 +178,22 @@ def main():
         cases += json.load(open(f, encoding="utf-8"))
     run(cases)
 
-    total = [0, 0, 0, 0]
+    cols = ("lines", "missed", "branches", "both", "one_side", "unreached")
+    total = collections.Counter()
     details = []
-    print(f"{len(cases)} cases\n{'file':<40}{'lines':>7}{'missed':>8}{'branches':>10}{'one-sided':>11}")
+    print(f"{len(cases)} cases\n{'file':<40}" + "".join(f"{c:>10}" for c in cols))
     for rel in FILES:
-        nl, ml, nb, mb, gaps = analyse(rel)
-        total = [a + b for a, b in zip(total, (nl, ml, nb, mb))]
-        print(f"{rel.replace(os.sep, '/'):<40}{nl:>7}{ml:>8}{nb:>10}{mb:>11}")
+        st, gaps = analyse(rel)
+        total.update(st)
+        print(f"{rel.replace(os.sep, '/'):<40}" + "".join(f"{st[c]:>10}" for c in cols))
         details += [(rel, g) for g in gaps]
-    nl, ml, nb, mb = total
-    print(f"{'TOTAL':<40}{nl:>7}{ml:>8}{nb:>10}{mb:>11}   "
-          f"(lines {100 * (nl - ml) / nl:.1f}%, branches both ways {100 * (nb - mb) / nb:.1f}%)")
+    print(f"{'TOTAL':<40}" + "".join(f"{total[c]:>10}" for c in cols))
+    print(f"lines {100 * (total['lines'] - total['missed']) / total['lines']:.1f}%, "
+          f"branches with both directions {100 * total['both'] / total['branches']:.1f}%")
     if not args.summary and details:
         print("\nGaps (file:line function - what):")
-        for rel, (ln, qn, what) in details:
-            print(f"  {rel.replace(os.sep, '/')}:{ln} {qn} - {what}")
+        for rel, g in details:
+            print(f"  {rel.replace(os.sep, '/')}:{g.line} {g.qualname} - {g.text}")
 
 
 if __name__ == "__main__":

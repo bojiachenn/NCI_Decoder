@@ -11,7 +11,7 @@ export default defineConfig({
     // only with --coverage (npm run coverage: golden tests only, i.e. what fuzz_parity.py can see)
     coverage: {
       provider: 'v8',
-      include: ['src/core/**', 'src/handlers/**'],
+      include: ['src/core/**', 'src/handlers/**', 'src/render/text.js'],
       reporter: ['text', 'json-summary'],
       reportsDirectory: 'coverage',
     },
