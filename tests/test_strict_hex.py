@@ -145,3 +145,52 @@ def test_cma_extra_data_without_sub_fields_is_consumed(hex_str):
 
 def test_cma_emd_without_extra_data_unchanged():
 	assert decode_lines("6F 36 06 A5 10 00 20 00 0D", vendor="Nxp")[-2:] == ["  * Trig type: EMD_DETECTED", "#end"]
+
+
+# ---- configuration parameter values (strict_val / ValTooShort) ----
+
+from strict_hex import ValTooShort, strict_val  # noqa: E402
+
+
+@pytest.mark.parametrize("val, start, stop, msg", [
+	("01", 2, 4, "Val too short: Len 1, need at least 2 byte(s)"),
+	("010203", 6, 7, "Val too short: Len 3, need at least 4 byte(s)"),   # single nibble
+	("09", 2, 8, "Val too short: Len 1, need at least 4 byte(s)"),
+])
+def test_strict_val_raises_val_too_short(val, start, stop, msg):
+	with pytest.raises(ValTooShort) as e:
+		strict_val(val)[start:stop]
+	assert str(e.value) == msg
+	assert isinstance(e.value, PayloadTooShort)   # still a short read, but caught per parameter
+
+
+def test_strict_val_in_range_and_open_ended_unchanged():
+	v = strict_val("A0B1")
+	assert v[0:2] == "A0" and v[4:] == "" and v == "A0B1" and type(v[0:2]) is str
+
+
+@pytest.mark.parametrize("hex_str, vendor", [
+	("20 02 04 01 00 01 01", "Nxp"),       # TOTAL_DURATION, Len 1
+	("20 02 05 01 A0 0E 01 09", "Nxp"),    # PMU_CFG, Len 1
+	("20 02 05 01 A0 68 01 01", "Nxp"),    # RF_LPCD_CFG, Len 1 (used to raise ValueError)
+	("20 02 04 01 53 01 01", "None"),      # LF_T3T_FLAGS, Len 1 (used to raise ValueError)
+	("40 03 05 00 01 00 01 01", "None"),   # CORE_GET_CONFIG_RSP
+])
+def test_too_short_config_value_reported_per_parameter(hex_str, vendor):
+	lines = decode_lines(hex_str, vendor=vendor)
+	assert lines[-1] == "#end"
+	assert lines[-2].startswith("      * Error: Val too short: Len ")
+	assert not any("Payload error" in l for l in lines)
+
+
+def test_decoding_continues_after_a_too_short_value():
+	lines = decode_lines("20 02 07 02 00 01 01 02 01 01", vendor="None")
+	assert "      * Error: Val too short: Len 1, need at least 2 byte(s) (raw 01)" in lines
+	assert "    * Val: 00000001 (01)" in lines and lines[-1] == "#end"
+
+
+def test_valid_short_layouts_still_decode():
+	# A0AF with 5 octets prints AB only; LF_T3T_IDENTIFIERS with 10 octets (NCI 1.x) has no PAD
+	assert not any("Error" in l for l in decode_lines("40 03 0A 00 01 A0 AF 05 00 00 00 14 00", vendor="Nxp"))
+	t3t = decode_lines("20 02 0D 01 40 0A 12 34 01 02 03 04 05 06 07 08", vendor="None")
+	assert not any("Error" in l or "PAD0" in l for l in t3t)

@@ -2,6 +2,7 @@ import Nxp_pkg.__table__ as NFC_table
 from Nxp_pkg import Proprietary
 from nfc_forum_2_0_pkg import NCI_Core as Origin
 from range_lookup import lookup
+from strict_hex import ValTooShort, peek, strict_val, val_too_short_line
 
 #       Nxp SN2X0       #
 
@@ -423,7 +424,10 @@ def VALUE_OF_CFG_PARA(id, val):
 	if(id in CFG_BITFIELD_1OCT and len(val) > 2):
 		len_warning = "      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")"
 		val = val[0:2]
-	VALUE_OF_CFG_PARA_BODY(id, val)
+	try:
+		VALUE_OF_CFG_PARA_BODY(id, strict_val(val))
+	except ValTooShort as e:
+		print(val_too_short_line(e, val))
 	if(len_warning is not None):
 		print(len_warning)
 
@@ -549,7 +553,8 @@ def VALUE_OF_CFG_PARA_BODY(id, val):
 		print("    * Val:", val)
 		print("     ~ System Code of T3T Emulation:", val[0:4])
 		print("     ~ NFCID2 for the T3T Platform:", val[4:20])
-		print("     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:", val[20:36])
+		if(len(val) > 20): # NCI 1.x: 10 octets, no PAD field
+			print("     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:", val[20:36])
 	elif(id == '52'): # LF_T3T_MAX
 		if(int(val, 16) <= 16):
 			print("    * Val:", int(val, 16))
@@ -666,6 +671,12 @@ def _le_int(val):
 	return int("".join(val[i:i+2] for i in range(len(val) - 2, -1, -2)), 16)
 
 def VALUE_OF_REGISTER(tag, val, val_len):
+	try:
+		VALUE_OF_REGISTER_BODY(tag, strict_val(val), val_len)
+	except ValTooShort as e:
+		print(val_too_short_line(e, val))
+
+def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 	global ULPDET_CFG
 	global RSTN_CFG
 	val_payload = 0
@@ -1135,15 +1146,12 @@ def VALUE_OF_REGISTER(tag, val, val_len):
 			else:
 				print("("+mode+")")
 			
-			print("      * Mode:", end = " ")
-
 			advanced = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8) # bit 4
 			val_payload = val_payload + 2*1
-			if(advanced[3:4] == '1'): # Adv on
-				print("Advanced", end = " ")
-
 			hybrid = val[val_payload:(val_payload+2*1)]
 			val_payload = val_payload + 2*1
+			# read both octets before printing, so a too-short value never leaves half a line
+			print("      * Mode: " + ("Advanced " if advanced[3:4] == '1' else ""), end = "") # Adv on
 			if(hybrid == '00'):
 				print("LPCD")
 			else:
@@ -1358,7 +1366,7 @@ def VALUE_OF_REGISTER(tag, val, val_len):
 		cfg_ab = val[0:2]
 		ref_vddpa_ab = val[6:8]
 		cfg_f = val[8:10]
-		ref_vddpa_f = val[14:16]
+		ref_vddpa_f = peek(val, 14) # optional: only AB when the value has < 8 octets
 		b_cfg_ab = bin(int(cfg_ab, 16))[2::].zfill(8)
 		b_cfg_f = bin(int(cfg_f, 16))[2::].zfill(8)
 		if(cfg_ab[1:2] == '0' and cfg_f[1:2] == '0'):

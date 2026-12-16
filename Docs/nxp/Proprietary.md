@@ -974,7 +974,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / CMD |
-| Handler | [`Proprietary.py:924`](../../nci_decoder/Nxp_pkg/Proprietary.py#L924) `RF_SPC_CMD` |
+| Handler | [`Proprietary.py:926`](../../nci_decoder/Nxp_pkg/Proprietary.py#L926) `RF_SPC_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1005,7 +1005,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / RSP |
-| Handler | [`Proprietary.py:952`](../../nci_decoder/Nxp_pkg/Proprietary.py#L952) `RF_SPC_RSP` |
+| Handler | [`Proprietary.py:954`](../../nci_decoder/Nxp_pkg/Proprietary.py#L954) `RF_SPC_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1026,7 +1026,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3D / NTF |
-| Handler | [`Proprietary.py:967`](../../nci_decoder/Nxp_pkg/Proprietary.py#L967) `RF_SPC_NTF` |
+| Handler | [`Proprietary.py:969`](../../nci_decoder/Nxp_pkg/Proprietary.py#L969) `RF_SPC_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1069,7 +1069,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / CMD |
-| Handler | [`Proprietary.py:1011`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1011) `TEST_SWP_CMD` |
+| Handler | [`Proprietary.py:1013`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1013) `TEST_SWP_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1090,7 +1090,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / RSP |
-| Handler | [`Proprietary.py:1032`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1032) `TEST_SWP_RSP` |
+| Handler | [`Proprietary.py:1034`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1034) `TEST_SWP_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1111,7 +1111,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3E / NTF |
-| Handler | [`Proprietary.py:1049`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1049) `TEST_SWP_NTF` |
+| Handler | [`Proprietary.py:1051`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1051) `TEST_SWP_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1134,7 +1134,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3F / CMD |
-| Handler | [`Proprietary.py:1081`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1081) `OPTIONAL_CMD` |
+| Handler | [`Proprietary.py:1083`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1083) `OPTIONAL_CMD` |
 
 此 OID 原本有三個替代 handler（AST_UTILITY / DPC_HELPER / SWITCH_RF_FIELD，見[未註冊 / 已停用的 handler](#未註冊--已停用的-handler)），現合併為 `OPTIONAL_CMD`，**以 payload 第 1 byte（Test ID / Param 1）區分 sub-command**，並存入全域 `TEST_ID_3F` 供 `OPTIONAL_RSP` 使用；另外印一行 `<< 子命令名 >>`。
 
@@ -1223,7 +1223,7 @@ CMA Extra data 細分：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | Proprietary / 0x3F / RSP |
-| Handler | [`Proprietary.py:1135`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1135) `OPTIONAL_RSP` |
+| Handler | [`Proprietary.py:1137`](../../nci_decoder/Nxp_pkg/Proprietary.py#L1137) `OPTIONAL_RSP` |
 
 RSP 本身沒有 sub-command 欄位，**完全依前一個 `OPTIONAL_CMD` 留下的 `TEST_ID_3F`（初始 `'32'`）與 `DPC_TYPE`（初始 `'02'`）決定格式**。
 

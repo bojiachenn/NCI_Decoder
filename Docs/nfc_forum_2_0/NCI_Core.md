@@ -484,6 +484,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 - ✅ 已修正（2026-10）：RF Discovery ID 改用 `lookup`，`01`–`FE` 命中 `'01-FF'` 範圍 key 顯示 `Dynamically assigned by the NFCC`，`FF` 仍為 `RFU`。
 - ✅ 已修正（2026-10）：未知 Type 時 `Val:` 只印一次，另附一行 `~ Type <xx>: For proprietary use / RFU`。
 - `tbl_dest_type` 無 `00` 項，0x00 及 0x04 以上顯示 `RFU`。
+- 已知問題（未修正）：Destination-specific Parameter 的 Value 比預期短時不會報錯，缺少的欄位印成空白（例：`20 04 05 00 01 00 01 01` 印 `RF Protocol: RFU ()`；Len 0 時兩個欄位都是空的）。網頁版行為相同。
 
 ---
 
@@ -727,7 +728,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 |---|---|
 | Handler | [`NCI_Core.py:657`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L657) `VALUE_OF_CFG_PARA(id, val, NFC_table)` |
 | 呼叫者 | CORE_SET_CONFIG_CMD、CORE_GET_CONFIG_RSP（僅在 Len ≠ 0 時呼叫） |
-| 長度檢查 | 1-octet bit-field 參數（`CFG_BITFIELD_1OCT`：`02`、`13`、`2A`、`30`、`31`、`32`、`38`、`3C`、`50`、`5C`、`62`、`82`、`85`）若 Len > 1，只以第 1 octet 解析，並在該參數輸出最後加一行 `* Warning: Len <m>, expected 1 (raw <val>)` |
+| 長度檢查 | 1-octet bit-field 參數（`CFG_BITFIELD_1OCT`：`02`、`13`、`2A`、`30`、`31`、`32`、`38`、`3C`、`50`、`5C`、`62`、`82`、`85`）若 Len > 1，只以第 1 octet 解析，並在該參數輸出最後加一行 `* Warning: Len <m>, expected 1 (raw <val>)`；Value 比解析需要的短時（封包本身完整），在該參數下印 `* Error: Val too short: Len <m>, need at least <n> byte(s) (raw <val>)`，接著解析下一個參數 |
 | ID 名稱表 | `tbl_cfg_para`（見 [Tables](Tables.md#tbl_cfg_para)） |
 
 `id` 為 1-octet hex 字串（大寫），`val` 為整段 Value 的 hex 字串。下表中的 bit 編號以 b7（MSB）… b0（LSB）表示；程式內以 `val_b = bin(int(val,16))[2:].zfill(8)` 取得字串，`val_b[k]` 對應 b(7−k)。
@@ -758,7 +759,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | `3A` | LB_APPLICATION_DATA | 印 raw + 固定說明（SENSB_RES Bytes 6-9） |
 | `3B` | LB_SFGI | 印 raw + 固定說明 |
 | `3C` | LB_FWI_ADC_FO | 印 8-bit 二進位；FWI = b7–b4（十進位 + 二進位）；ADC b3 欄位印 b3 的值；DID 印 b0 的值 |
-| `40`–`4F` | LF_T3T_IDENTIFIERS_1..16 | 印 raw；`val[0:4]` = System Code（2 octets），`val[4:20]` = NFCID2（8 octets），`val[20:36]` = PAD0/PAD1/MRTI_check/MRTI_update/PAD2（8 octets） |
+| `40`–`4F` | LF_T3T_IDENTIFIERS_1..16 | 印 raw；`val[0:4]` = System Code（2 octets），`val[4:20]` = NFCID2（8 octets），`val[20:36]` = PAD0/PAD1/MRTI_check/MRTI_update/PAD2（8 octets；只有 Value 超過 10 octets 時才印，NCI 1.x 的 10-octet Value 沒有這個欄位） |
 | `50` | LF_PROTOCOL_TYPE | 印 8-bit 二進位；b1 → NFC-DEP Protocol Supported/Not supported |
 | `52` | LF_T3T_MAX | 值 ≤ 16 印十進位，否則 `RFU (raw)` |
 | `53` | LF_T3T_FLAGS | 2 octets；印兩個 8-bit 二進位；Octet0 b0..b7 對應 IDENTIFIERS_1..8，Octet1 b0..b7 對應 IDENTIFIERS_9..16；1 = Enabled，0 = Disabled |
@@ -1109,3 +1110,6 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 - ✅ 已修正（2026-10）：1-octet bit-field 參數（`CFG_BITFIELD_1OCT`）若 Len > 1，只解析第 1 octet 並加印 `* Warning: Len <m>, expected 1 (raw <val>)`。（`TOTAL_DURATION` 仍只取前 2 octets，多餘部分忽略。）
 - ✅ 已修正（2026-10）：`tbl_cfg_para` 改用 `lookup`，`0xA0`–`0xFE` 顯示 `Reserved`、`0x86`–`0x9F` 等範圍 key 顯示 `RFU`；Value 仍走預設分支只印 raw。
 - ✅ 已修正（2026-10）：Bit Rate 改用 `BIT_RATE_TEXT`，只有 `80`–`FE` 顯示 `For proprietary use`，其他未定義值（如 `07`）顯示 `RFU`。
+- ✅ 已修正（2026-12）：Value 比解析需要的短時，原本會悄悄印出錯誤的值（例如 `TOTAL_DURATION` Len 1 印 `1 ms`）、空白欄位，或讓 Python 丟 `ValueError`（例如 `LF_T3T_FLAGS` Len 1）。現在 Value 以 `strict_hex.strict_val` 包裝，直接對 Value 的切片超出範圍時，在該參數下印 `* Error: Val too short: Len <m>, need at least <n> byte(s) (raw <val>)`，`n` 是失敗那次讀取所需的長度。已印出的欄位保留，接著解析下一個參數，封包照常 `#end`（網頁版相同）。
+  - 範例：`20 02 07 02 00 01 01 02 01 01`（`TOTAL_DURATION` Len 1，後面接正常的 `CON_DISCOVERY_PARAM`）
+- 訊息格式與 RF_Management 的 `* Error: <結構>: Payload too short ...` 不同：設定值解析器是對字串切片，拿不到欄位名稱，所以改報宣告的 Len 與至少需要的長度。

@@ -15,6 +15,7 @@
 //     not milliseconds; undefined bit-rate values are RFU (only 80-FE proprietary).
 import { DecodeError, reverseBytes } from '../../core/reader.js';
 import { lookup } from '../../core/lookup.js';
+import { ValTooShort, valSlice, valTooShortLine } from '../../core/valSlice.js';
 
 // ---------- small helpers (Python idioms) ----------
 
@@ -148,7 +149,12 @@ export function VALUE_OF_CFG_PARA(out, ctx, id, val, start) {
     lenWarning = `      * Warning: Len ${val.length / 2}, expected 1 (raw ${val})`;
     val = val.slice(0, 2);
   }
-  VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta);
+  try {
+    VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta);
+  } catch (e) {
+    if (!(e instanceof ValTooShort)) throw e;
+    out.line(valTooShortLine(e, val), { ...meta, level: 'error' });
+  }
   if (lenWarning !== null) out.line(lenWarning, meta);
 }
 
@@ -157,7 +163,7 @@ function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
   const idN = parseInt(id, 16);
 
   if (id === '00') { // TOTAL_DURATION
-    p(`    * Val: ${parseInt(val.slice(2, 4) + val.slice(0, 2), 16)} ms (${val})`);
+    p(`    * Val: ${parseInt(valSlice(val, 2, 4) + valSlice(val, 0, 2), 16)} ms (${val})`);
   } else if (id === '02') { // CON_DISCOVERY_PARAM
     const b = bin8(val);
     p(`    * Val: ${b} (${val})`);
@@ -208,16 +214,17 @@ function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
     p(`     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (${b[7]})`);
   } else if (idN >= 0x40 && idN <= 0x4f) { // LF_T3T_IDENTIFIERS_1..16
     p(`    * Val: ${val}`);
-    p(`     ~ System Code of T3T Emulation: ${val.slice(0, 4)}`);
-    p(`     ~ NFCID2 for the T3T Platform: ${val.slice(4, 20)}`);
-    p(`     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES: ${val.slice(20, 36)}`);
+    p(`     ~ System Code of T3T Emulation: ${valSlice(val, 0, 4)}`);
+    p(`     ~ NFCID2 for the T3T Platform: ${valSlice(val, 4, 20)}`);
+    if (val.length > 20) { // NCI 1.x: 10 octets, no PAD field
+      p(`     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES: ${valSlice(val, 20, 36)}`);
+    }
   } else if (id === '52') { // LF_T3T_MAX
     const n = BigInt(`0x${val}`);
     p(n <= 16n ? `    * Val: ${n}` : `    * Val: RFU (${val})`);
   } else if (id === '53') { // LF_T3T_FLAGS
-    if (val.length < 4) throw new DecodeError('LF_T3T_FLAGS needs 2 octets');
-    const o0 = bin8(val.slice(0, 2));
-    const o1 = bin8(val.slice(2, 4));
+    const o0 = bin8(valSlice(val, 0, 2));
+    const o1 = bin8(valSlice(val, 2, 4));
     const rev = [...o0].reverse().join('') + [...o1].reverse().join('');
     p(`    * Val: ${o0} ${o1} (${val})`);
     for (let i = 1; i <= 16; i++) {

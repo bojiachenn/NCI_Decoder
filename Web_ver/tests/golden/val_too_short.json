@@ -1,0 +1,92 @@
+[
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 00 01 01",
+  "note": "TOTAL_DURATION with Len 1 (needs 2): Val too short instead of a silent wrong '1 ms'",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: TOTAL_DURATION (00)\n    * Len: 1\n      * Error: Val too short: Len 1, need at least 2 byte(s) (raw 01)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 A0 0E 01 09",
+  "note": "PMU_CFG with Len 1: error after the first field instead of 7 empty fields",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: PMU_CFG (A00E)\n    * Len: 1\n    * Val: 09\n      * Error: Val too short: Len 1, need at least 4 byte(s) (raw 09)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 A0 68 01 01",
+  "note": "RF_LPCD_CFG with Len 1: Python used to raise ValueError",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: RF_LPCD_CFG (A068)\n    * Len: 1\n    * Val: 01\n      * Error: Val too short: Len 1, need at least 11 byte(s) (raw 01)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 0F 01 A0 68 0B 00 00 00 00 00 00 00 00 00 82 34",
+  "note": "RF_LPCD_CFG enabled + advanced, Len 11: the Mode line is built before the hybrid octet is read, so the error gets its own line",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: RF_LPCD_CFG (A068)\n    * Len: 11\n    * Val: 0000000000000000008234\n      * LPCD: Enabled (8234)\n      * Error: Val too short: Len 11, need at least 12 byte(s) (raw 0000000000000000008234)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 53 01 01",
+  "note": "LF_T3T_FLAGS with Len 1: same error on both sides (JS used to print 'LF_T3T_FLAGS needs 2 octets', Python raised)",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LF_T3T_FLAGS (53)\n    * Len: 1\n      * Error: Val too short: Len 1, need at least 2 byte(s) (raw 01)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 07 01 A0 98 03 01 02 03",
+  "note": "MEASURED_LMA_RSSI with Len 3: the failing read is a single nibble, need at least 4 byte(s)",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * Register: MEASURED_LMA_RSSI (A098)\n    * Len: 3\n    * Val: 010203\n      * Measured LMA phone ON: 1 mV\n      * Measured RSSI: 770\n      * Error: Val too short: Len 3, need at least 4 byte(s) (raw 010203)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 07 02 00 01 01 02 01 01",
+  "note": "a too-short parameter followed by a valid one: decoding continues with the next parameter",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 2\n\n   ~ [Param_0] ~  \n    * ID: TOTAL_DURATION (00)\n    * Len: 1\n      * Error: Val too short: Len 1, need at least 2 byte(s) (raw 01)\n\n   ~ [Param_1] ~  \n    * ID: CON_DISCOVERY_PARAM (02)\n    * Len: 1\n    * Val: 00000001 (01)\n     ~ Polling Mode: Enabled\n     ~ DH-NFCEE:     Enabled\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 03 05 00 01 00 01 01",
+  "note": "CORE_GET_CONFIG_RSP with a too-short value (same wrapper as SET_CONFIG)",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: TOTAL_DURATION (00)\n    * Len: 1\n      * Error: Val too short: Len 1, need at least 2 byte(s) (raw 01)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 0D 01 40 0A 12 34 01 02 03 04 05 06 07 08",
+  "note": "LF_T3T_IDENTIFIERS with 10 octets (NCI 1.x layout): valid, no PAD line and no error",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LF_T3T_IDENTIFIERS_1 (40)\n    * Len: 10\n    * Val: 12340102030405060708\n     ~ System Code of T3T Emulation: 1234\n     ~ NFCID2 for the T3T Platform: 0102030405060708\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 0D 01 40 0A 12 34 01 02 03 04 05 06 07 08",
+  "note": "LF_T3T_IDENTIFIERS with 10 octets on the NXP copy of VALUE_OF_CFG_PARA: valid, no PAD line",
+  "prev": [],
+  "source": "golden_inputs/val_too_short.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LF_T3T_IDENTIFIERS_1 (40)\n    * Len: 10\n    * Val: 12340102030405060708\n     ~ System Code of T3T Emulation: 1234\n     ~ NFCID2 for the T3T Platform: 0102030405060708\n#end\n",
+  "error": null
+ }
+]

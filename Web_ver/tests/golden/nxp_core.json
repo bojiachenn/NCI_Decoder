@@ -1396,7 +1396,7 @@
   "hex": "40 03 06 00 01 4F 02 88 B4",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 2\n    * Val: 88B4\n     ~ System Code of T3T Emulation: 88B4\n     ~ NFCID2 for the T3T Platform: \n     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES: \n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 2\n    * Val: 88B4\n     ~ System Code of T3T Emulation: 88B4\n      * Error: Val too short: Len 2, need at least 10 byte(s) (raw 88B4)\n#end\n",
   "error": null
  },
  {

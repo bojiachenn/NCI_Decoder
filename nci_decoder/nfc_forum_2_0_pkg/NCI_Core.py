@@ -1,7 +1,7 @@
 # import nfc_forum_pkg.__table__ as NFC_table
 import __pkg_import__ as pkg_import
 from range_lookup import lookup
-from strict_hex import StrictHex
+from strict_hex import StrictHex, ValTooShort, strict_val, val_too_short_line
 
 # 20 00
 def CORE_RESET_CMD(raw, vendor="None", model="None"):
@@ -659,7 +659,10 @@ def VALUE_OF_CFG_PARA(id, val, NFC_table):
 	if(id in CFG_BITFIELD_1OCT and len(val) > 2):
 		len_warning = "      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")"
 		val = val[0:2]
-	VALUE_OF_CFG_PARA_BODY(id, val, NFC_table)
+	try:
+		VALUE_OF_CFG_PARA_BODY(id, strict_val(val), NFC_table)
+	except ValTooShort as e:
+		print(val_too_short_line(e, val))
 	if(len_warning is not None):
 		print(len_warning)
 
@@ -785,7 +788,8 @@ def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 		print("    * Val:", val)
 		print("     ~ System Code of T3T Emulation:", val[0:4])
 		print("     ~ NFCID2 for the T3T Platform:", val[4:20])
-		print("     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:", val[20:36])
+		if(len(val) > 20): # NCI 1.x: 10 octets, no PAD field
+			print("     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:", val[20:36])
 	elif(id == '52'): # LF_T3T_MAX
 		if(int(val, 16) <= 16):
 			print("    * Val:", int(val, 16))

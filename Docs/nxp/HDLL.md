@@ -596,6 +596,7 @@ Error: Payload too short: need 4 byte(s), 0 left
 - E0 分支的 `Nb of data sections` / `Nb of code sections` 原本的 print 被註解掉，只出現在 `Flash integrity` 表頭。
 - ✅ 已修正（2026-10）：E0 分支表格改跑 `max(data_num, code_num)` 列（上限 28），`code_num > data_num` 時多出的 code section 以 code-only 列印出。
 - code 狀態取 bit `i+28`，等於只用到 32-bit 狀態中的最後 4 bits（code section 最多 4 個）。
+- 已知問題（未修正）：`code_num` > 4 時，第 5 個以後的 code section 狀態與值都印成空白（只讀了 4 筆 code，CRC 狀態也只有 32 bits），不會報錯。網頁版行為相同。
 - ✅ 已修正（2026-10）：`pre_op == 'F2'` 未知的 Session State 印 `RFU (xx)`。
 
 ## 錯誤 / 狀態 RSP（`01` – `31`）

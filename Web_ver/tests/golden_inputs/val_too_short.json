@@ -1,0 +1,52 @@
+[
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 00 01 01",
+  "note": "TOTAL_DURATION with Len 1 (needs 2): Val too short instead of a silent wrong '1 ms'"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 A0 0E 01 09",
+  "note": "PMU_CFG with Len 1: error after the first field instead of 7 empty fields"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 A0 68 01 01",
+  "note": "RF_LPCD_CFG with Len 1: Python used to raise ValueError"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 0F 01 A0 68 0B 00 00 00 00 00 00 00 00 00 82 34",
+  "note": "RF_LPCD_CFG enabled + advanced, Len 11: the Mode line is built before the hybrid octet is read, so the error gets its own line"
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 53 01 01",
+  "note": "LF_T3T_FLAGS with Len 1: same error on both sides (JS used to print 'LF_T3T_FLAGS needs 2 octets', Python raised)"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 07 01 A0 98 03 01 02 03",
+  "note": "MEASURED_LMA_RSSI with Len 3: the failing read is a single nibble, need at least 4 byte(s)"
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 07 02 00 01 01 02 01 01",
+  "note": "a too-short parameter followed by a valid one: decoding continues with the next parameter"
+ },
+ {
+  "vendor": "None",
+  "hex": "40 03 05 00 01 00 01 01",
+  "note": "CORE_GET_CONFIG_RSP with a too-short value (same wrapper as SET_CONFIG)"
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 0D 01 40 0A 12 34 01 02 03 04 05 06 07 08",
+  "note": "LF_T3T_IDENTIFIERS with 10 octets (NCI 1.x layout): valid, no PAD line and no error"
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 0D 01 40 0A 12 34 01 02 03 04 05 06 07 08",
+  "note": "LF_T3T_IDENTIFIERS with 10 octets on the NXP copy of VALUE_OF_CFG_PARA: valid, no PAD line"
+ }
+]

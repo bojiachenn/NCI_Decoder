@@ -6,6 +6,7 @@
 // Cross-packet module globals live in ctx.state: ULPDET_CFG (A10F -> A015),
 // RSTN_CFG (A007 -> A08E), PWR_MODE_00 (Proprietary 2F 00 -> A10B).
 import forum from '../forum20/nciCore.js';
+import { ValTooShort, valSlice, valTooShortLine } from '../../core/valSlice.js';
 
 // ---------------------------------------------------------------- py helpers
 
@@ -38,6 +39,8 @@ function int2(s) {
 }
 /** little-endian 2 octets at hex-char offset off: int(v[o:o+2]) + int(v[o+2:o+4])*256 */
 const le2 = (v, off) => int16(v.slice(off, off + 2)) + int16(v.slice(off + 2, off + 4)) * 256;
+/** le2 on a parameter value: bounds-checked like Python's strict_val */
+const le2v = (v, off) => int16(valSlice(v, off, off + 2)) + int16(valSlice(v, off + 2, off + 4)) * 256;
 /** little-endian hex string of any length -> BigInt (Python _le_int) */
 const leInt = (v) => BigInt(int16Str((v.match(/../g) || []).reverse().join('')));
 
@@ -112,7 +115,12 @@ export function VALUE_OF_CFG_PARA(id, val, p, ctx) {
     lenWarning = `      * Warning: Len ${val.length / 2}, expected 1 (raw ${val})`;
     val = val.slice(0, 2);
   }
-  VALUE_OF_CFG_PARA_BODY(id, val, p, ctx);
+  try {
+    VALUE_OF_CFG_PARA_BODY(id, val, p, ctx);
+  } catch (e) {
+    if (!(e instanceof ValTooShort)) throw e;
+    p(valTooShortLine(e, val), { level: 'error' });
+  }
   if (lenWarning !== null) p(lenWarning);
 }
 
@@ -122,7 +130,7 @@ const BITFIELD_1OCT = new Set(['02', '13', '2A', '30', '31', '32', '38', '3C', '
 function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
   const idn = int16(id);
   if (id === '00') { // TOTAL_DURATION
-    p(pj('    * Val:', int16(val.slice(2, 4) + val.slice(0, 2)), 'ms', `(${val})`));
+    p(pj('    * Val:', int16(valSlice(val, 2, 4) + valSlice(val, 0, 2)), 'ms', `(${val})`));
   } else if (id === '02') { // CON_DISCOVERY_PARAM
     const b = bin(val);
     p(pj('    * Val:', b, `(${val})`));
@@ -201,15 +209,17 @@ function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
     p(pj('     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.', `(${b.slice(7, 8)})`));
   } else if (idn >= 64 && idn <= 79) { // LF_T3T_IDENTIFIERS_1~16
     p(pj('    * Val:', val));
-    p(pj('     ~ System Code of T3T Emulation:', val.slice(0, 4)));
-    p(pj('     ~ NFCID2 for the T3T Platform:', val.slice(4, 20)));
-    p(pj('     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:', val.slice(20, 36)));
+    p(pj('     ~ System Code of T3T Emulation:', valSlice(val, 0, 4)));
+    p(pj('     ~ NFCID2 for the T3T Platform:', valSlice(val, 4, 20)));
+    if (val.length > 20) { // NCI 1.x: 10 octets, no PAD field
+      p(pj('     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:', valSlice(val, 20, 36)));
+    }
   } else if (id === '52') { // LF_T3T_MAX
     if (int16(val) <= 16) p(pj('    * Val:', int16Str(val)));
     else p(pj('    * Val:', 'RFU', `(${val})`));
   } else if (id === '53') { // LF_T3T_FLAGS
-    const o0 = bin(val.slice(0, 2));
-    const o1 = bin(val.slice(2, 4));
+    const o0 = bin(valSlice(val, 0, 2));
+    const o1 = bin(valSlice(val, 2, 4));
     const r = [...o0].reverse().join('') + [...o1].reverse().join('');
     p(pj('    * Val:', o0, o1, `(${val})`));
     for (let i = 1; i < 17; i++) {
@@ -267,7 +277,7 @@ function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
     p(pj('     ~ Initiator SHALL use ATTENTION CMD only as error recovery procedure:', ap(b.slice(6, 7))));
     p(pj('     ~ NFC-DEP Target SHALL NOT send RTOX requests:', ap(b.slice(7, 8))));
   } else if (id === '83') { // LLCP_VERSION
-    p(pj('    * Val:', `${int16(val.slice(0, 1))}.${int16(val.slice(1, 2))}`, `(${val})`));
+    p(pj('    * Val:', `${int16(valSlice(val, 0, 1))}.${int16(valSlice(val, 1, 2))}`, `(${val})`));
   } else if (id === '85') { // NFCC_CONFIG_CONTROL
     const b = bin(val);
     p(pj('    * Val:', b, `(${val})`));
@@ -304,9 +314,18 @@ const s8 = (h) => (int16(h) ^ 0x80) - 0x80;
  * @param {string} tag   e.g. 'A015'
  * @param {string} val   value hex
  * @param {number} valLen Len field (octets)
- * @param {(text: string) => void} p  print one line
+ * @param {(text: string, extra?: object) => void} p  print one line
  */
 export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
+  try {
+    VALUE_OF_REGISTER_BODY(tag, val, valLen, p, ctx);
+  } catch (e) {
+    if (!(e instanceof ValTooShort)) throw e;
+    p(valTooShortLine(e, val), { level: 'error' });
+  }
+}
+
+function VALUE_OF_REGISTER_BODY(tag, val, valLen, p, ctx) {
   const st = ctx.state;
   st.ULPDET_CFG ??= '00';
   st.RSTN_CFG ??= '0';
@@ -316,7 +335,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
   const gsn = (k) => get(gsnT, k);
   const gsb = (bit) => gs(`0${bit}`);
   const gsnb = (bit) => gsn(`0${bit}`);
-  const v = (a, b) => val.slice(a, b);
+  const v = (a, b) => valSlice(val, a, b);
   const val0 = () => p(pj('    * Val:', val));
 
   switch (tag) {
@@ -403,7 +422,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
     // Table 98. Poll Mode configuration
     case 'A064': // EMVCo_PCD_SETTINGS (bug fix: Python computed b0 + (b1*256)/1000)
       val0();
-      p(pj('      * Polling delay between 2 phases:', pyFloat(le2(val, 0) / 1000), 'ms'));
+      p(pj('      * Polling delay between 2 phases:', pyFloat(le2v(val, 0) / 1000), 'ms'));
       p(pj('      * Max nb of WupA/WupB when LPCD is triggered:', int16(v(4, 6))));
       break;
     case 'A044': { // POLL_PROFILE_SEL_CFG
@@ -423,7 +442,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
       break;
     case 'A106': // LPCD_FPC
       val0();
-      p(pj('      * Threshold val:', le2(val, 0)));
+      p(pj('      * Threshold val:', le2v(val, 0)));
       break;
     case 'A148': // RF_PATTERN_CHK
       val0();
@@ -437,7 +456,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
     // Table 99. Listen Mode Configuration
     case 'A080': // TO_RF_OFF_CFG
       val0();
-      p(pj('      * Time:', le2(val, 0), 'ms'));
+      p(pj('      * Time:', le2v(val, 0), 'ms'));
       p('       ~ Time-out before restarts a Polling sequence, after it has detected a Field-OFF in Listen Mode.');
       break;
     case 'A062': // SLOW_HOST_CFG
@@ -467,7 +486,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
     }
     case 'A10E': { // GUARD_TIMEOUT_Tx2Rx
       val0();
-      const t = (o) => pyFixed(le2(val, o) * (8 / 13.56), 2);
+      const t = (o) => pyFixed(le2v(val, o) * (8 / 13.56), 2);
       p(pj('      * FDT 14443-A activ (Tx to Rx):', t(0), 'µs'));
       p(pj('      * FDT Mifare trans (Rx to Tx):', t(4), 'µs'));
       p(pj('      * FDT Mifare trans (Tx to Rx):', t(8), 'µs'));
@@ -597,35 +616,35 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
       break;
     case 'A08A': // SE_POWER_ON_TO_WAKE_UP_GUARD_TIME
       val0();
-      p(pj('      * Delay before waking-up the eSE:', le2(val, 0), 'µs'));
+      p(pj('      * Delay before waking-up the eSE:', le2v(val, 0), 'µs'));
       break;
     case 'A08C': // SE_POWER_OFF_TO_SW_RESET_DELAY_TIME
       val0();
-      p(pj('      * Delay before resetting the mailbox:', le2(val, 0), 'µs'));
+      p(pj('      * Delay before resetting the mailbox:', le2v(val, 0), 'µs'));
       break;
     case 'A08D': // WAKE_UP_SE_TO_ACT_FRAME_DELAY_TIME
       val0();
-      p(pj('      * Delay before sensing an ACT frame:', le2(val, 0), 'µs'));
+      p(pj('      * Delay before sensing an ACT frame:', le2v(val, 0), 'µs'));
       break;
     case 'A089': // ACT_RESPONSE_GUARD_TIME
       val0();
-      p(pj('      * Max time to send ACK:', le2(val, 0), 'ms'));
+      p(pj('      * Max time to send ACK:', le2v(val, 0), 'ms'));
       break;
     case 'A08B': case 'A082': // CLT_F_TIMEOUT / CLT_A_TIMEOUT
       val0();
-      p(pj('      * Time-out to abort:', le2(val, 0), 'ms'));
+      p(pj('      * Time-out to abort:', le2v(val, 0), 'ms'));
       break;
     case 'A094': { // SE_TEMP_ERROR_DELAY_TIME
       val0();
       // NXP UM: 1 octet; Bit[0:3] timeout value, Bit[7] = 1 -> value in seconds, Bit[4:6] RFU
-      const b = parseInt(val.slice(0, 2), 16);
+      const b = parseInt(valSlice(val, 0, 2), 16);
       p(pj('      * Delay after TEMP_ERROR:', b & 0x0f) + (b & 0x80 ? ' s' : ' (No unit defined)'));
       if (val.length !== 2) p(`      * Warning: Len ${val.length / 2}, expected 1 (raw ${val})`);
       break;
     }
     case 'A084': // VBAT_THRESHOLD_PHONE_OFF
       val0();
-      p(pj('      * VBAT threshold:', le2(val, 0), 'mV'));
+      p(pj('      * VBAT threshold:', le2v(val, 0), 'mV'));
       break;
 
     // Table 102. HCI configuration parameters
@@ -700,7 +719,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
         }
         p(pj('      * Threshold coarse:', int16(v(o + 2, o + 4) + v(o, o + 2)), `(${v(o, o + 4)})`));
         o += 4 + 4 + 40;
-        p(pj('      * LPCD Period:', pyFixed(le2(val, o) * 2.63, 2), 'ms'));
+        p(pj('      * LPCD Period:', pyFixed(le2v(val, o) * 2.63, 2), 'ms'));
       } else {
         p(pj('      * LPCD:', 'Disabled', `(${mode})`));
       }
@@ -738,7 +757,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
       p(pj(`        ${fmt('* GPADC threshold detection:', 29)}`, gsb(b.slice(3, 4))));
       p(pj(`        ${fmt('* Periodic Timer:', 29)}`, gsb(b.slice(2, 3))));
       let o = 2;
-      p(pj('      * Target Current:', le2(val, o), 'mA'));
+      p(pj('      * Target Current:', le2v(val, o), 'mA'));
       o += 4;
       p(pj('      * Hysteresis:', int16(v(o, o + 2)), 'mA'));
       o += 2 + 4;
@@ -804,12 +823,12 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
       p(pj('      * Config:', b));
       p(pj('        * Rx improvements for GreenCar:', gsb(b.slice(5, 6))));
       p(pj('        * Clock-less CeB field strength RSSI conversion:', gsb(b.slice(4, 5))));
-      p(pj('      * Ref Interpolated RSSI measured at 8 A/m:', pyFixed(le2(val, 2) / 2048, 2), 'mV'));
-      p(pj('      * LPDET:', le2(val, 6), 'mA/m'));
-      p(pj('      * NFCLD ON:', le2(val, 10), 'mA/m'));
+      p(pj('      * Ref Interpolated RSSI measured at 8 A/m:', pyFixed(le2v(val, 2) / 2048, 2), 'mV'));
+      p(pj('      * LPDET:', le2v(val, 6), 'mA/m'));
+      p(pj('      * NFCLD ON:', le2v(val, 10), 'mA/m'));
       p(pj('      * NFCLD ON/OFF ratio:', int16(v(14, 16)), '%'));
-      p(pj('      * Green Car threshold:', le2(val, 16), 'mA/m'));
-      p(pj('      * Clock-less CeB:', le2(val, 20), 'mA/m'));
+      p(pj('      * Green Car threshold:', le2v(val, 16), 'mA/m'));
+      p(pj('      * Clock-less CeB:', le2v(val, 20), 'mA/m'));
       break;
     }
     case 'A17E': { // ADVANCED_HYBRID_LPCD_CFG
@@ -860,7 +879,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
       const refAb = v(6, 8);
       const cfgF = v(8, 10);
       // bug fix: Ref VDDPA F is octet 7 of the F block (Python reused octet 3 = AB)
-      const refF = v(14, 16);
+      const refF = val.slice(14, 16); // optional (Python peek): only AB when < 8 octets
       const bAb = bin(cfgAb);
       const bF = bin(cfgF);
       if (cfgAb.slice(1, 2) === '0' && cfgF.slice(1, 2) === '0') {
@@ -924,7 +943,7 @@ export function VALUE_OF_REGISTER(tag, val, valLen, p, ctx) {
     case 'A098': // MEASURED_LMA_RSSI
       val0();
       p(pj('      * Measured LMA phone ON:', int16(v(0, 2)), 'mV'));
-      p(pj('      * Measured RSSI:', le2(val, 2)));
+      p(pj('      * Measured RSSI:', le2v(val, 2)));
       p(pj('      * Ref. field strength:', int16(v(6, 7)), 'A/m')); // NXP UM: byte3 Bit[4:7]
       p(pj('      * Ref. VDDPA DLMA OFF:', pyFloat(1.5 + int16(v(8, 10)) * 0.05), 'V'));
       p(pj('      * Measured LMA Type A clock-less mode:', int16(v(10, 12)), 'mV'));
@@ -994,7 +1013,7 @@ function configParam(r, out, ctx, i) {
     const vs = r.abs;
     const val = r.hex(m, 'Val');
     const meta = { start: vs, end: r.abs };
-    const p = (text) => out.line(text, meta);
+    const p = (text, extra) => out.line(text, extra ? { ...meta, ...extra } : meta);
     if (isExt(id)) VALUE_OF_REGISTER(key, val, m, p, ctx);
     else VALUE_OF_CFG_PARA(key, val, p, ctx);
   }

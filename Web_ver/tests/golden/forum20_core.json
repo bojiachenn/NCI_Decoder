@@ -44,7 +44,7 @@
   "hex": "40 03 0B 00 03 00 00 02 00 4F 03 12 34 56",
   "prev": [],
   "source": "golden_inputs/forum20_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 3\n\n   ~ [Param_0] ~  \n    * ID: TOTAL_DURATION (00)\n    * Len: 0\n\n   ~ [Param_1] ~  \n    * ID: CON_DISCOVERY_PARAM (02)\n    * Len: 0\n\n   ~ [Param_2] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 3\n    * Val: 123456\n     ~ System Code of T3T Emulation: 1234\n     ~ NFCID2 for the T3T Platform: 56\n     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES: \n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 3\n\n   ~ [Param_0] ~  \n    * ID: TOTAL_DURATION (00)\n    * Len: 0\n\n   ~ [Param_1] ~  \n    * ID: CON_DISCOVERY_PARAM (02)\n    * Len: 0\n\n   ~ [Param_2] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 3\n    * Val: 123456\n     ~ System Code of T3T Emulation: 1234\n      * Error: Val too short: Len 3, need at least 10 byte(s) (raw 123456)\n#end\n",
   "error": null
  },
  {
@@ -60,7 +60,7 @@
   "hex": "20 02 0B 03 A0 02 11 22 4F 01 AB 2A 01 10",
   "prev": [],
   "source": "golden_inputs/forum20_core.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 3\n\n   ~ [Param_0] ~  \n    * ID: Reserved (A0)\n    * Len: 2\n    * Val: 1122\n\n   ~ [Param_1] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 1\n    * Val: AB\n     ~ System Code of T3T Emulation: AB\n     ~ NFCID2 for the T3T Platform: \n     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES: \n\n   ~ [Param_2] ~  \n    * ID: PN_ATR_REQ_CONFIG (2A)\n    * Len: 1\n    * Val: 00010000 (10)\n     ~ NOTE: Needs to be always set to 0x30 for LLCP\n     ~ Value for LR: 01\n#end\n",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 3\n\n   ~ [Param_0] ~  \n    * ID: Reserved (A0)\n    * Len: 2\n    * Val: 1122\n\n   ~ [Param_1] ~  \n    * ID: LF_T3T_IDENTIFIERS_16 (4F)\n    * Len: 1\n    * Val: AB\n      * Error: Val too short: Len 1, need at least 2 byte(s) (raw AB)\n\n   ~ [Param_2] ~  \n    * ID: PN_ATR_REQ_CONFIG (2A)\n    * Len: 1\n    * Val: 00010000 (10)\n     ~ NOTE: Needs to be always set to 0x30 for LLCP\n     ~ Value for LR: 01\n#end\n",
   "error": null
  },
  {
