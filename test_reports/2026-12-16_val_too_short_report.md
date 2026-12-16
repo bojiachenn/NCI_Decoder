@@ -11,7 +11,7 @@ Python 的 handler 收到的 payload 是 `StrictHex`，讀超過封包尾端時�
 | `20 02 05 01 A0 68 01 01`（NXP LPCD 1 byte） | Python 丟 `ValueError`、沒有 `#end`；JS 印 `Error: ValueError: …` |
 | `20 02 04 01 53 01 01`（forum LF_T3T_FLAGS 1 byte） | Python 丟 `ValueError`；JS 印 `Error: LF_T3T_FLAGS needs 2 octets`，兩邊不一致 |
 
-這類情況，golden 只檢查 JS 不 throw，`fuzz_parity.py` 也只會截斷整個封包，所以完全沒有比對到。新增 fuzz 衍生規則後量測：在修正前，4271 筆「改變參數 Len」的案例中，有 1856 筆 Python 會丟 `ValueError`。
+這類情況，golden 只檢查 JS 不 throw，`fuzz_parity.py` 也只會截斷整個封包，所以完全沒有比對到。新增 fuzz 衍生規則後量測：在修正前，4271 筆「改變參數 Len」的案例中，有 1856 筆 Python 會丟 `ValueError`（這是加入本輪 golden 範例之前的語料；以最終語料重算為 4312 筆中 1871 筆）。
 
 計畫先經 sub agent 審查，依審查意見做了以下修正後才實作：
 - 保留文件中合法的短值行為：A0AF、T3T 10 octets。
@@ -55,7 +55,7 @@ Python 的 handler 收到的 payload 是 `StrictHex`，讀超過封包尾端時�
 
 | 封包 | 修正前 | 修正後 |
 |---|---|---|
-| `40 03 0B 00 03 00 00 02 00 4F 03 12 34 56` | NFCID2 只印 2 bytes、PAD 空白 | `Val too short: Len 3, need at least 10 byte(s)` |
+| `40 03 0B 00 03 00 00 02 00 4F 03 12 34 56` | NFCID2 只印 1 byte（`56`）、PAD 空白 | `Val too short: Len 3, need at least 10 byte(s)` |
 | `20 02 0B 03 A0 02 11 22 4F 01 AB 2A 01 10` | System Code 印 `AB`，其他欄位空白 | `Val too short: Len 1, need at least 2 byte(s)`，後面的 2A 參數照常解析 |
 | `40 03 06 00 01 4F 02 88 B4`（Nxp） | NFCID2、PAD 空白 | `Val too short: Len 2, need at least 10 byte(s)` |
 
@@ -66,7 +66,7 @@ log golden、Docs 範例的 golden，以及其他所有 golden 都沒有變化�
 都已記錄在 Docs 的已知問題中：
 - **CORE_CONN_CREATE_CMD**：TLV 值太短時，欄位印成空白（`20 04 05 00 01 00 01 01` 印 `RF Protocol: RFU ()`）。
 - **A00D**：value 只有 2 octets 時，GSN 欄位印 `00000`（`val[4:]` 是開放結尾切片，不在檢查範圍內）。
-- **HDLL**：`code_num` > 4 時，第 5 個以後的 code section 印成空白。這項只看過程式碼，沒有實測。
+- **HDLL**：`code_num` > 4 時，第 5 個以後的 code section 印成空白。verify 時把 Docs 範例 5 的 code_num 改成 06 實測確認，第 5、6 列都印成空白 `()`。
 - **NXP 版 VALUE_OF_CFG_PARA 沒有同步 forum 2026-10 的修正**（已實測確認）：
   - `60` LN_WT 仍印 `ms`；
   - `3C` 的 ADC 仍取 b2；
@@ -79,7 +79,7 @@ log golden、Docs 範例的 golden，以及其他所有 golden 都沒有變化�
 | `python -m pytest -q` | ✅ 234 passed（新增 11 個：`strict_val`／`ValTooShort` 單元測試與代表性封包） |
 | `npx vitest run` | ✅ 1117 passed、71 skipped |
 | `LOG_GOLDEN_PACKETS=1 npx vitest run` | ✅ 1165 passed、23 skipped |
-| `python Web_ver/scripts/fuzz_parity.py` | ✅ 15322 筆（新增 `param_len` 4271 筆），不一致 0、`py_raises_other` 0（修正前 1856）、JS throw 0；dispatch-miss 仍是 12 筆 |
+| `python Web_ver/scripts/fuzz_parity.py` | ✅ 15344 筆（新增 `param_len` 4312 筆），不一致 0、`py_raises_other` 0（修正前 1856）、JS throw 0；dispatch-miss 仍是 12 筆 |
 | `golden_coverage.py` | 行 98.8%、分支兩側 93.7% |
 | `npm run coverage` | statements 97.95%、branches 93.18%、lines 98.71%；`valSlice.js` 100% |
 | exe 重打（`NCI_Decoder_v2.0_1211.exe`，7,501,159 bytes） | ✅ 見下方 |
@@ -94,3 +94,25 @@ exe mode 2 實測：
 覆蓋率說明：
 - Python 分支覆蓋率比上一輪的 94.8% 低，因為新增的 `_StrictVal` 防禦性分支（4 個）和 `except ValTooShort` 類型不符的那一側（2 個），都和既有的 `StrictHex`／`except` 屬於同一類，golden 走不到。
 - 新的報錯路徑兩邊都有被 golden 走到。
+
+## 6. Verify 後的修正
+
+sub agent 獨立驗證後，確認沒有程式 bug，也沒有造成任何退化：
+- 它自建了 100,615 筆短值案例，Python 與 JS 檢查的讀取完全一致；印出 Val too short 的 8,913 筆兩邊逐字相同。
+- 合法長度的輸入和修改前相比，唯一的差異是 T3T 10 octets 不再印 PAD 行（預期內）。
+
+依它指出的問題做了以下修正：
+- **報告**：
+  - fuzz 數字改為最終語料的 15344 筆（`param_len` 4312 筆）；
+  - T3T 案例更正為「NFCID2 只印 1 byte」；
+  - HDLL `code_num` > 4 改為已實測確認。
+- **Docs**：
+  - `Docs/nxp/NCI_Core.md` 的 CORE_CONN_CREATE_RSP 備註原本寫「Conn ID 缺少右括號」，但 2026-10 已修正，改為修正紀錄並附範例；
+  - forum `VALUE_OF_CFG_PARA` 的行號 656 改為 657，並加上連結。
+- **JS `valSlice`**：未傳起點時視為 0 並照樣檢查，與 Python 的 `val[:b]` 一致。目前所有呼叫都有傳起點，所以輸出不變。
+
+**verify 另外發現、尚未處理的既有不一致**：value 遠超過合法長度時，兩邊輸出不同。這不是這輪造成的，舊版 JS 也一樣；fuzz 只把 Len 加長 1，所以碰不到。例如：
+- A009／A00A 的 value 超過約 128 octets 時，Python 丟 `OverflowError`，JS 印 `inf` 或位數不同的浮點數；
+- forum `60` 的 Len 在 7 以上時，JS 的 BigInt 轉成 Number 會失去精度。
+
+驗證：pytest 234 passed、vitest 1117 passed、`LOG_GOLDEN_PACKETS=1` 1165 passed、fuzz 15344 筆不一致 0；重新產生 golden 零差異；`dist/index.html` 已重新 build。
