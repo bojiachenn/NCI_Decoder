@@ -519,7 +519,7 @@ NXP 差異：無（查 NXP 表）。注意 NFCEE ID 這裡**不**查 NXP `tbl_nf
 ```
 
 ### 實作備註
-- Conn ID 輸出缺少右括號 `)`（[`NCI_Core.py:340`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L340)，forum 版有補上）。
+- ✅ 已修正（2026-10）：Conn ID 改用 forum 的 `CONN_ID_TEXT`（[`NCI_Core.py:340`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L340)），右括號完整（例：`40 04 04 00 01 01 0A` → `Conn ID: 10 (Dynamically assigned by the NFCC)`）。
 
 <a id="core_conn_close_cmd"></a><a id="CORE_CONN_CLOSE_CMD"></a>
 ## CORE_CONN_CLOSE_CMD  (`20 05`)
@@ -717,7 +717,7 @@ NXP 差異：無。
 
 [`NCI_Core.py:422`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L422) `VALUE_OF_CFG_PARA(id, val)`
 
-NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum `NCI_Core.py:656`）的本地副本，用於 CORE_SET_CONFIG_CMD / CORE_GET_CONFIG_RSP 中**非** `A0`/`A1` 開頭的 ID。各 ID（`00`、`02`、`03`、`08`/`11`/`19`、`09`/`14`/`1A`/`2F`、`10`、`12`、`13`、`18`/`21`/`3E`/`5B`/`68`、`20`、`28`、`29`、`2A`/`62`、`30`–`33`、`38`–`3C`、`40`–`4F`、`52`、`53`、`55`、`50`、`58`–`5A`、`5C`、`60`、`61`、`80`–`83`、`85`）的解析方式原則上與 forum 版相同（例外見下方「與 forum 版的差異」），詳見 forum 文件 [CORE_SET_CONFIG_CMD](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd--20-02)；名稱查 NXP [`tbl_cfg_para`](Tables.md#tbl_cfg_para)、bit rate 查 NXP [`tbl_bit_rates`](Tables.md#tbl_bit_rates)。未列出的 ID 一律 `* Val: <hex>`。
+NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L657)）的本地副本，用於 CORE_SET_CONFIG_CMD / CORE_GET_CONFIG_RSP 中**非** `A0`/`A1` 開頭的 ID。各 ID（`00`、`02`、`03`、`08`/`11`/`19`、`09`/`14`/`1A`/`2F`、`10`、`12`、`13`、`18`/`21`/`3E`/`5B`/`68`、`20`、`28`、`29`、`2A`/`62`、`30`–`33`、`38`–`3C`、`40`–`4F`、`52`、`53`、`55`、`50`、`58`–`5A`、`5C`、`60`、`61`、`80`–`83`、`85`）的解析方式原則上與 forum 版相同（例外見下方「與 forum 版的差異」），詳見 forum 文件 [CORE_SET_CONFIG_CMD](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd--20-02)；名稱查 NXP [`tbl_cfg_para`](Tables.md#tbl_cfg_para)、bit rate 查 NXP [`tbl_bit_rates`](Tables.md#tbl_bit_rates)。未列出的 ID 一律 `* Val: <hex>`。
 
 與 forum 版的差異：**`0x82` NFCDEP_OP** 的 b4–b1 四個 bit，forum 版只在 bit = 1 時印一句完整描述；NXP 版每個 bit 都印 `<描述>: Apply / Not apply`（b5 Waiting Time 兩版相同）。
 

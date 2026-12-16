@@ -16,7 +16,8 @@ export class ValTooShort extends Error {
 }
 
 export function valSlice(v, a, b) {
-  if (b !== undefined && b > v.length && a >= 0 && a <= b) throw new ValTooShort(b, v.length);
+  const start = a === undefined ? 0 : a; // Python: val[:b] starts at 0
+  if (b !== undefined && b > v.length && start >= 0 && start <= b) throw new ValTooShort(b, v.length);
   return v.slice(a, b);
 }
 
