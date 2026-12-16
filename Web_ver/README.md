@@ -30,7 +30,7 @@ python scripts/gen_log_golden.py   # log 模式的 golden
 - 行為以 Python 為準：`tests/golden/*.json` 是 Python 的實際輸出。JS 必須逐行一致，例外有兩類：
   - `tests/known_diffs/*.json`：刻意修正 Python bug 的案例，每筆都附原因。目前全部清空（2026-12 起兩邊完全一致）；之後若 JS 先修了 Python 的 bug，才在這裡登記，Python 跟上後要刪除。
   - Python 本身會 crash 的案例：只要求 JS 不 crash（目前只剩 `6F 25 00` 這類找不到指令的 KeyError）。
-- 截斷／邊界封包的一致性：`python scripts/fuzz_parity.py`（從 repo 根目錄執行則為 `python Web_ver/scripts/fuzz_parity.py`）。它會從 golden 衍生約 11000 筆截斷與邊界封包，分別用 Python 和 JS 解碼後比對，有不一致時 exit 1（`--show N` 顯示前 N 筆差異）。產物在 `fuzz_out/`（不進 git）。限制：輸入只從 golden 衍生，沒有 golden 範例的分支測不到；mode 1（標題後接 raw）沒有比對。修改 handler 後建議執行。
+- 截斷／邊界封包的一致性：`python scripts/fuzz_parity.py`（從 repo 根目錄執行則為 `python Web_ver/scripts/fuzz_parity.py`）。它會從 golden 衍生約 15000 筆封包：截斷與邊界封包，以及把 CORE_SET_CONFIG_CMD／CORE_GET_CONFIG_RSP 每個參數的 Len 改短或加長的封包，分別用 Python 和 JS 解碼後比對，有不一致時 exit 1（`--show N` 顯示前 N 筆差異）。產物在 `fuzz_out/`（不進 git）。限制：輸入只從 golden 衍生，沒有 golden 範例的分支測不到；mode 1（標題後接 raw）沒有比對。修改 handler 後建議執行。
 - golden 覆蓋率（哪些程式碼 golden 從沒走過，也就是上面兩項都比對不到）：
   - Python：`python scripts/golden_coverage.py`。列出 `Decoder_Main`、`strict_hex`、forum／NXP 套件中沒執行過的行，以及只走過一邊或完全沒被判斷過的分支（含 `and`／`or` 短路、三元運算、generator expression 內的條件）；分支百分比是「兩邊都走過」佔全部分支的比例。加上 `--summary` 只看各檔數字；也可以附上候選輸入檔（格式同 `tests/golden_inputs/*.json`），先試算再決定要不要加進 golden。只輸出報告、一律 exit 0。
   - JS：`npm run coverage`。只跑 `tests/golden.test.js`，量 `src/core`、`src/handlers` 與 `src/render/text.js`（`render/html.js` 只供 UI 使用，golden 走不到，所以不量）；結果在 `coverage/`（不進 git）。

@@ -7,6 +7,10 @@ decoder and the JS port print the same text for all of them:
   * every golden NCI packet truncated to each shorter payload length (length byte
     fixed up), plus one with an extra trailing 00 byte;
   * every golden HDLL frame truncated to each shorter body (13-bit length fixed up);
+  * every parameter of each golden CORE_SET_CONFIG_CMD / CORE_GET_CONFIG_RSP with its
+    Len shortened to 1..Len-1 and lengthened to Len+1 (value bytes dropped / 00
+    appended, packet length fixed up), so each value parser sees too-short and
+    too-long values inside an otherwise well-formed packet;
   * a few hand-made boundary inputs (empty, odd length, non-hex, header only, ...).
 
 Each case is decoded with the cross-packet state of its golden "prev" packets, both
@@ -71,6 +75,32 @@ CONFIG = """export default { test: { include: ['fuzz_out/*.vt.js'], globals: tru
 """
 
 
+def config_params(raw, vendor):
+    """Split a CORE_SET_CONFIG_CMD (20 02) / CORE_GET_CONFIG_RSP (40 03) payload into
+    (offset of the Len octet, Len) pairs, the way the handlers walk it: the NXP package
+    reads A0xx / A1xx as 2-octet IDs, the forum package always reads 1 octet. None if
+    the packet is not one of these or the walk does not end exactly at the payload end."""
+    if raw[0:4] == "2002":
+        p = 6
+    elif raw[0:4] == "4003":
+        p = 8                                   # Status octet first
+    else:
+        return None
+    if len(raw) < p + 2:
+        return None
+    nxp = vendor.lower() == "nxp"
+    params = []
+    n, p = int(raw[p:p + 2], 16), p + 2       # p: first parameter ID
+    for _ in range(n):
+        p += 4 if nxp and raw[p:p + 2] in ("A0", "A1") else 2
+        if p + 2 > len(raw):
+            return None
+        m = int(raw[p:p + 2], 16)
+        params.append((p, m))
+        p += 2 + 2 * m
+    return params if p == len(raw) and params else None
+
+
 def gen_cases():
     cases, seen = [], set()
 
@@ -93,6 +123,13 @@ def gen_cases():
                     add(vendor, raw[0:4] + "%02X" % length + raw[6:6 + 2 * length], prev, "trunc")
                 if pl < 255:
                     add(vendor, raw[0:4] + "%02X" % (pl + 1) + raw[6:] + "00", prev, "extra")
+                for p, m in config_params(raw, vendor) or []:
+                    head, tail = raw[6:p], raw[p + 2 + 2 * m:]
+                    val = raw[p + 2:p + 2 + 2 * m]
+                    for k in list(range(1, m)) + [m + 1]:
+                        body = head + "%02X" % k + (val + "00")[:2 * k] + tail
+                        if len(body) // 2 <= 255:
+                            add(vendor, raw[0:4] + "%02X" % (len(body) // 2) + body, prev, "param_len")
             elif (((int(raw[0:2], 16) & 0x1F) << 8) | int(raw[2:4], 16)) == n - 4:
                 hi = int(raw[0:2], 16) & 0xE0
                 body, crc = raw[4:-4], raw[-4:]
