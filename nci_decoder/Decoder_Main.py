@@ -35,6 +35,16 @@ def reset_state(vendor):
 		reset()
 
 
+def _undecodable(raw, mode, message):
+	# Mode 1 (log file): the caller prints only the timestamp/direction prefix, so put the
+	# raw hex in a title line like every other packet and close the block with #end.
+	# Mode 2 already echoed the input ("decoding... <hex>"), so it prints only the error.
+	if mode == 1:
+		print("  << ERROR_UNKNOWN_DATA >>  " + raw)
+	print(message)
+	if mode == 1:
+		print("#end")
+
 def NFC_NCI_DECODER(length, string, vendor, model, mode):
 	vendor_pkg = vendor_registry.resolve(vendor)
 	pkg = importlib.import_module(vendor_pkg.ctrl_module)
@@ -42,12 +52,12 @@ def NFC_NCI_DECODER(length, string, vendor, model, mode):
 	raw = string.replace(" ", "").upper()
 
 	# Same input checks as the web decoder (Web_ver/src/core/decoder.js decodePacket);
-	# callers print the raw hex before calling us, so it is always next to the error.
+	# _undecodable keeps the raw hex next to the error in both modes.
 	if not _HEX_RE.fullmatch(raw) or len(raw) % 2 != 0:
-		print("Error: NCI raw data invalid (not an even-length hex string)")
+		_undecodable(raw, mode, "Error: NCI raw data invalid (not an even-length hex string)")
 		return
 	if len(raw) < 6:
-		print("Error: Unknown raw data!")
+		_undecodable(raw, mode, "Error: Unknown raw data!")
 		return
 
 	first_oct_b = bin(int(raw[0:2], 16))[2::].zfill(8)
@@ -120,4 +130,4 @@ def NFC_NCI_DECODER(length, string, vendor, model, mode):
 		pkg.HDLL(raw, mode)
 
 	else:
-		print("Error: Unknown raw data!")
+		_undecodable(raw, mode, "Error: Unknown raw data!")

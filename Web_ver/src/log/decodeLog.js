@@ -48,6 +48,15 @@ export function splitLines(text) {
   return out;
 }
 
+/** Python fragment_info(): what an unfinished fragmented packet had, for its INCOMPLETE line */
+export function fragmentInfo(hex) {
+  const have = hex.length / 2;
+  if (have === 0) return '(0 byte(s))';
+  const raw = hex.toUpperCase();
+  if (have < 3) return `(${have} byte(s), raw ${raw})`;
+  return `(${have} of ${3 + parseInt(hex.slice(4, 6), 16)} byte(s), raw ${raw})`;
+}
+
 const arrowOf = (dir) => (dir === 'TX' ? 'DH --> NFCC' : 'DH <-- NFCC');
 
 /**
@@ -136,6 +145,14 @@ export function decodeLog(text, opts = {}) {
 
     // Fragmented (e.g. ST): accumulate hex per sequence number until the declared length is reached
     const seq = cand.seq;
+    const old = pending.get(seq);
+    // a new start (or a hidden segment over a visible fragment) replaces the pending fragment:
+    // report it instead of dropping it silently
+    if (old !== undefined && (cand.is_start || (cand.kind === 'redacted' && !old.redacted))) {
+      count++;
+      if (old.redacted) note('redacted', `[REDACTED: packet #${seq} payload hidden by HAL]`);
+      else note('incomplete', `[INCOMPLETE: packet #${seq} restarted before reaching its declared length ${fragmentInfo(old.hex)}]`);
+    }
     if (cand.kind === 'redacted') {
       pending.set(seq, { redacted: true });
       continue;
@@ -160,7 +177,7 @@ export function decodeLog(text, opts = {}) {
   for (const [seq, entry] of pending) {
     count++;
     if (entry.redacted) note('redacted', `[REDACTED: packet #${seq} payload hidden by HAL]`);
-    else note('incomplete', `[INCOMPLETE: packet #${seq} never reached its declared length]`);
+    else note('incomplete', `[INCOMPLETE: packet #${seq} never reached its declared length ${fragmentInfo(entry.hex)}]`);
   }
 
   const footer = `Total ${count} matche(s) in the file.`;

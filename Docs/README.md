@@ -58,14 +58,16 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 
 ## 解碼流程（`nci_decoder/Decoder_Main.py` → `NFC_NCI_DECODER`）
 
-0. 輸入檢查：不是偶數長度的 hex → `Error: NCI raw data invalid (not an even-length hex string)`；不足 3 bytes → `Error: Unknown raw data!`（都不印 `#end`）。
+0. 輸入檢查：不是偶數長度的 hex → `Error: NCI raw data invalid (not an even-length hex string)`；不足 3 bytes → `Error: Unknown raw data!`。這類無法解碼的封包，在選單 2 只印這行錯誤（輸入的 hex 已在 `decoding... <hex>` 印過、沒有 `#end`）；在選單 1（log 檔）則和其他封包一樣印標題行 `<< ERROR_UNKNOWN_DATA >>  <raw>`，接著印錯誤與 `#end`，讓 hex 一定出現在錯誤旁邊。`ERROR_NOT_FOUND` 則兩種模式都印標題。
 1. `vendor_registry.resolve(vendor)` 取得 package：`"Nxp"`（不分大小寫）→ `Nxp_pkg`，其他 → `nfc_forum_2_0_pkg`。
 2. 解析 Octet 0 → MT / PBF / GID，Octet 1 → OID，Octet 2 → Payload Length。
 3. 若 `Payload Length == 封包總長 - 3`：
    - DATA → 直接印出 Conn ID / Credits / data。
    - 控制封包 → 呼叫 `pkg.tbl_nci_ctrl[GID][OID][MT](payload_hex)`（定義於各 package 的 `__ctrl__.py`）；找不到則印 `<< ERROR_NOT_FOUND >>`。
 4. 否則若符合 NXP HDLL 長度規則（13-bit frame length == 封包總長 - 4）→ `pkg.HDLL(raw, mode)`，見 [nxp/HDLL.md](nxp/HDLL.md)。所選 vendor 沒有 HDLL（例如 forum）時印 `<< HDLL >>`、`Error: HDLL frames are only decoded with the NXP vendor (current: <vendor label>).` 與 `#end`；label 定義在 `vendor_registry.py`，與網頁版相同。
-5. 都不符合 → `Error: Unknown raw data!`。
+5. 都不符合 → `Error: Unknown raw data!`（選單 1 的格式同第 0 步）。
+
+選單 1 讀 ST 這類分段 log 時，未湊滿的封包不會被丟掉：檔案結尾仍未湊滿的印 `[INCOMPLETE: packet #<seq> never reached its declared length (<已收到> of <宣告> byte(s), raw <hex>)]`（header 不足 3 bytes 時只寫已收到的 byte 數）；同一序號出現新的起始段時，舊片段先印 `[INCOMPLETE: packet #<seq> restarted before reaching its declared length (...)]`（舊片段是 `(hidden)` 則印 REDACTED），兩者都計入封包數。
 
 每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查表（先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
 

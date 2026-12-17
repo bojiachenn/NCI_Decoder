@@ -15,7 +15,7 @@ import golden from './log_golden/golden.json';
 import { decodeLog, splitLines, pyStrRepr, pyListRepr } from '../src/log/decodeLog.js';
 import { renderText } from '../src/render/text.js';
 import { resolveVendor } from '../src/core/registry.js';
-import { normalizeHex } from '../src/core/decoder.js';
+import { normalizeHex, decodePacket } from '../src/core/decoder.js';
 import { createContext } from '../src/core/context.js';
 
 const knownDiffs = Object.values(import.meta.glob('./known_diffs/*.json', { eager: true, import: 'default' })).flat();
@@ -40,10 +40,8 @@ function splitPython(text) {
   for (let i = 0; i < lines.length; i++) {
     if (!PACKET_START.test(lines[i])) { other.push(lines[i]); continue; }
     const block = [lines[i]];
-    if (!lines[i].includes('Error: Unknown raw data!')) {
-      while (block[block.length - 1] !== '#end' && i + 1 < lines.length && !PACKET_START.test(lines[i + 1])) {
-        block.push(lines[++i]);
-      }
+    while (block[block.length - 1] !== '#end' && i + 1 < lines.length && !PACKET_START.test(lines[i + 1])) {
+      block.push(lines[++i]);
     }
     packets.push(block);
   }
@@ -159,6 +157,44 @@ describe('decodeLog: structure', () => {
     expect(r.text).toContain('08-21 06:14:37.118  DH --> NFCC  NxpNciX  << CORE_RESET_CMD >>  20000100\n');
   });
 
+  it('ST-style: a replaced fragment is reported, leftovers show what was received', () => {
+    const L = (s) => `07-06 09:54:12.319   843  4341 D StNfcHal: ${s}`;
+    const log = [
+      L('(#00001) Rx (hidden)'),
+      L('(#00001) Rx 40 00 01 00'), // restart over a hidden packet => REDACTED first
+      L('(#00002) Rx 61 05 0a 01 02'),
+      L('(#00002) rx (hidden)'), // hidden segment over a visible fragment => INCOMPLETE first
+      L('(#00003) Rx (hidden)'),
+      L('(#00003) rx (hidden)'), // hidden continuation of a hidden packet: nothing extra
+      L('(#00004) Rx 61 05'),
+      L('(#00005) Rx'),
+      L('(#00006) Tx 20 00 01 01 02'), // longer than declared => ERROR_UNKNOWN_DATA block
+    ].join('\n') + '\n';
+    const r = decodeLog(log, { decodeKey: 'st', filter: 'remain_all' });
+    const kinds = r.entries.slice(1).map((e) => (e.type === 'packet' ? `P:${e.result.raw}:${e.seq}` : `${e.role || e.type}:${e.text}`));
+    expect(kinds).toEqual([
+      'redacted:[REDACTED: packet #00001 payload hidden by HAL]',
+      'P:40000100:00001',
+      'incomplete:[INCOMPLETE: packet #00002 restarted before reaching its declared length (5 of 13 byte(s), raw 61050A0102)]',
+      'P:2000010102:00006',
+      'redacted:[REDACTED: packet #00002 payload hidden by HAL]',
+      'redacted:[REDACTED: packet #00003 payload hidden by HAL]',
+      'incomplete:[INCOMPLETE: packet #00004 never reached its declared length (2 byte(s), raw 6105)]',
+      'incomplete:[INCOMPLETE: packet #00005 never reached its declared length (0 byte(s))]',
+      'footer:Total 8 matche(s) in the file.',
+    ]);
+    expect(r.text).toContain('07-06 09:54:12.319  DH --> NFCC  << ERROR_UNKNOWN_DATA >>  2000010102\nError: Unknown raw data!\n#end\n');
+  });
+
+  it('mode 1 puts undecodable packets in a titled block; mode 2 does not', () => {
+    const ctx = createContext(resolveVendor('Nxp'));
+    for (const [hex, msg] of [['6105050102', 'Error: Unknown raw data!'], ['6000', 'Error: Unknown raw data!'],
+      ['600', 'Error: NCI raw data invalid (not an even-length hex string)']]) {
+      expect(renderText(decodePacket(hex, ctx, 1))).toBe(`  << ERROR_UNKNOWN_DATA >>  ${hex}\n${msg}\n#end\n`);
+      expect(renderText(decodePacket(hex, ctx, 2))).toBe(`${msg}\n`);
+    }
+  });
+
   it('custom decode key builds the tag from the key; vendor defaults to the key', () => {
     const r = decodeLog('1 2 FooNciR > 40000100', { decodeKey: 'Foo' });
     const pk = r.entries.find((e) => e.type === 'packet');
@@ -186,12 +222,13 @@ describe('decodeLog: structure', () => {
       'P:20000101:00001',
       'P:60000501020304 05'.replace(' ', '') + ':00003',
       'P:20000100:00005',
+      'incomplete:[INCOMPLETE: packet #00006 restarted before reaching its declared length (4 of 9 byte(s), raw 20040603)]',
       'P:20040103:00006',
       'line:unrelated',
       'redacted:[REDACTED: packet #00002 payload hidden by HAL]',
-      'incomplete:[INCOMPLETE: packet #00004 never reached its declared length]',
+      'incomplete:[INCOMPLETE: packet #00004 never reached its declared length (4 of 13 byte(s), raw 61050A01)]',
       'redacted:[REDACTED: packet #00007 payload hidden by HAL]',
-      'footer:Total 7 matche(s) in the file.',
+      'footer:Total 8 matche(s) in the file.',
     ]);
     const p = r.entries.find((e) => e.type === 'packet');
     expect(p.prefix).toBe('07-06 09:54:12.319  DH --> NFCC');

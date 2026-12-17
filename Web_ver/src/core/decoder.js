@@ -20,6 +20,17 @@ export function normalizeHex(input) {
   return String(input).replace(/0x/gi, '').replace(/[,\s]/g, '').toUpperCase();
 }
 
+/**
+ * Python _undecodable(): in mode 1 (log file) the raw hex goes into a title line and the
+ * block ends with #end; mode 2 prints only the error (the input was already echoed).
+ */
+function undecodable(res, out, message) {
+  if (res.mode === 1) res.title = 'ERROR_UNKNOWN_DATA';
+  res.end = res.mode === 1;
+  out.error(message);
+  return res;
+}
+
 const pyFloat = (n) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
 /**
@@ -34,16 +45,10 @@ export function decodePacket(hexInput, ctx, mode = 2) {
   const res = { raw, kind: 'UNKNOWN', title: null, mode, lines: out.lines, pbf: false, end: true };
 
   if (!/^[0-9A-F]*$/.test(raw) || raw.length % 2 !== 0) {
-    res.end = false;
-    out.error('Error: NCI raw data invalid (not an even-length hex string)');
-    return res;
+    return undecodable(res, out, 'Error: NCI raw data invalid (not an even-length hex string)');
   }
   const len = raw.length / 2;
-  if (len < 3) {
-    res.end = false;
-    out.error('Error: Unknown raw data!');
-    return res;
-  }
+  if (len < 3) return undecodable(res, out, 'Error: Unknown raw data!');
 
   const b0 = parseInt(raw.slice(0, 2), 16);
   const b1 = parseInt(raw.slice(2, 4), 16);
@@ -122,9 +127,7 @@ export function decodePacket(hexInput, ctx, mode = 2) {
     return res;
   }
 
-  res.end = false;
-  out.error('Error: Unknown raw data!');
-  return res;
+  return undecodable(res, out, 'Error: Unknown raw data!');
 }
 
 function decodeData(raw, b0, b1, payloadLen, res, out) {

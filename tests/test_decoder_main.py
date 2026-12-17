@@ -84,6 +84,18 @@ def test_malformed_input_reports_error_without_raising(hex_str, expected):
     assert decode(hex_str, vendor="Nxp").splitlines() == [expected]
 
 
+@pytest.mark.parametrize("hex_str, expected", [
+    ("6105050102", "Error: Unknown raw data!"),   # declared length doesn't match
+    ("6000", "Error: Unknown raw data!"),
+    ("600", "Error: NCI raw data invalid (not an even-length hex string)"),
+])
+def test_undecodable_packet_in_mode_1_has_title_with_raw_and_end(hex_str, expected):
+    # mode 1 (log file) prints only the timestamp prefix before us, so the raw hex goes in a
+    # title line (same text as the web decoder's decodePacket(..., 1))
+    assert decode(hex_str, vendor="Nxp", mode=1).splitlines() == [
+        "  << ERROR_UNKNOWN_DATA >>  " + hex_str, expected, "#end"]
+
+
 # --- reset_state ------------------------------------------------------
 
 def test_reset_state_nxp_restores_import_time_globals():

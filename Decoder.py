@@ -43,6 +43,15 @@ def decode_and_print(prefix, hex_str, vendor, chip_model):
         print("message:", str(e))
         print("#end")
 
+def fragment_info(hex_str):
+    """What an unfinished fragmented packet had, for its INCOMPLETE line (mirrors decodeLog.js)."""
+    have = len(hex_str) // 2
+    if have == 0:
+        return "(0 byte(s))"
+    if have < 3:
+        return f"({have} byte(s), raw {hex_str.upper()})"
+    return f"({have} of {3 + int(hex_str[4:6], 16)} byte(s), raw {hex_str.upper()})"
+
 def clear_terminal():
     # 適用於 Windows
     if os.name == 'nt':
@@ -136,6 +145,15 @@ def decode_file(file_path, decode_key, filter_key_list):
 
             # 有分段機制（例如 ST）：依序號累積 hex，湊滿宣告長度才解碼
             seq = cand["seq"]
+            old = pending.get(seq)
+            # a new start (or a hidden segment over a visible fragment) replaces the pending
+            # fragment: report it instead of dropping it silently
+            if old is not None and (cand["is_start"] or (cand["kind"] == "redacted" and not old.get("redacted"))):
+                count = count + 1
+                if old.get("redacted"):
+                    print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
+                else:
+                    print(f"[INCOMPLETE: packet #{seq} restarted before reaching its declared length {fragment_info(old['hex'])}]")
             if cand["kind"] == "redacted":
                 pending[seq] = {"redacted": True}
                 continue
@@ -159,7 +177,7 @@ def decode_file(file_path, decode_key, filter_key_list):
             if entry.get("redacted"):
                 print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
             else:
-                print(f"[INCOMPLETE: packet #{seq} never reached its declared length]")
+                print(f"[INCOMPLETE: packet #{seq} never reached its declared length {fragment_info(entry['hex'])}]")
 
         print("\nTotal " + str(count) + " matche(s) in the file.")
     return output_path

@@ -121,3 +121,42 @@ def test_unexpected_error_restores_stdout_and_continues(monkeypatch, tmp_path):
     assert "failed while decoding" in text and "RuntimeError: boom" in text
     assert "line one" in _output(tmp_path, "bad.log")      # partial output flushed + file closed
     assert "CORE_RESET_CMD" in _output(tmp_path, "good.log")  # next file still decoded
+
+
+
+_ST = "07-06 09:54:12.3{:02d}   843  4342 D StNfcHal: {}"
+
+
+def test_mode_1_never_drops_hex_of_undecodable_or_unfinished_packets(monkeypatch, tmp_path):
+    st = _write(tmp_path, "st.log", "\n".join(_ST.format(i, s) for i, s in enumerate([
+        "(#00001) Tx 20 00 01 01 02",        # longer than declared
+        "(#00002) Tx 20 04 06 03 01 01 02",  # restarted before complete
+        "(#00002) Tx 20 00 01 01",
+        "(#00003) Rx (hidden)",              # restarted hidden packet
+        "(#00003) Rx 40 00 01 00",
+        "(#00004) Rx 61 05 0a 01 02",        # hidden segment over a visible fragment
+        "(#00004) rx (hidden)",
+        "(#00005) Rx 61 05",                 # header incomplete at EOF
+        "(#00006) Rx",                       # nothing at EOF
+        "(#00007) Rx 61 05 0a 01 02 03 04 05",  # lowercase, incomplete at EOF
+    ])) + "\n")
+    nxp = _write(tmp_path, "nxp.log", "08-21 06:14:35.850   628  4212 I NxpNciR : len =   5 > 6105050102\n")
+    _run_mode_1(monkeypatch, tmp_path, [st], vendor="St")
+    _run_mode_1(monkeypatch, tmp_path, [nxp], vendor="Nxp")
+    lines = _output(tmp_path, "st.log").splitlines()
+    assert lines[4:7] == ["07-06 09:54:12.300  DH --> NFCC  << ERROR_UNKNOWN_DATA >>  2000010102",
+                          "Error: Unknown raw data!", "#end"]
+    for want in [
+        "[INCOMPLETE: packet #00002 restarted before reaching its declared length (7 of 9 byte(s), raw 20040603010102)]",
+        "[REDACTED: packet #00003 payload hidden by HAL]",
+        "[INCOMPLETE: packet #00004 restarted before reaching its declared length (5 of 13 byte(s), raw 61050A0102)]",
+        "[REDACTED: packet #00004 payload hidden by HAL]",
+        "[INCOMPLETE: packet #00005 never reached its declared length (2 byte(s), raw 6105)]",
+        "[INCOMPLETE: packet #00006 never reached its declared length (0 byte(s))]",
+        "[INCOMPLETE: packet #00007 never reached its declared length (8 of 13 byte(s), raw 61050A0102030405)]",
+        "Total 10 matche(s) in the file.",
+    ]:
+        assert want in lines
+    assert _output(tmp_path, "nxp.log").splitlines()[4:7] == [
+        "08-21 06:14:35.850  DH <-- NFCC  NxpNciR  << ERROR_UNKNOWN_DATA >>  6105050102",
+        "Error: Unknown raw data!", "#end"]

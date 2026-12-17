@@ -45,7 +45,7 @@ HDLL 沒有 GID/OID，下表的「Op Code」即 frame 的第 3 個 byte。CMD �
 int(first_oct_b[3:] + bin(int(raw[2:4],16))[2::].zfill(8), 2) == int(len)-4   # 2 Bytes header (HDLL) + CRC16 (2 Bytes)
 ```
 
-也就是「byte0 低 5 bits ‖ byte1」組成的 13-bit frame length == 總長度 − 4（2 bytes header + 2 bytes CRC）。成立則呼叫 `pkg.HDLL(raw, mode)`；兩者都不成立印 `Error: Unknown raw data!`。
+也就是「byte0 低 5 bits ‖ byte1」組成的 13-bit frame length == 總長度 − 4（2 bytes header + 2 bytes CRC）。成立則呼叫 `pkg.HDLL(raw, mode)`；兩者都不成立印 `Error: Unknown raw data!`（選單 1 會先印標題行 `<< ERROR_UNKNOWN_DATA >>  <raw>`，最後印 `#end`，見 [README](../README.md)）。
 
 ## Frame 格式
 
