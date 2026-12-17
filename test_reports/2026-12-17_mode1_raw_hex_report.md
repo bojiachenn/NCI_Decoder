@@ -40,7 +40,7 @@
 - **同序號重新開始**：覆蓋前先在當下的位置輸出，並計入封包數。
   - 舊片段未湊滿：`[INCOMPLETE: packet #0000F restarted before reaching its declared length (7 of 9 byte(s), raw 20040603010102)]`。
   - 舊片段是 `(hidden)`：輸出 REDACTED。
-  - 小寫 `rx (hidden)` 蓋過還沒湊滿的可見片段時，也會先回報舊片段；文字同樣用 "restarted"。
+  - 小寫 `rx (hidden)` 接在還沒湊滿的可見片段後面：見第 6 節（驗證後改為合併成一行 REDACTED）。
 - **文件**：
   - `Docs/README.md`、`Docs/nxp/HDLL.md`：補上選單 1 的格式；
   - `CLAUDE.md`：補上 INCOMPLETE 附 hex、重新開始時會回報舊片段；
@@ -74,3 +74,39 @@
 - ST 沒有起始段的 continuation 被當成起始段，可能從封包中段開始解碼（hex 有印出來）。
 - 長度不符的封包在網頁版仍有 MT 標籤，也會被計入 MT 統計。
 - ST 的輸出沒有 `NciR`/`NciX`，所以 Notepad++ 的 UDL 不會摺疊。
+- 網頁版 Log 頁勾「只看錯誤」時，INCOMPLETE／REDACTED 這些附 hex 的行也會被藏起來。
+
+## 6. 驗證後修正
+
+verify agent 確認上述修改正確，另外找到 3 項，已一起修正：
+
+1. **小寫 `rx (hidden)` 接在可見片段後面，同一個封包被算兩次**：先印一行 "restarted" 的 INCOMPLETE，檔案結尾又印一行 REDACTED，封包數加 2，而且封包其實沒有重新開始。
+   - 改為：hidden 的 continuation 把整個封包標成 REDACTED，但保留已收到的 hex；只在結尾印一行、算一次。
+2. **`(hidden)` 之後的可見片段被直接丟掉**（原本就有）：例如 `(#3) Rx (hidden)` 後面接 `(#3) rx 40 00 01 00`，`40000100` 完全不會出現。
+   - 改為：被隱藏封包的可見片段累積起來，附在 REDACTED 行後面：
+     ```
+     [REDACTED: packet #00008 payload hidden by HAL, visible segment(s) (4 byte(s), raw 40000100)]
+     ```
+   - 沒有可見片段時，REDACTED 行和以前完全相同。
+   - Python：`Decoder.redacted_note()`；JS：`decodeLog.js` 的 `redactedNote()`。
+3. **文件不精確**：
+   - `Docs/README.md`：header 不足 3 bytes 時的格式其實也附 raw；改寫成條列，補上 hidden 片段與 visible segment(s) 的規則；
+   - `CLAUDE.md`：補上同樣的規則。
+
+大寫 `Rx (hidden)`（新的起始段）蓋過未湊滿的片段時，仍視為重新開始，印 INCOMPLETE restarted，這是正確的。
+
+**輸出變化**：
+- log golden 只有 st_sample 的 `#00010` 一行附上原本被丟掉的 `visible segment(s) (3 byte(s), raw 010203)`，封包數不變。
+- 真實 log 中沒有 `(hidden)`，3 份真實 log 輸出不變。
+
+**驗證**：
+
+| 項目 | 結果 |
+|---|---|
+| `python -m pytest -q` | ✅ 238 passed；選單 1 端到端測試改成新預期，並新增 hidden 後接可見片段、hidden 封包被重新開始兩種情況 |
+| `npx vitest run` | ✅ 1119 passed、71 skipped |
+| `LOG_GOLDEN_PACKETS=1 npx vitest run` | ✅ 1167 passed、23 skipped |
+| `gen_golden.py` | ✅ mode 2 golden 零差異 |
+| Python／JS 亂數比對 | ✅ 600 份亂數 ST log（35% 的行是 `(hidden)`；266 份含 visible segment(s)、220 份含 restarted）：599 份逐字相同，剩 1 份是 README 已記載、無關的 `ERROR_NOT_FOUND` 文字差異 |
+| exe 重打（7,501,754 bytes） | ✅ 3 份真實 log 與 nxp 測試 log：除 `File Path:` 行的斜線寫法（輸入路徑不同）外，和上一版 exe 逐字相同；st 測試 log 只有 `#00004` 由兩行合併成一行、封包數 10 → 9；hidden 測試 log 與 st 測試 log 的 exe 輸出和 Python 相同 |
+| 網頁版 Log 頁（dev server） | ✅ 貼上 hidden 測試 log，REDACTED 行附 visible segment(s)、restarted 行正確顯示，console 沒有錯誤；`dist/index.html` 已重新 build |
