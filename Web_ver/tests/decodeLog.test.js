@@ -163,24 +163,26 @@ describe('decodeLog: structure', () => {
       L('(#00001) Rx (hidden)'),
       L('(#00001) Rx 40 00 01 00'), // restart over a hidden packet => REDACTED first
       L('(#00002) Rx 61 05 0a 01 02'),
-      L('(#00002) rx (hidden)'), // hidden segment over a visible fragment => INCOMPLETE first
+      L('(#00002) rx (hidden)'), // hidden segment over a visible fragment => one REDACTED with the visible hex
       L('(#00003) Rx (hidden)'),
       L('(#00003) rx (hidden)'), // hidden continuation of a hidden packet: nothing extra
       L('(#00004) Rx 61 05'),
       L('(#00005) Rx'),
       L('(#00006) Tx 20 00 01 01 02'), // longer than declared => ERROR_UNKNOWN_DATA block
+      L('(#00007) Rx (hidden)'),
+      L('(#00007) rx 40 00 01 00'), // visible continuation of a hidden packet => kept on the REDACTED line
     ].join('\n') + '\n';
     const r = decodeLog(log, { decodeKey: 'st', filter: 'remain_all' });
     const kinds = r.entries.slice(1).map((e) => (e.type === 'packet' ? `P:${e.result.raw}:${e.seq}` : `${e.role || e.type}:${e.text}`));
     expect(kinds).toEqual([
       'redacted:[REDACTED: packet #00001 payload hidden by HAL]',
       'P:40000100:00001',
-      'incomplete:[INCOMPLETE: packet #00002 restarted before reaching its declared length (5 of 13 byte(s), raw 61050A0102)]',
       'P:2000010102:00006',
-      'redacted:[REDACTED: packet #00002 payload hidden by HAL]',
+      'redacted:[REDACTED: packet #00002 payload hidden by HAL, visible segment(s) (5 byte(s), raw 61050A0102)]',
       'redacted:[REDACTED: packet #00003 payload hidden by HAL]',
       'incomplete:[INCOMPLETE: packet #00004 never reached its declared length (2 byte(s), raw 6105)]',
       'incomplete:[INCOMPLETE: packet #00005 never reached its declared length (0 byte(s))]',
+      'redacted:[REDACTED: packet #00007 payload hidden by HAL, visible segment(s) (4 byte(s), raw 40000100)]',
       'footer:Total 8 matche(s) in the file.',
     ]);
     expect(r.text).toContain('07-06 09:54:12.319  DH --> NFCC  << ERROR_UNKNOWN_DATA >>  2000010102\nError: Unknown raw data!\n#end\n');
@@ -213,7 +215,7 @@ describe('decodeLog: structure', () => {
       L('(#00006) Tx 20 04 06 03'),
       L('(#00006) Tx 20 04 01 03'), // restart replaces the pending fragment
       L('(#00007) Rx (hidden)'),
-      L('(#00007) rx 01 02 03'), // continuation of a redacted packet is ignored
+      L('(#00007) rx 01 02 03'), // continuation of a redacted packet: kept on its REDACTED line
       'unrelated',
     ].join('\n') + '\n';
     const r = decodeLog(log, { decodeKey: 'st', filter: 'remain_all' });
@@ -227,7 +229,7 @@ describe('decodeLog: structure', () => {
       'line:unrelated',
       'redacted:[REDACTED: packet #00002 payload hidden by HAL]',
       'incomplete:[INCOMPLETE: packet #00004 never reached its declared length (4 of 13 byte(s), raw 61050A01)]',
-      'redacted:[REDACTED: packet #00007 payload hidden by HAL]',
+      'redacted:[REDACTED: packet #00007 payload hidden by HAL, visible segment(s) (3 byte(s), raw 010203)]',
       'footer:Total 8 matche(s) in the file.',
     ]);
     const p = r.entries.find((e) => e.type === 'packet');

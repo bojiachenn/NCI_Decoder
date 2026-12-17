@@ -57,6 +57,13 @@ export function fragmentInfo(hex) {
   return `(${have} of ${3 + parseInt(hex.slice(4, 6), 16)} byte(s), raw ${raw})`;
 }
 
+/** Python redacted_note(): REDACTED line of a hidden fragmented packet, with any visible segments' hex */
+export function redactedNote(seq, entry) {
+  const visible = entry.hex ?? '';
+  const extra = visible ? `, visible segment(s) (${visible.length / 2} byte(s), raw ${visible.toUpperCase()})` : '';
+  return `[REDACTED: packet #${seq} payload hidden by HAL${extra}]`;
+}
+
 const arrowOf = (dir) => (dir === 'TX' ? 'DH --> NFCC' : 'DH <-- NFCC');
 
 /**
@@ -109,7 +116,7 @@ export function decodeLog(text, opts = {}) {
   };
 
   let count = 0;
-  const pending = new Map(); // ST sequence number -> {redacted} | {direction, ts, hex}
+  const pending = new Map(); // ST sequence number -> {redacted, hex} | {direction, ts, hex}
   const lines = splitLines(text);
   const total = lines.length;
 
@@ -145,22 +152,28 @@ export function decodeLog(text, opts = {}) {
 
     // Fragmented (e.g. ST): accumulate hex per sequence number until the declared length is reached
     const seq = cand.seq;
-    const old = pending.get(seq);
-    // a new start (or a hidden segment over a visible fragment) replaces the pending fragment:
-    // report it instead of dropping it silently
-    if (old !== undefined && (cand.is_start || (cand.kind === 'redacted' && !old.redacted))) {
+    let old = pending.get(seq);
+    if (old !== undefined && cand.is_start) {
+      // a new start segment replaces the pending packet: report it instead of dropping it silently
       count++;
-      if (old.redacted) note('redacted', `[REDACTED: packet #${seq} payload hidden by HAL]`);
+      if (old.redacted) note('redacted', redactedNote(seq, old));
       else note('incomplete', `[INCOMPLETE: packet #${seq} restarted before reaching its declared length ${fragmentInfo(old.hex)}]`);
+      old = undefined;
     }
     if (cand.kind === 'redacted') {
-      pending.set(seq, { redacted: true });
+      if (old === undefined) pending.set(seq, { redacted: true, hex: '' });
+      // hidden continuation: the whole packet is redacted, but keep the hex already seen
+      else if (!old.redacted) pending.set(seq, { redacted: true, hex: old.hex });
       continue;
     }
-    if (cand.is_start || !pending.has(seq)) {
+    if (old === undefined) {
       pending.set(seq, { direction: cand.direction, ts: cand.ts, hex: cand.hex });
-    } else if (cand.is_continue && !pending.get(seq).redacted) {
-      pending.get(seq).hex += cand.hex;
+    } else if (old.redacted) {
+      // visible segment of a hidden packet: it can't be decoded, keep its hex for the REDACTED line
+      old.hex += cand.hex;
+      continue;
+    } else {
+      old.hex += cand.hex;
     }
 
     const entry = pending.get(seq);
@@ -176,7 +189,7 @@ export function decodeLog(text, opts = {}) {
 
   for (const [seq, entry] of pending) {
     count++;
-    if (entry.redacted) note('redacted', `[REDACTED: packet #${seq} payload hidden by HAL]`);
+    if (entry.redacted) note('redacted', redactedNote(seq, entry));
     else note('incomplete', `[INCOMPLETE: packet #${seq} never reached its declared length ${fragmentInfo(entry.hex)}]`);
   }
 

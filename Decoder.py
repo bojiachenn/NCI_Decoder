@@ -52,6 +52,12 @@ def fragment_info(hex_str):
         return f"({have} byte(s), raw {hex_str.upper()})"
     return f"({have} of {3 + int(hex_str[4:6], 16)} byte(s), raw {hex_str.upper()})"
 
+def redacted_note(seq, entry):
+    """REDACTED line of a hidden fragmented packet, with any visible segments' hex (mirrors decodeLog.js)."""
+    visible = entry.get("hex", "")
+    extra = f", visible segment(s) ({len(visible) // 2} byte(s), raw {visible.upper()})" if visible else ""
+    return f"[REDACTED: packet #{seq} payload hidden by HAL{extra}]"
+
 def clear_terminal():
     # 適用於 Windows
     if os.name == 'nt':
@@ -146,22 +152,30 @@ def decode_file(file_path, decode_key, filter_key_list):
             # 有分段機制（例如 ST）：依序號累積 hex，湊滿宣告長度才解碼
             seq = cand["seq"]
             old = pending.get(seq)
-            # a new start (or a hidden segment over a visible fragment) replaces the pending
-            # fragment: report it instead of dropping it silently
-            if old is not None and (cand["is_start"] or (cand["kind"] == "redacted" and not old.get("redacted"))):
+            if old is not None and cand["is_start"]:
+                # a new start segment replaces the pending packet: report it instead of dropping it silently
                 count = count + 1
                 if old.get("redacted"):
-                    print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
+                    print(redacted_note(seq, old))
                 else:
                     print(f"[INCOMPLETE: packet #{seq} restarted before reaching its declared length {fragment_info(old['hex'])}]")
+                old = None
             if cand["kind"] == "redacted":
-                pending[seq] = {"redacted": True}
+                if old is None:
+                    pending[seq] = {"redacted": True, "hex": ""}
+                elif not old.get("redacted"):
+                    # hidden continuation: the whole packet is redacted, but keep the hex already seen
+                    pending[seq] = {"redacted": True, "hex": old["hex"]}
                 continue
 
-            if cand["is_start"] or seq not in pending:
+            if old is None:
                 pending[seq] = {"direction": cand["direction"], "ts": cand["ts"], "hex": cand["hex"]}
-            elif cand["is_continue"] and seq in pending and not pending[seq].get("redacted"):
-                pending[seq]["hex"] += cand["hex"]
+            elif old.get("redacted"):
+                # visible segment of a hidden packet: it can't be decoded, keep its hex for the REDACTED line
+                old["hex"] += cand["hex"]
+                continue
+            else:
+                old["hex"] += cand["hex"]
 
             entry = pending.get(seq)
             if entry and not entry.get("redacted") and len(entry["hex"]) >= 6:
@@ -175,7 +189,7 @@ def decode_file(file_path, decode_key, filter_key_list):
         for seq, entry in pending.items():
             count = count + 1
             if entry.get("redacted"):
-                print(f"[REDACTED: packet #{seq} payload hidden by HAL]")
+                print(redacted_note(seq, entry))
             else:
                 print(f"[INCOMPLETE: packet #{seq} never reached its declared length {fragment_info(entry['hex'])}]")
 

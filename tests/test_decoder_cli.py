@@ -139,6 +139,11 @@ def test_mode_1_never_drops_hex_of_undecodable_or_unfinished_packets(monkeypatch
         "(#00005) Rx 61 05",                 # header incomplete at EOF
         "(#00006) Rx",                       # nothing at EOF
         "(#00007) Rx 61 05 0a 01 02 03 04 05",  # lowercase, incomplete at EOF
+        "(#00008) Rx (hidden)",              # visible continuation of a hidden packet
+        "(#00008) rx 40 00 01 00",
+        "(#00009) rx (hidden)",              # hidden packet with visible parts, then restarted
+        "(#00009) rx 03 04",
+        "(#00009) Rx 40 00 01 00",
     ])) + "\n")
     nxp = _write(tmp_path, "nxp.log", "08-21 06:14:35.850   628  4212 I NxpNciR : len =   5 > 6105050102\n")
     _run_mode_1(monkeypatch, tmp_path, [st], vendor="St")
@@ -149,14 +154,16 @@ def test_mode_1_never_drops_hex_of_undecodable_or_unfinished_packets(monkeypatch
     for want in [
         "[INCOMPLETE: packet #00002 restarted before reaching its declared length (7 of 9 byte(s), raw 20040603010102)]",
         "[REDACTED: packet #00003 payload hidden by HAL]",
-        "[INCOMPLETE: packet #00004 restarted before reaching its declared length (5 of 13 byte(s), raw 61050A0102)]",
-        "[REDACTED: packet #00004 payload hidden by HAL]",
+        "[REDACTED: packet #00004 payload hidden by HAL, visible segment(s) (5 byte(s), raw 61050A0102)]",
         "[INCOMPLETE: packet #00005 never reached its declared length (2 byte(s), raw 6105)]",
         "[INCOMPLETE: packet #00006 never reached its declared length (0 byte(s))]",
         "[INCOMPLETE: packet #00007 never reached its declared length (8 of 13 byte(s), raw 61050A0102030405)]",
-        "Total 10 matche(s) in the file.",
+        "[REDACTED: packet #00008 payload hidden by HAL, visible segment(s) (4 byte(s), raw 40000100)]",
+        "[REDACTED: packet #00009 payload hidden by HAL, visible segment(s) (2 byte(s), raw 0304)]",
+        "Total 12 matche(s) in the file.",
     ]:
         assert want in lines
+    assert sum("#00004" in line for line in lines) == 1   # one packet, one line
     assert _output(tmp_path, "nxp.log").splitlines()[4:7] == [
         "08-21 06:14:35.850  DH <-- NFCC  NxpNciR  << ERROR_UNKNOWN_DATA >>  6105050102",
         "Error: Unknown raw data!", "#end"]

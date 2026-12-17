@@ -67,7 +67,11 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 4. 否則若符合 NXP HDLL 長度規則（13-bit frame length == 封包總長 - 4）→ `pkg.HDLL(raw, mode)`，見 [nxp/HDLL.md](nxp/HDLL.md)。所選 vendor 沒有 HDLL（例如 forum）時印 `<< HDLL >>`、`Error: HDLL frames are only decoded with the NXP vendor (current: <vendor label>).` 與 `#end`；label 定義在 `vendor_registry.py`，與網頁版相同。
 5. 都不符合 → `Error: Unknown raw data!`（選單 1 的格式同第 0 步）。
 
-選單 1 讀 ST 這類分段 log 時，未湊滿的封包不會被丟掉：檔案結尾仍未湊滿的印 `[INCOMPLETE: packet #<seq> never reached its declared length (<已收到> of <宣告> byte(s), raw <hex>)]`（header 不足 3 bytes 時只寫已收到的 byte 數）；同一序號出現新的起始段時，舊片段先印 `[INCOMPLETE: packet #<seq> restarted before reaching its declared length (...)]`（舊片段是 `(hidden)` 則印 REDACTED），兩者都計入封包數。
+選單 1 讀 ST 這類分段 log 時，未湊滿或被隱藏的封包都不會被丟掉，已收到的 hex 一定會印出：
+- 檔案結尾仍未湊滿：`[INCOMPLETE: packet #<seq> never reached its declared length (<已收到> of <宣告> byte(s), raw <hex>)]`；header 不足 3 bytes、還不知道宣告長度時寫成 `(<已收到> byte(s), raw <hex>)`，完全沒有 hex 時寫成 `(0 byte(s))`。
+- 同一序號出現新的起始段（大寫 `Tx`/`Rx`，包括 `Rx (hidden)`）：舊片段先印 `[INCOMPLETE: packet #<seq> restarted before reaching its declared length (...)]`；舊片段是被隱藏的封包時印 REDACTED。
+- 封包的任何一段是 `(hidden)`：整個封包無法解碼，只印一行 `[REDACTED: packet #<seq> payload hidden by HAL]`；若同一封包還有可見的片段（在 hidden 之前或之後），後面加上 `, visible segment(s) (<n> byte(s), raw <hex>)`。
+- 以上每個封包各計入封包數一次。
 
 每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查表（先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
 
