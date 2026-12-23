@@ -1,0 +1,737 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "layout": {
+  "mode": "auto"
+ },
+ "meta": {
+  "title": "NCI_Decoder 解碼流程與失敗路徑",
+  "locale": "zh-TW",
+  "quality_profile": "showcase",
+  "output": "Docs/diagrams/nci-decoder.html",
+  "repository": {
+   "url": "https://github.com/bojiachenn/NCI_Decoder.git",
+   "revision": "8191cd77799b96e77b4c91357ed59cf8027a8a2a"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "使用者輸入"
+    },
+    "backend": {
+     "label": "處理步驟"
+    },
+    "database": {
+     "label": "輸出檔"
+    },
+    "security": {
+     "label": "失敗"
+    },
+    "external": {
+     "label": "等待 / 結束"
+    }
+   }
+  }
+ },
+ "lanes": [
+  {
+   "id": "alt",
+   "label": "選單 2 與結束"
+  },
+  {
+   "id": "main",
+   "label": "選單 1：Log 檔解碼"
+  },
+  {
+   "id": "ex",
+   "label": "失敗與等待",
+   "variant": "exception"
+  }
+ ],
+ "mainPath": [
+  "menu",
+  "path",
+  "extract",
+  "assemble",
+  "check",
+  "dispatch",
+  "fields",
+  "file"
+ ],
+ "nodes": [
+  {
+   "id": "menu",
+   "lane": "main",
+   "type": "frontend",
+   "label": "主選單",
+   "sublabel": "1 / 2 / 3 / r",
+   "detail": "載入 config.json 後顯示選單；r 重新載入設定，其他輸入會提示 Invalid 並回到選單。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 295
+    },
+    {
+     "path": "Decoder.py",
+     "line": 306
+    }
+   ],
+   "col": 0
+  },
+  {
+   "id": "path",
+   "lane": "main",
+   "type": "frontend",
+   "label": "選單 1：路徑",
+   "sublabel": "檔案或資料夾",
+   "detail": "輸入檔案或資料夾路徑；-1 回主選單。資料夾會逐一處理其中的檔案。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 199
+    },
+    {
+     "path": "Decoder.py",
+     "line": 203
+    }
+   ],
+   "col": 2
+  },
+  {
+   "id": "hex",
+   "lane": "alt",
+   "type": "frontend",
+   "label": "選單 2：hex",
+   "sublabel": "單一封包",
+   "detail": "輸入一個 raw hex 封包，去掉 0x、逗號與空白後解碼；-1 回主選單。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 262
+    },
+    {
+     "path": "Decoder.py",
+     "line": 267
+    }
+   ],
+   "col": 5
+  },
+  {
+   "id": "exit",
+   "lane": "alt",
+   "type": "external",
+   "label": "結束程式",
+   "sublabel": "選單 3",
+   "detail": "印出 Exiting，執行 PAUSE（同樣等待按鍵），再以代碼 0 結束。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 318,
+     "end_line": 319
+    }
+   ],
+   "col": 0
+  },
+  {
+   "id": "extract",
+   "lane": "main",
+   "type": "backend",
+   "label": "逐行擷取封包",
+   "sublabel": "log_profiles",
+   "detail": "依 vendor 的 log 格式擷取封包；非 NCI 行依 filter 決定是否原樣保留。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 131
+    },
+    {
+     "path": "log_profiles.py",
+     "line": 79
+    }
+   ],
+   "col": 3
+  },
+  {
+   "id": "assemble",
+   "lane": "main",
+   "type": "backend",
+   "label": "組合封包",
+   "sublabel": "ST 依序號合併",
+   "detail": "ST 分段 log 依序號累積到宣告長度；NXP 一行就是一個封包，直接解碼，不足 3 bytes 的行會略過。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 147,
+     "end_line": 150
+    },
+    {
+     "path": "Decoder.py",
+     "line": 186
+    }
+   ],
+   "col": 4
+  },
+  {
+   "id": "file",
+   "lane": "main",
+   "type": "database",
+   "label": "寫入 _d.txt",
+   "sublabel": "NCI_output/",
+   "detail": "選單 1 的 stdout 導向輸出檔，檔尾附上封包總數。 整批完成後回到路徑輸入。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 120
+    },
+    {
+     "path": "Decoder.py",
+     "line": 196
+    }
+   ],
+   "col": 8
+  },
+  {
+   "id": "check",
+   "lane": "main",
+   "type": "backend",
+   "label": "檢查長度",
+   "sublabel": "header 與宣告長度",
+   "detail": "先檢查 hex 格式與最小長度，再判斷是 3-byte NCI header 還是 2-byte HDLL header 加 CRC。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 69
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 121
+    }
+   ],
+   "col": 5
+  },
+  {
+   "id": "dispatch",
+   "lane": "main",
+   "type": "backend",
+   "label": "查表選 handler",
+   "sublabel": "GID / OID / MT",
+   "detail": "控制封包依 GID、OID、MT 查表；HDLL 依 op code 查表；DATA 封包直接印出，不經 handler。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 94
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 71
+    },
+    {
+     "path": "nci_decoder/Nxp_pkg/__ctrl__.py",
+     "line": 137
+    }
+   ],
+   "col": 6
+  },
+  {
+   "id": "fields",
+   "lane": "main",
+   "type": "backend",
+   "label": "解析並印出欄位",
+   "sublabel": "handler",
+   "detail": "handler 逐欄位解析 payload，並比對實際消耗的長度。 選單 1 寫入輸出檔，選單 2 印在畫面。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 108
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 112
+    }
+   ],
+   "col": 7
+  },
+  {
+   "id": "wait",
+   "lane": "ex",
+   "type": "external",
+   "label": "等待輸入",
+   "sublabel": "無逾時，無限等待",
+   "detail": "input() 沒有設定逾時。主選單、路徑、keyword、filter 與 hex 輸入都會一直等下去。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 306
+    },
+    {
+     "path": "Decoder.py",
+     "line": 203
+    },
+    {
+     "path": "Decoder.py",
+     "line": 267
+    }
+   ],
+   "icon": "clock",
+   "col": 0
+  },
+  {
+   "id": "eof",
+   "lane": "ex",
+   "type": "security",
+   "label": "EOFError 中止",
+   "sublabel": "traceback 後結束",
+   "detail": "stdin 提前結束（例如 pipe 內容用完）時，input() 丟出 EOFError，程式沒有攔截。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 306
+    },
+    {
+     "path": "Decoder.py",
+     "line": 295
+    }
+   ],
+   "col": 1
+  },
+  {
+   "id": "nopath",
+   "lane": "ex",
+   "type": "security",
+   "label": "找不到路徑",
+   "sublabel": "提示後重新輸入",
+   "detail": "印出 File or Directory Not Found，回到路徑輸入。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 210,
+     "end_line": 212
+    }
+   ],
+   "col": 2
+  },
+  {
+   "id": "filefail",
+   "lane": "ex",
+   "type": "security",
+   "label": "單檔處理失敗",
+   "sublabel": "印錯誤，換下一檔",
+   "detail": "decode_file 丟出例外時印出錯誤類型與訊息，不中斷整批；已寫出的部分輸出會保留。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 251,
+     "end_line": 254
+    }
+   ],
+   "col": 3
+  },
+  {
+   "id": "partial",
+   "lane": "ex",
+   "type": "security",
+   "label": "封包不完整",
+   "sublabel": "寫入已收到的 hex",
+   "detail": "印出 INCOMPLETE 或 REDACTED 說明行。檔尾未湊滿、被同序號的新起始段取代，或含 (hidden) 片段。輸出保留已收到的可見 hex。",
+   "sources": [
+    {
+     "path": "Decoder.py",
+     "line": 161
+    },
+    {
+     "path": "Decoder.py",
+     "line": 194
+    },
+    {
+     "path": "Decoder.py",
+     "line": 55,
+     "end_line": 59
+    }
+   ],
+   "col": 4
+  },
+  {
+   "id": "bad",
+   "lane": "ex",
+   "type": "security",
+   "label": "無法辨識封包",
+   "sublabel": "印錯誤，續下一筆",
+   "detail": "hex 格式錯誤、不足 3 bytes，或長度不符兩種 header。選單 1 印 ERROR_UNKNOWN_DATA 標題與 raw hex；選單 2 只印錯誤。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 38,
+     "end_line": 46
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 57,
+     "end_line": 60
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 133
+    }
+   ],
+   "col": 5
+  },
+  {
+   "id": "nf",
+   "lane": "ex",
+   "type": "security",
+   "label": "找不到 handler",
+   "sublabel": "印錯誤，續下一筆",
+   "detail": "控制碼不在表中時印 ERROR_NOT_FOUND 並丟出 KeyError，由呼叫端印錯誤。未知的 HDLL op code 印另一種錯誤訊息；非 NXP vendor 不解 HDLL。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 95
+    },
+    {
+     "path": "nci_decoder/Nxp_pkg/__ctrl__.py",
+     "line": 148
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 123,
+     "end_line": 128
+    }
+   ],
+   "col": 6
+  },
+  {
+   "id": "perr",
+   "lane": "ex",
+   "type": "security",
+   "label": "欄位解析失敗",
+   "sublabel": "印錯誤，續下一筆",
+   "detail": "payload 太短、消耗長度不符，或 handler 發生未預期例外。",
+   "sources": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 109
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 112
+    },
+    {
+     "path": "Decoder.py",
+     "line": 40
+    }
+   ],
+   "col": 7
+  }
+ ],
+ "edges": [
+  {
+   "id": "menu-path",
+   "from": "menu",
+   "to": "path",
+   "label": "選 1",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 311
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "menu-hex",
+   "from": "menu",
+   "to": "hex",
+   "label": "選 2",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 314
+    }
+   ]
+  },
+  {
+   "id": "menu-exit",
+   "from": "menu",
+   "to": "exit",
+   "label": "選 3",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 319
+    }
+   ]
+  },
+  {
+   "id": "path-extract",
+   "from": "path",
+   "to": "extract",
+   "label": "路徑存在",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 247
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "extract-assemble",
+   "from": "extract",
+   "to": "assemble",
+   "label": "找到 NCI 行",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 131
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "assemble-check",
+   "from": "assemble",
+   "to": "check",
+   "label": "可解碼的封包",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 149
+    },
+    {
+     "path": "Decoder.py",
+     "line": 186
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "hex-check",
+   "from": "hex",
+   "to": "check",
+   "label": "raw hex",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 281
+    }
+   ]
+  },
+  {
+   "id": "check-dispatch",
+   "from": "check",
+   "to": "dispatch",
+   "label": "長度相符",
+   "citations": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 69
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 130
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "dispatch-fields",
+   "from": "dispatch",
+   "to": "fields",
+   "label": "有 handler",
+   "citations": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 108
+    },
+    {
+     "path": "nci_decoder/Nxp_pkg/__ctrl__.py",
+     "line": 153
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "menu-wait",
+   "from": "menu",
+   "to": "wait",
+   "label": "尚無輸入",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 306
+    }
+   ]
+  },
+  {
+   "id": "wait-menu",
+   "from": "wait",
+   "to": "menu",
+   "label": "收到輸入",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 306
+    }
+   ],
+   "variant": "dashed",
+   "role": "return"
+  },
+  {
+   "id": "path-nopath",
+   "from": "path",
+   "to": "nopath",
+   "label": "不存在",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 210
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "extract-filefail",
+   "from": "extract",
+   "to": "filefail",
+   "label": "處理時例外",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 251
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "assemble-partial",
+   "from": "assemble",
+   "to": "partial",
+   "label": "未湊滿或隱藏",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 161
+    },
+    {
+     "path": "Decoder.py",
+     "line": 194
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "check-bad",
+   "from": "check",
+   "to": "bad",
+   "label": "格式或長度錯",
+   "citations": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 57,
+     "end_line": 60
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 133
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "dispatch-nf",
+   "from": "dispatch",
+   "to": "nf",
+   "label": "查無控制碼",
+   "citations": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 95
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "fields-perr",
+   "from": "fields",
+   "to": "perr",
+   "label": "過短或不符",
+   "citations": [
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 109
+    },
+    {
+     "path": "nci_decoder/Decoder_Main.py",
+     "line": 112
+    }
+   ],
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "fields-file",
+   "from": "fields",
+   "to": "file",
+   "label": "選單 1",
+   "variant": "emphasis",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 120
+    }
+   ]
+  },
+  {
+   "id": "fields-hex",
+   "from": "fields",
+   "to": "hex",
+   "label": "選單 2：下一筆",
+   "variant": "dashed",
+   "role": "return",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 263
+    }
+   ]
+  },
+  {
+   "id": "wait-eof",
+   "from": "wait",
+   "to": "eof",
+   "label": "stdin 結束",
+   "variant": "security",
+   "role": "error",
+   "citations": [
+    {
+     "path": "Decoder.py",
+     "line": 306
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "逾時：目前沒有實作",
+   "items": [
+    "所有 input() 都會無限等待，解碼本身也沒有時間上限",
+    "NCI 狀態碼中的 TIMEOUT 只是被解碼的欄位值，不是程式逾時"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "失敗影響範圍",
+   "items": [
+    "封包錯誤：只影響該封包，繼續解下一個",
+    "檔案錯誤：跳過該檔，繼續整批",
+    "EOFError：任何輸入點都可能發生，整個程式中止"
+   ]
+  }
+ ]
+}
