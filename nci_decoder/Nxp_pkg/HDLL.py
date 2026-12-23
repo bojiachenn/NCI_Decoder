@@ -163,10 +163,8 @@ def DL_OK(len, raw, pre_op):
         
     elif(pre_op == 'E0'):
         data_num = int(raw[p_payload:(p_payload+2*1)], 16)
-        # print("  * Nb of data sections:", data_num, "("+raw[p_payload:(p_payload+2*1)]+")")
         p_payload = p_payload + 2*1
         code_num = int(raw[p_payload:(p_payload+2*1)], 16)
-        # print("  * Nb of code sections:", code_num, "("+raw[p_payload:(p_payload+2*1)]+")")
         p_payload = p_payload + 2*2
         crc_status = raw[p_payload:(p_payload+2*4)]   # 4 octets, little-endian: octet 3 = sections 1..8
         check_1to8 = crc_status[6:8]

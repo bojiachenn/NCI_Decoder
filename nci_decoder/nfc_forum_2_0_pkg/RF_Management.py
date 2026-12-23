@@ -1,4 +1,3 @@
-# import nfc_forum_pkg.__table__ as NFC_table
 import __pkg_import__ as pkg_import
 import range_lookup
 from range_lookup import lookup
@@ -49,7 +48,6 @@ def RF_DISCOVER_MAP_CMD(raw, vendor="None", model="None"):
 	﹂	Mode: 							﹂	1 Octet
 	﹂	RF Interface: 					﹂	1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_MAP_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -58,7 +56,6 @@ def RF_DISCOVER_MAP_CMD(raw, vendor="None", model="None"):
 	print("  * Number of Mapping Configs:", n, "("+num_of_cfg+")")
 	p_payload = p_payload + 2*1
 	
-	# print("  * Mapping Configuration: ")
 	for i in range(n):
 		print()
 		print("   ~ [Mapping Cfg_"+str(i)+"] ~  ")
@@ -74,9 +71,6 @@ def RF_DISCOVER_MAP_CMD(raw, vendor="None", model="None"):
 		print("    * RF Interface: "+lookup(NFC_table.tbl_rf_if, rf_if), "("+rf_if+")")
 		p_payload = p_payload + 2*1		
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 41 00
@@ -85,14 +79,12 @@ def RF_DISCOVER_MAP_RSP(raw, vendor="None", model="None"):
 		[RF_DISCOVER_MAP_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_MAP_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 def LISTEN_MODE_ROUTING_INFO(raw, vendor, model):
@@ -119,7 +111,6 @@ def LISTEN_MODE_ROUTING_INFO(raw, vendor, model):
 	print("  * Number of Routing Entries:", n, "("+num_of_router+")")
 	p_payload = p_payload + 2*1	
 	
-	# print("  * Routing Entry:")
 	for i in range(n):
 		print()
 		print("   ~ [Routing Entry_"+str(i)+"] ~  ")
@@ -202,15 +193,11 @@ def LISTEN_MODE_ROUTING_INFO(raw, vendor, model):
 				print("      * Mask: "+v.read(data_len, "Mask"))
 		_with_sub(val_raw, "Routing Entry Value", routing_value)
 		
-		# if(i < n-1):
-		# 	print("")
 	return p_payload
 
 # 21 01
 def RF_SET_LISTEN_MODE_ROUTING_CMD(raw, vendor="None", model="None"):
-	# print("RF_SET_LISTEN_MODE_ROUTING_CMD")
 	p_payload = LISTEN_MODE_ROUTING_INFO(raw, vendor, model)
-	# print("#end")
 	return p_payload
 
 # 41 01
@@ -219,14 +206,12 @@ def RF_SET_LISTEN_MODE_ROUTING_RSP(raw, vendor="None", model="None"):
 		[RF_SET_LISTEN_MODE_ROUTING_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("RF_SET_LISTEN_MODE_ROUTING_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 02
@@ -235,11 +220,9 @@ def RF_GET_LISTEN_MODE_ROUTING_CMD(raw, vendor="None", model="None"):
 		[RF_GET_LISTEN_MODE_ROUTING_CMD]
     (Empty)
 	"""""""""""""""
-	# print("RF_GET_LISTEN_MODE_ROUTING_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	# print("")
 	return p_payload
 
 # 41 02
@@ -248,21 +231,17 @@ def RF_GET_LISTEN_MODE_ROUTING_RSP(raw, vendor="None", model="None"):
 		[RF_SET_LISTEN_MODE_ROUTING_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("RF_GET_LISTEN_MODE_ROUTING_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 61 02
 def RF_GET_LISTEN_MODE_ROUTING_NTF(raw, vendor="None", model="None"):
-	# print("RF_GET_LISTEN_MODE_ROUTING_NTF")
 	p_payload = LISTEN_MODE_ROUTING_INFO(raw, vendor, model)
-	# print("#end")
 	return p_payload
 
 # 21 03
@@ -274,7 +253,6 @@ def RF_DISCOVER_CMD(raw, vendor="None", model="None"):
 	﹂	RF Technology and Mode:		﹂	1 Octet
 	﹂	Discovery Frequency: 		﹂	1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -298,16 +276,12 @@ def RF_DISCOVER_CMD(raw, vendor="None", model="None"):
 			print("    * Discovery Freq:", freq)
 		p_payload = p_payload + 2*1
 		
-		# if(i < n-1):
-		# 	print("")
-	# # print("")
 	# print("  Note:Discovery Frequency: ")
 	# print("  *-- 00/0B-FF: RFU")
 	# print("  *-- 01: RF Technology and Mode will be executed in every discovery period")
 	# print("  *-- 02-0A: These values are allowed for Poll Mode RF Technology and Mode values.")
 	# print("  *--        This value specifies how often the Poll period of the specific RF Technology will be executed.")
 	# print("  *--        For example, a value of 10 indicates that this Polling will be executed in every 10th discovery period.")
-	# print("#end")
 	return p_payload
 
 # 41 03
@@ -316,14 +290,12 @@ def RF_DISCOVER_RSP(raw, vendor="None", model="None"):
 		[RF_DISCOVER_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 def RF_TECH_SPEC_PARA(rf_tech_mode, p, NFC_table):
@@ -510,7 +482,6 @@ def RF_DISCOVER_NTF(raw, vendor="None", model="None"):
     RF Technology Specific Parameters: 				0-n Octet(s)
     Notification Type: 								1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -545,7 +516,6 @@ def RF_DISCOVER_NTF(raw, vendor="None", model="None"):
 	else:
 		print("  * NTF Type: RFU ("+notificaiton_type+")")	
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 04
@@ -556,7 +526,6 @@ def RF_DISCOVER_SELECT_CMD(raw, vendor="None", model="None"):
     RF Protocol: 		1 Octet
     RF Interface:		1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_SELECT_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -571,7 +540,6 @@ def RF_DISCOVER_SELECT_CMD(raw, vendor="None", model="None"):
 	rf_if = raw[p_payload:(p_payload+2*1)]
 	print("  * RF Interface: "+lookup(NFC_table.tbl_rf_if, rf_if), "("+rf_if+")")
 	p_payload = p_payload + 2*1
-	# print("")	
 	return p_payload
 
 # 41 04
@@ -580,14 +548,12 @@ def RF_DISCOVER_SELECT_RSP(raw, vendor="None", model="None"):
 		[RF_DISCOVER_SELECT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_DISCOVER_SELECT_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status=raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 		
 # 61 05
@@ -608,7 +574,6 @@ def RF_INTF_ACTIVATED_NTF(raw, vendor="None", model="None"):
 	Length of Activation Parameters:				1 Octet
 	Activation Parameters:							0-n Octet(s)
 	"""""""""""""""
-	# print("RF_INTF_ACTIVATED_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -669,7 +634,6 @@ def RF_INTF_ACTIVATED_NTF(raw, vendor="None", model="None"):
 	activate_para = raw[p_payload:(p_payload+2*n)]
 	_with_sub(activate_para, "Activation Parameters", lambda a: ACTIVATION_PARA(rf_if, activ_rf_tech_mode, a, NFC_table))
 	p_payload = p_payload + 2*n
-	# print("")	
 	return p_payload
 
 # 21 06
@@ -678,14 +642,12 @@ def RF_DEACTIVATE_CMD(raw, vendor="None", model="None"):
 		[RF_DEACTIVATE_CMD]
     Deactivation Type:		1 Octet
 	"""""""""""""""
-	# print("RF_DEACTIVATE_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	deactivate_type = raw[p_payload:(p_payload+2*1)]	
 	print("  * Deactivation Type: "+lookup(NFC_table.tbl_deactivate_type, deactivate_type), "("+deactivate_type+")")
 	p_payload = p_payload + 2*1
-	# print("")	
 	return p_payload
 	
 # 41 06
@@ -694,14 +656,12 @@ def RF_DEACTIVATE_RSP(raw, vendor="None", model="None"):
 		[RF_DEACTIVATE_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_DEACTIVATE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 61 06
@@ -711,7 +671,6 @@ def RF_DEACTIVATE_NTF(raw, vendor="None", model="None"):
     Deactivation Type:		1 Octet
     Deactivation Reason:	1 Octet
 	"""""""""""""""
-	# print("RF_DEACTIVATE_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -722,7 +681,6 @@ def RF_DEACTIVATE_NTF(raw, vendor="None", model="None"):
 	deactivate_reason = raw[p_payload:(p_payload+2*1)]	
 	print("  * Deactivation Reason: "+lookup(NFC_table.tbl_deactivate_reason, deactivate_reason), "("+deactivate_reason+")")
 	p_payload = p_payload + 2*1
-	# print("")	
 	return p_payload
 	
 # 61 07
@@ -731,7 +689,6 @@ def RF_FIELD_INFO_NTF(raw, vendor="None", model="None"):
 		[RF_FIELD_INFO_NTF]
     RF Field Status:		1 Octet
 	"""""""""""""""
-	# print("RF_FIELD_INFO_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -741,7 +698,6 @@ def RF_FIELD_INFO_NTF(raw, vendor="None", model="None"):
 	else:
 		print("  * RF Field Status: RFU ("+rf_field_status+")")
 	p_payload = p_payload + 2*1
-	# print("")	
 	return p_payload
 	
 # 21 08
@@ -750,14 +706,12 @@ def RF_T3T_POLLING_CMD(raw, vendor="None", model="None"):
 		[RF_T3T_POLLING_CMD]
     SENSF_REQ_PARAMS:		4 Octets
 	"""""""""""""""
-	# print("RF_T3T_POLLING_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	sensf_req = raw[p_payload:(p_payload+2*4)]	
 	print("  * SENSF_REQ_PARAMS: "+sensf_req)
 	p_payload = p_payload + 2*4
-	# print("")	
 	return p_payload
 
 # 41 08
@@ -766,14 +720,12 @@ def RF_T3T_POLLING_RSP(raw, vendor="None", model="None"):
 		[RF_T3T_POLLING_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_T3T_POLLING_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 61 08
@@ -786,7 +738,6 @@ def RF_T3T_POLLING_NTF(raw, vendor="None", model="None"):
 	﹂	Length:				﹂	1 Octet (m)
 	﹂	SENSF_RES: 			﹂	m Octet(s)
 	"""""""""""""""
-	# print("RF_T3T_POLLING_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -809,11 +760,7 @@ def RF_T3T_POLLING_NTF(raw, vendor="None", model="None"):
 		
 		sensf_res_data = raw[p_payload:(p_payload+2*l)]	
 		print("    * SENSF_RES: "+sensf_res_data)
-		# SENSF_RES_PARSER(sensf_res_data,len_sensf_res)
 		p_payload = p_payload + 2*l
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 61 09
@@ -825,7 +772,6 @@ def RF_NFCEE_ACTION_NTF(raw, vendor="None", model="None"):
 	Supporting Data Length:		1 Octet
 	Supporting Data:			n Octet(s)
 	"""""""""""""""
-	# print("RF_NFCEE_ACTION_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -862,7 +808,6 @@ def RF_NFCEE_ACTION_NTF(raw, vendor="None", model="None"):
 		# RFU / application specific trigger: raw Supporting Data
 		print("    * Data: "+data_val)
 	p_payload = p_payload + 2*n
-	# print("")
 	return p_payload
 
 # 61 0A
@@ -875,7 +820,6 @@ def RF_NFCEE_DISCOVERY_REQ_NTF(raw, vendor="None", model="None"):
 	﹂	Length:							﹂	1 Octet (x)
 	﹂	Value: 							﹂	x Octet(s)
 	"""""""""""""""
-	# print("RF_NFCEE_DISCOVERY_REQ_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -911,9 +855,6 @@ def RF_NFCEE_DISCOVERY_REQ_NTF(raw, vendor="None", model="None"):
 		_with_sub(data_val, "Information Entry Value", info_value)
 		p_payload = p_payload + 2*x
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 21 0B
@@ -926,7 +867,6 @@ def RF_PARAMETER_UPDATE_CMD(raw, vendor="None", model="None"):
 	﹂	Length:								﹂	1 Octet (x)
 	﹂	Value: 								﹂	x Octet(s)
 	"""""""""""""""
-	# print("RF_PARAMETER_UPDATE_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -976,9 +916,6 @@ def RF_PARAMETER_UPDATE_CMD(raw, vendor="None", model="None"):
 			print('{0:>2}'.format(data_ex_cfg_b[6:8]))
 		p_payload = p_payload + 2*x
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 41 0B
@@ -989,7 +926,6 @@ def RF_PARAMETER_UPDATE_RSP(raw, vendor="None", model="None"):
 	Number of Parameters:					1 Octet (n)
 	RF Communication Parameters [1..n]:		1 Octets
 	"""""""""""""""
-	# print("RF_PARAMETER_UPDATE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -1007,7 +943,6 @@ def RF_PARAMETER_UPDATE_RSP(raw, vendor="None", model="None"):
 		id_val = raw[p_payload:(p_payload+2*1)]
 		print("  * Type ID "+str(i)+": "+lookup(NFC_table.tbl_rf_commu_para_id, id_val), "("+id_val+")")
 		p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 0C
@@ -1018,7 +953,6 @@ def RF_INTF_EXT_START_CMD(raw, vendor="None", model="None"):
 	Start Parameter Length:		1 Octet (x)
 	Start Parameter: 			x Octet(s)
 	"""""""""""""""
-	# print("RF_INTF_EXT_START_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -1034,7 +968,6 @@ def RF_INTF_EXT_START_CMD(raw, vendor="None", model="None"):
 	start_para = raw[p_payload:(p_payload+2*x)]
 	print("  * Start Param: "+start_para)
 	p_payload = p_payload + 2*x
-	# print("")
 	return p_payload
 
 # 41 0C
@@ -1043,14 +976,12 @@ def RF_INTF_EXT_START_RSP(raw, vendor="None", model="None"):
 		[RF_INTF_EXT_START_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_INTF_EXT_START_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 0D
@@ -1061,7 +992,6 @@ def RF_INTF_EXT_STOP_CMD(raw, vendor="None", model="None"):
     Stop Parameter Length::		1 Octet (x)
     Stop Parameter:				x Octet(s)
 	"""""""""""""""
-	# print("RF_INTF_EXT_STOP_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -1077,7 +1007,6 @@ def RF_INTF_EXT_STOP_CMD(raw, vendor="None", model="None"):
 	start_para = raw[p_payload:(p_payload+2*x)]
 	print("  * Stop Param: "+start_para)
 	p_payload = p_payload + 2*x
-	# print("")
 	return p_payload
 
 # 41 0D
@@ -1086,14 +1015,12 @@ def RF_INTF_EXT_STOP_RSP(raw, vendor="None", model="None"):
 		[RF_INTF_EXT_STOP_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_INTF_EXT_STOP_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 0E
@@ -1104,9 +1031,7 @@ def RF_EXT_AGG_ABORT_CMD(raw, vendor="None", model="None"):
 	"""""""""""""""
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
-	# print("RF_EXT_AGG_ABORT_CMD")
 	print('{0:^25}'.format("(Empty)"))
-	# print("")
 	return p_payload
 
 # 41 0E
@@ -1115,14 +1040,12 @@ def RF_EXT_AGG_ABORT_RSP(raw, vendor="None", model="None"):
 		[RF_EXT_AGG_ABORT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_EXT_AGG_ABORT_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 0F
@@ -1133,9 +1056,7 @@ def RF_NDEF_ABORT_CMD(raw, vendor="None", model="None"):
 	"""""""""""""""
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
-	# print("RF_NDEF_ABORT_CMD")
 	print('{0:^25}'.format("(Empty)"))
-	# print("")
 	return p_payload
 	
 # 41 0F
@@ -1144,14 +1065,12 @@ def RF_NDEF_ABORT_RSP(raw, vendor="None", model="None"):
 		[RF_NDEF_ABORT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_NDEF_ABORT_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 21 10
@@ -1162,9 +1081,7 @@ def RF_ISO_DEP_NAK_PRESENCE_CMD(raw, vendor="None", model="None"):
 	"""""""""""""""
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
-	# print("RF_ISO_DEP_NAK_PRESENCE_CMD")
 	print('{0:^25}'.format("(Empty)"))
-	# print("")
 	return p_payload
 
 # 41 10
@@ -1173,14 +1090,12 @@ def RF_ISO_DEP_NAK_PRESENCE_RSP(raw, vendor="None", model="None"):
 		[RF_ISO_DEP_NAK_PRESENCE_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_ISO_DEP_NAK_PRESENCE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 	
 # 61 10
@@ -1189,14 +1104,12 @@ def RF_ISO_DEP_NAK_PRESENCE_NTF(raw, vendor="None", model="None"):
 		[RF_ISO_DEP_NAK_PRESENCE_NTF]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_ISO_DEP_NAK_PRESENCE_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 	
 # 21 11
@@ -1208,7 +1121,6 @@ def RF_SET_FORCED_NFCEE_ROUTING_CMD(raw, vendor="None", model="None"):
 	﹂	Forced NFCEE				﹂	1 Octet
 	﹂	Forced Power State			﹂	1 Octet
 	"""""""""""""""
-	# print("RF_SET_FORCED_NFCEE_ROUTING_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -1237,7 +1149,6 @@ def RF_SET_FORCED_NFCEE_ROUTING_CMD(raw, vendor="None", model="None"):
 
 	else:
 		print("  * Forced NFCEE Routing State: "+"Error"+" ("+forced_nfcee_rout_state+")")
-	# print("")
 	return p_payload
 	
 # 41 11
@@ -1246,12 +1157,10 @@ def RF_SET_FORCED_NFCEE_ROUTING_RSP(raw, vendor="None", model="None"):
 		[RF_SET_FORCED_NFCEE_ROUTING_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("RF_SET_FORCED_NFCEE_ROUTING_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload

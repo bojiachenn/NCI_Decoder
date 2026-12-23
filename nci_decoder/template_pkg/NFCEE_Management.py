@@ -9,7 +9,6 @@ def NFCEE_DISCOVER_CMD(raw, vendor="None", model="None"):
 		[NFCEE_DISCOVER_CMD]
     (Empty)
 	"""""""""""""""
-	# print("NFCEE_DISCOVER_CMD")
 	p_payload = Origin.NFCEE_DISCOVER_CMD(raw, vendor, model)
 	return p_payload
 
@@ -20,7 +19,6 @@ def NFCEE_DISCOVER_RSP(raw, vendor="None", model="None"):
     Status:				1 Octet
 	Number of NFCEEs:	1 Octet
 	"""""""""""""""
-	# print("NFCEE_DISCOVER_RSP")
 	p_payload = Origin.NFCEE_DISCOVER_RSP(raw, vendor, model)
 	return p_payload
 
@@ -39,7 +37,6 @@ def NFCEE_DISCOVER_NTF(raw, vendor="None", model="None"):
 	﹂	Value: 									﹂	x Octet(s)
 	NFCEE Power Supply: 						1 Octet
 	"""""""""""""""
-	# print("NFCEE_DISCOVER_NTF")
 	p_payload = Origin.NFCEE_DISCOVER_NTF(raw, vendor, model)
 	return p_payload
 
@@ -50,7 +47,6 @@ def NFCEE_MODE_SET_CMD(raw, vendor="None", model="None"):
     NFCEE ID:			1 Octet
 	NFCEE Mode:			1 Octet
 	"""""""""""""""
-	# print("NFCEE_MODE_SET_CMD")
 	p_payload = Origin.NFCEE_MODE_SET_CMD(raw, vendor, model)
 	return p_payload
 
@@ -60,7 +56,6 @@ def NFCEE_MODE_SET_RSP(raw, vendor="None", model="None"):
 		[NFCEE_MODE_SET_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("NFCEE_MODE_SET_RSP")
 	p_payload = Origin.NFCEE_MODE_SET_RSP(raw, vendor, model)
 	return p_payload
 		
@@ -70,7 +65,6 @@ def NFCEE_MODE_SET_NTF(raw, vendor="None", model="None"):
 		[NFCEE_MODE_SET_NTF]
     Status:		1 Octet
 	"""""""""""""""
-	# print("NFCEE_MODE_SET_NTF")
 	p_payload = Origin.NFCEE_MODE_SET_NTF(raw, vendor, model)
 	return p_payload
 
@@ -81,7 +75,6 @@ def NFCEE_STATUS_NTF(raw, vendor="None", model="None"):
     NFCEE ID:			1 Octet
 	NFCEE Status:		1 Octet
 	"""""""""""""""
-	# print("NFCEE_STATUS_NTF")
 	p_payload = Origin.NFCEE_STATUS_NTF(raw, vendor, model)
 	return p_payload
 
@@ -92,7 +85,6 @@ def NFCEE_POWER_AND_LINK_CNTRL_CMD(raw, vendor="None", model="None"):
     NFCEE ID:								1 Octet
 	NFCEE Power and Link Configuration:		1 Octet
 	"""""""""""""""
-	# print("NFCEE_POWER_AND_LINK_CNTRL_CMD")
 	p_payload = Origin.NFCEE_POWER_AND_LINK_CNTRL_CMD(raw, vendor, model)
 	return p_payload
 			
@@ -102,6 +94,5 @@ def NFCEE_POWER_AND_LINK_CNTRL_RSP(raw, vendor="None", model="None"):
 		[NFCEE_POWER_AND_LINK_CNTRL_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	# print("NFCEE_POWER_AND_LINK_CNTRL_RSP")
 	p_payload = Origin.NFCEE_POWER_AND_LINK_CNTRL_RSP(raw, vendor, model)
 	return p_payload

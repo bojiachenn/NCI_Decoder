@@ -1,4 +1,3 @@
-# import nfc_forum_pkg.__table__ as NFC_table
 import __pkg_import__ as pkg_import
 from range_lookup import lookup
 from strict_hex import StrictHex, ValTooShort, strict_val, val_too_short_line
@@ -9,14 +8,12 @@ def CORE_RESET_CMD(raw, vendor="None", model="None"):
 		[CORE_RESET_CMD]
 	Reset Type: 1 Octet
 	"""""""""""""""
-	# print("CORE_RESET_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
 	reset_type = raw[p_payload:(p_payload + 2*1)]
 	print("  * Reset Type: "+lookup(NFC_table.tbl_cfg_status, reset_type), "("+reset_type+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 40 00
@@ -25,13 +22,11 @@ def CORE_RESET_RSP(raw, vendor="None", model="None"):
 		[CORE_RESET_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("CORE_RESET_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	status = raw[p_payload:(p_payload+2*1)]
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 60 00
@@ -45,7 +40,6 @@ def CORE_RESET_NTF(raw, vendor="None", model="None"):
     Manufacturer Specific Information Length: 	1 Octet
     Manufacturer Specific Information: 			n Octets
 	"""""""""""""""
-	# print("CORE_RESET_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -74,7 +68,6 @@ def CORE_RESET_NTF(raw, vendor="None", model="None"):
 	if(n != 0):
 		print("  * Manufacturer Specific Info: "+raw[p_payload:(p_payload+2*n)])
 		p_payload = p_payload + 2*n
-	# print("")
 	return p_payload
 
 # 20 01
@@ -83,15 +76,11 @@ def CORE_INIT_CMD(raw, vendor="None", model="None"):
 		[CORE_INIT_CMD]
 	Feature Enable: 2 Octets
 	"""""""""""""""
-	# print("CORE_INIT_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	feature = raw[p_payload:(p_payload+2*2)]
 	print("  * Feature Enable: "+feature+" -- RFU")
-	# print("    * octet0: "+bin(int(feature[0:2],16))[2::].zfill(8)+" ("+feature[0:2]+")")
-	# print("    * octet1: "+bin(int(feature[2:4],16))[2::].zfill(8)+" ("+feature[2:4]+")")
 	p_payload = p_payload + 2*2
-	# print("")
 	return p_payload
 
 # 40 01
@@ -112,7 +101,6 @@ def CORE_INIT_RSP(raw, vendor="None", model="None"):
 	﹂	Number of Extensions: 									﹂	1 Octet (x)
 	﹂	Extension List [0..x]:									﹂	x Octet(s)
 	"""""""""""""""
-	# print("CORE_INIT_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -223,10 +211,7 @@ def CORE_INIT_RSP(raw, vendor="None", model="None"):
 			print("    * Extension "+str(j)+": "+lookup(NFC_table.tbl_rf_if_exten, rf_if[list_payload:(list_payload+2*1)]), "("+rf_if[list_payload:(list_payload+2*1)]+")")
 			list_payload = list_payload + 2*1
 		
-		# if(i < n-1):
-		# 	print("")
 	p_payload = p_payload + list_payload
-	# print("#end")
 	return p_payload
 
 # 20 02
@@ -239,7 +224,6 @@ def CORE_SET_CONFIG_CMD(raw, vendor="None", model="None"):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_SET_CONFIG_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -248,7 +232,6 @@ def CORE_SET_CONFIG_CMD(raw, vendor="None", model="None"):
 	print("  * Number of Params:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Parameter:")
 	for i in range(n):
 		print()
 		print("   ~ [Param_"+str(i)+"] ~  ")
@@ -263,13 +246,9 @@ def CORE_SET_CONFIG_CMD(raw, vendor="None", model="None"):
 		
 		if (m != 0):
 			para_val = raw[p_payload:(p_payload+2*m)]
-			# print("    * Val: "+para_val)
 			VALUE_OF_CFG_PARA(para_id, para_val, NFC_table)
 			p_payload = p_payload + 2*m
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 40 02
@@ -280,7 +259,6 @@ def CORE_SET_CONFIG_RSP(raw, vendor="None", model="None"):
 	Number of Parameters: 	1 Octet (n)
 	Parameter ID [0..n]: 	1 Octet
 	"""""""""""""""
-	# print("CORE_SET_CONFIG_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -300,7 +278,6 @@ def CORE_SET_CONFIG_RSP(raw, vendor="None", model="None"):
 			print("    * ID "+str(i)+":", end=" ")
 			print(lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
 			p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 20 03
@@ -310,7 +287,6 @@ def CORE_GET_CONFIG_CMD(raw, vendor="None", model="None"):
 	Number of Parameters: 	1 Octet (n)
 	Parameter ID [0..n]: 	1 Octet
 	"""""""""""""""
-	# print("CORE_GET_CONFIG_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -325,7 +301,6 @@ def CORE_GET_CONFIG_CMD(raw, vendor="None", model="None"):
 		print("    * ID "+str(i)+":", end=" ")
 		print(lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
 		p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 40 03
@@ -339,7 +314,6 @@ def CORE_GET_CONFIG_RSP(raw, vendor="None", model="None"):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_GET_CONFIG_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -352,7 +326,6 @@ def CORE_GET_CONFIG_RSP(raw, vendor="None", model="None"):
 	print("  * Number of Params:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Parameter:")
 	for i in range(n):
 		print()
 		print("   ~ [Param_"+str(i)+"] ~  ")
@@ -367,12 +340,9 @@ def CORE_GET_CONFIG_RSP(raw, vendor="None", model="None"):
 		
 		if (m != 0):
 			id_val = raw[p_payload:(p_payload+2*m)]
-			# print("    * Val: "+id_val)
 			VALUE_OF_CFG_PARA(para_id, id_val, NFC_table)
 			p_payload = p_payload + 2*m
 		
-		# if(i < n-1):
-		# 	print("")
 	return p_payload
 
 # 20 04
@@ -386,7 +356,6 @@ def CORE_CONN_CREATE_CMD(raw, vendor="None", model="None"):
 	﹂	Len: 									﹂	1 Octet (m)
 	﹂	Val:									﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_CONN_CREATE_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -399,7 +368,6 @@ def CORE_CONN_CREATE_CMD(raw, vendor="None", model="None"):
 	print("  * Number of Destination-specific Params:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Destination-specific Parameter:")
 	for i in range(n):
 		print()
 		print("   ~ [Dest-spec Parameter_"+str(i)+"] ~  ")
@@ -440,9 +408,6 @@ def CORE_CONN_CREATE_CMD(raw, vendor="None", model="None"):
 				print("      ~ Type "+ds_type+": RFU")
 		p_payload = p_payload + 2*m
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 40 04
@@ -454,7 +419,6 @@ def CORE_CONN_CREATE_RSP(raw, vendor="None", model="None"):
 	Initial Number of Credits:		1 Octet
 	Conn ID:						1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CREATE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -476,7 +440,6 @@ def CORE_CONN_CREATE_RSP(raw, vendor="None", model="None"):
 	conn_id = raw[p_payload:(p_payload+2*1)]
 	print("  * Conn ID:", CONN_ID_TEXT(conn_id, NFC_table))
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 20 05
@@ -485,14 +448,12 @@ def CORE_CONN_CLOSE_CMD(raw, vendor="None", model="None"):
 		[CORE_CONN_CLOSE_CMD]
 	Conn ID:	1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CLOSE_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	conn_id = raw[p_payload:(p_payload+2*1)]
 	print("  * Conn ID:", CONN_ID_TEXT(conn_id, NFC_table))
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 40 05
@@ -501,14 +462,12 @@ def CORE_CONN_CLOSE_RSP(raw, vendor="None", model="None"):
 		[CORE_CONN_CLOSE_RSP]
 	Status:		1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CLOSE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 60 06
@@ -520,7 +479,6 @@ def CORE_CONN_CREDITS_NTF(raw, vendor="None", model="None"):
 	﹂	Conn ID:		﹂	1 Octet
 	﹂	Credits: 		﹂	1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CREDITS_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -529,7 +487,6 @@ def CORE_CONN_CREDITS_NTF(raw, vendor="None", model="None"):
 	print("  * Number of Entries:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Entry:")
 	for i in range(n):
 		print()
 		print("   ~ [Entry_"+str(i)+"] ~  ")
@@ -541,9 +498,6 @@ def CORE_CONN_CREDITS_NTF(raw, vendor="None", model="None"):
 		print("    * Credits:", int(credits, 16))
 		p_payload = p_payload + 2*1
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 60 07
@@ -552,14 +506,12 @@ def CORE_GENERIC_ERROR_NTF(raw, vendor="None", model="None"):
 		[CORE_GENERIC_ERROR_NTF]
 	Status:		1 Octet
 	"""""""""""""""
-	# print("CORE_GENERIC_ERROR_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 60 08
@@ -569,7 +521,6 @@ def CORE_INTERFACE_ERROR_NTF(raw, vendor="None", model="None"):
 	Status:		1 Octet
 	Conn ID:	1 Octet
 	"""""""""""""""
-	# print("CORE_INTERFACE_ERROR_NTF")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 	
@@ -580,7 +531,6 @@ def CORE_INTERFACE_ERROR_NTF(raw, vendor="None", model="None"):
 	conn_id = raw[p_payload:(p_payload+2*1)]	
 	print("  * Conn ID:", CONN_ID_TEXT(conn_id, NFC_table))
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 20 09
@@ -589,7 +539,6 @@ def CORE_SET_POWER_SUB_STATE_CMD(raw, vendor="None", model="None"):
 		[CORE_SET_POWER_SUB_STATE_CMD]
 	Power State:	1 Octet
 	"""""""""""""""
-	# print("CORE_SET_POWER_SUB_STATE_CMD")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
@@ -613,7 +562,6 @@ def CORE_SET_POWER_SUB_STATE_CMD(raw, vendor="None", model="None"):
 	else:
 		print("  * Power State:", "RFU"+" ("+pwr_state+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 40 09
@@ -622,14 +570,12 @@ def CORE_SET_POWER_SUB_STATE_RSP(raw, vendor="None", model="None"):
 		[CORE_SET_POWER_SUB_STATE_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("CORE_SET_POWER_SUB_STATE_RSP")
 	NFC_table = pkg_import.tbl_import(vendor, model)
 	p_payload = 0
 
 	status = raw[p_payload:(p_payload+2*1)]	
 	print("  * Status: "+lookup(NFC_table.tbl_status_codes, status), "("+status+")")
 	p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 

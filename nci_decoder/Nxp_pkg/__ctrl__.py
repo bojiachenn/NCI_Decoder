@@ -123,15 +123,12 @@ def HDLL(raw, mode):
 
 	hdll_payload = 2
 	frame_len = int(first_oct_b[3:] + bin(int(raw[hdll_payload:(hdll_payload+2*1)],16))[2::].zfill(8), 2)
-	# print("  * Frame Len:", frame_len)
 	hdll_payload = hdll_payload + 2*1
 
 	op_code = raw[hdll_payload:(hdll_payload+2*1)]
-	# print("  * Op Code:", op_code)
 	hdll_payload = hdll_payload + 2*1
 
 	msg = raw[hdll_payload:(hdll_payload+2*(frame_len-1))]
-	# print("  * Payload:", msg)
 	hdll_payload = hdll_payload + 2*(frame_len-1)
 
 	handler = tbl_nci_ctrl["HDLL"].get(op_code)
@@ -154,9 +151,6 @@ def HDLL(raw, mode):
 		except PayloadTooShort as e:
 			print(f"Error: {e}")
 			check = None
-	# print("  * Frame Len:", frame_len)
-	# print("  * Op Code:", op_code)
-	# print("  * Payload:", msg)
 	HDLL_CMD = op_code
 
 	crc = raw[hdll_payload:(hdll_payload+2*2)]

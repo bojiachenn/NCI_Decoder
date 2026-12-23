@@ -71,8 +71,6 @@ def clear_below(row):
 
 def print_at(row, text):
     print(f"\033[{row};0H{text}", end="")
-    # sys.stdout.write(f"\033[{row};0H{text}")
-    # sys.stdout.flush()
 
 def print_menu(status):
     ran = random.randint(0, len(kaomoji)-1)
@@ -85,7 +83,6 @@ def print_menu(status):
     print_at(7, "{0:>70}".format("")+"Vendor: "+config.get("vendor", "None"))
     print_at(8, "{0:>70}".format("")+"Model:  "+config.get("chip_model", "None"))
     print_at(9, "{0:>70}".format("")+"Filter: "+config.get("filter", "None"))
-    # print_at(1, "{0:>70}".format("")+"r: Reload json file")
 
     print_at(1,  "┌─────╮┌─────┐╭─────┐╭─────╮┌─────╮┌─────┐┌─────╮")
     print_at(2,  "│ ║   ││  ═══╡│ ┌───┘│ ║   ││ ║   ││  ═══╡│ ║   │")
@@ -198,7 +195,6 @@ def decode_file(file_path, decode_key, filter_key_list):
 
 def mode_1():
     while True:
-        # print_at(14, " " * 115)
         print("Enter \033[33mPath\033[0m or \"\033[31m-1\033[0m\" back to Menu: ", end="")
         file_path = input().strip()
 
@@ -214,11 +210,9 @@ def mode_1():
             file_paths = []
             
             if os.path.isfile(file_path):
-                # print(f"The path '{file_path}' is a file.")
                 file_paths.append(file_path)
 
             elif os.path.isdir(file_path):
-                # print(f"The path '{file_path}' is a directory.")
                 files = os.listdir(file_path)
                 for f_name in files:
                     f_path = os.path.join(file_path, f_name)
@@ -255,14 +249,9 @@ def mode_1():
                 print("Output File:", f"\033[33m{output_path}\033[0m")
                 print("")
             print("\033[36mDone!!\033[0m\n")
-            # os.system("PAUSE")
-            # clear_below(12)
-            # sys.exit(0)
 
 def mode_2():
     while True:
-        # print_at(14, " " * 200)
-        # print_at(14, "Input the \"\033[33mNCI raw data\033[0m\" or \"\033[31m-1\033[0m\" back to Menu: ")
         print("Input the \"\033[33mNCI raw data\033[0m\" or \"\033[31m-1\033[0m\" back to Menu: ", end="")
         raw = input().strip()
         raw = raw.replace("0x", "")
@@ -275,15 +264,12 @@ def mode_2():
             break
 
         else:
-            # clear_below(14)
             print(f"decoding... \033[32m{raw}\033[0m\n")
             try:
                 Decoder_Main.NFC_NCI_DECODER(int(len(raw)/2), raw, config.get("vendor", "None"), config.get("chip_model", "None"), 2)
             except KeyError as e1:
                 print(f"\033[31mError:\033[0m \033[33m{e1}\033[0m control code not found, please check the documentation.\n")
             except ValueError as e2:
-                # clear_below(14)
-                # print(e)
                 print("\033[31mError: \033[33mNCI raw data\033[0m invalid. Try again!!")
                 print(f"\033[31mError: \033[0m{e2}\n")
             except Exception as e:

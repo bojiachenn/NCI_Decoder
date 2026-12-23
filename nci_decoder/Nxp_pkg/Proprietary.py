@@ -19,7 +19,6 @@ def CORE_SET_POWER_MODE_CMD(raw):
     Mode:       1 Octet     Command to request the SN2x0 NFCC to enable/disable
                             the Standby State
 	"""""""""""""""
-    # print("  << CORE_SET_POWER_MODE_CMD >>  ")
     p_payload = 0
     
     global PWR_MODE_00
@@ -49,7 +48,6 @@ def CORE_SET_POWER_MODE_RSP(raw):
 		[CORE_SET_POWER_MODE_RSP]
     Status:         1 Octet
 	"""""""""""""""
-    # print("  << CORE_SET_POWER_MODE_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]
@@ -63,7 +61,6 @@ def SET_NFC_SERVICE_STATUS_CMD(raw):
 		[SET_NFC_SERVICE_STATUS_CMD]
     Mode:       1 Octet
 	"""""""""""""""
-    # print("  << SET_NFC_SERVICE_STATUS_CMD >>  ")
     p_payload = 0
     
     mode = raw[p_payload:(p_payload+2*1)]	
@@ -82,7 +79,6 @@ def SET_NFC_SERVICE_STATUS_RSP(raw):
 		[SET_NFC_SERVICE_STATUS_RSP]
     Status:         1 Octet
 	"""""""""""""""
-    # print("  << SET_NFC_SERVICE_STATUS_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]
@@ -96,11 +92,9 @@ def NCI_PROPRIETARY_ACT_CMD(raw):
 		[NCI_PROPRIETARY_ACT_CMD]
     (Empty)
 	"""""""""""""""
-    # print("  << NCI_PROPRIETARY_ACT_CMD >>  ")
     p_payload = 0
     
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 4F 02
@@ -110,7 +104,6 @@ def NCI_PROPRIETARY_ACT_RSP(raw):
     Status:         1 Octet
     FW_Build_Nb:    4 Octets
 	"""""""""""""""
-    # print("  << NCI_PROPRIETARY_ACT_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -138,7 +131,6 @@ def APDU_LOGGING_NTF(raw):
     APDU Data:          5 octets    First 5 bytes of the C-APDU
                         2 octets    Last 2 bytes of the R-APDU
 	"""""""""""""""
-    # print("  << APDU_LOGGING_NTF >>  ")
     p_payload = 0
     op_code = raw[p_payload:(p_payload+2*1)]
     if(op_code != '60'):
@@ -189,7 +181,6 @@ def RF_GET_TRANSITION_CMD(raw):
     RF Transition ID:       1 Octet         RF Transition Identifier
     CLIF Register Offset:   1 Octet         Offset of the register to read out from the CLIF
 	"""""""""""""""
-    # print("  << RF_GET_TRANSITION_CMD >>  ")
     p_payload = 0
     trans_id = raw[p_payload:(p_payload+2*1)]
     print("  * RF Transition ID:", NFC_table.tbl_rf_trans_id.get(trans_id, "RFU"), "("+trans_id+")")
@@ -209,7 +200,6 @@ def RF_GET_TRANSITION_RSP(raw):
     RF Transition Length:   1 Octet                 
     RF Transition Value:    1, 2 or 4 Octet(s)      Value coded in Little Endian
     """""""""""""""
-    # print("  << RF_GET_TRANSITION_RSP >>  ")
     p_payload = 0
     status = raw[p_payload:(p_payload+2*1)]
     if(status == '00' or status == '01' or status == '06'):
@@ -235,11 +225,9 @@ def WTX_NTF(raw):
     (Empty)     Notification indicating that RF communication is in phase of
                 WTX(RTOX) REQ/RESP exchange for longer period of time
 	"""""""""""""""
-    # print("  << WTX_NTF >>  ")
     p_payload = 0
 	
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 2F 1C
@@ -248,11 +236,9 @@ def LOW_POWER_TAG_REMOVAL_CMD(raw):
 		[LOW_POWER_TAG_REMOVAL_CMD]
     (Empty)     Starts the low power tag removal detection command
 	"""""""""""""""
-    # print("  << LOW_POWER_TAG_REMOVAL_CMD >>  ")
     p_payload = 0
 	
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 4F 1C
@@ -262,7 +248,6 @@ def LOW_POWER_TAG_REMOVAL_RSP(raw):
     Status:         1 Octet     The NFCC reset the eSE if the eSE is currently powered on.
                                 Then it returns STATUS_OK.
     """""""""""""""
-    # print("  << LOW_POWER_TAG_REMOVAL_RSP >>  ")
     p_payload = 0
     
     status = raw[p_payload:(p_payload+2*1)]	
@@ -280,11 +265,9 @@ def LOW_POWER_TAG_REMOVAL_NTF(raw):
     (Empty)     Notify the host that the previously detected target has been
                 removed from the NFCC proximity.
 	"""""""""""""""
-    # print("  << LOW_POWER_TAG_REMOVAL_NTF >>  ")
     p_payload = 0
 	
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 2F 1E
@@ -293,11 +276,9 @@ def SYSTEM_ESE_POWER_CYCLE_CMD(raw):
 		[SYSTEM_ESE_POWER_CYCLE_CMD]
     (Empty)     Command to reset the eSE
 	"""""""""""""""
-    # print("  << SYSTEM_ESE_POWER_CYCLE_CMD >>  ")
     p_payload = 0
 	
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 4F 1E
@@ -307,7 +288,6 @@ def SYSTEM_ESE_POWER_CYCLE_RSP(raw):
     Status:         1 Octet     The NFCC reset the eSE if the eSE is currently powered on. 
                                 Then it returns STATUS_OK.
 	"""""""""""""""
-    # print("  << SYSTEM_ESE_POWER_CYCLE_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -324,7 +304,6 @@ def COLD_RESET_CMD(raw):
 		[COLD_RESET_CMD]
     RESET by pin:         1 Octet
 	"""""""""""""""
-    # print("  << COLD_RESET_CMD >>  ")
     p_payload = 0
 
     rst_pin = raw[p_payload:(p_payload+2*1)]
@@ -338,7 +317,6 @@ def COLD_RESET_RSP(raw):
 		[COLD_RESET_RSP]
     Status:         1 Octet     Status of Cold Reset
 	"""""""""""""""
-    # print("  << COLD_RESET_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -352,7 +330,6 @@ def COLD_RESET_NTF(raw):
 		[COLD_RESET_NTF]
     Status:         1 Octet     Status of Cold Reset
 	"""""""""""""""
-    # print("  << COLD_RESET_NTF >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -369,11 +346,9 @@ def FLUSH_SRAM_AO_TO_FLASH_CMD(raw):
 		[FLUSH_SRAM_AO_TO_FLASH_CMD]
     (Empty)     Command to save the content of the SRAM Always ON to FLASH.
 	"""""""""""""""
-    # print("  << FLUSH_SRAM_AO_TO_FLASH_CMD >>  ")
     p_payload = 0
 	
     print('{0:^25}'.format("(Empty)"))
-	# print("")
     return p_payload
 
 # 4F 21
@@ -383,7 +358,6 @@ def FLUSH_SRAM_AO_TO_FLASH_RSP(raw):
     Status:         1 Octet     The NFCC writes the SRAM Always On content into flash if 
                                 content of both areas is different. Then it returns STATUS_OK.
 	"""""""""""""""
-    # print("  << FLUSH_SRAM_AO_TO_FLASH_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -404,7 +378,6 @@ def TEST_PRBS_CMD(raw):
     Bitrate:                1 Octet
     PRBS series length:     2 Octets
     """""""""""""""
-    # print("  << TEST_PRBS_CMD >>  ")
     p_payload = 0
 
     prbs_mode = raw[p_payload:(p_payload+2*1)]
@@ -448,7 +421,6 @@ def TEST_PRBS_CMD(raw):
     p_payload = p_payload + 2*1
     
     prbs_srs = raw[p_payload:(p_payload+2*2)]
-    # if(prbs_mode == '00' or prbs_mode == '01'):
     print("  * PRBS series length:", prbs_srs)
     p_payload = p_payload + 2*2
     return p_payload
@@ -459,7 +431,6 @@ def TEST_PRBS_RSP(raw):
 		[TEST_PRBS_RSP]
     Status:         1 Octet
 	"""""""""""""""
-    # print("  << TEST_PRBS_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -557,7 +528,6 @@ def TEST_PRBS_CARD_CMD(raw):
     Pseudo random pattern:  (clock-less mode)    1 Octet
     Fixed Pattern:          (clock mode)         16 Octets
 	"""""""""""""""
-    # print("  << TEST_PRBS_CARD_CMD >>  ")
     p_payload = 0
 
     prbs_mode = raw[p_payload:(p_payload+2*1)]
@@ -597,7 +567,6 @@ def TEST_PRBS_CARD_RSP(raw):
 		[TEST_PRBS_CARD_RSP]
     Status:         1 Octet
 	"""""""""""""""
-    # print("  << TEST_PRBS_CARD_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -616,7 +585,6 @@ def L1_DEBUG_NTF(raw):
     CLIF State:         1 Octet
     Extra Debug data    1 Octet (optional)
 	"""""""""""""""
-    # print("  << L1_DEBUG_NTF >>  ") 
     tbl_tech_mode = {
         '0': 'Not detected yet',
         '1': 'Card Emulation NFC-A',
@@ -706,7 +674,6 @@ def L2_DEBUG_NTF(raw):
     CLIF State:         1 Octet              |   FeliCa CMD:   1 Octet   |          FeliCa CMD:     2 Octets
     Extra Debug data    1 Octet (optional)   |                           |          
 	"""""""""""""""
-    # print("  << L2_DEBUG_NTF >>  ") 
     tbl_tag = {
         '1': 'L2 EVENT',
         '2': 'FELICA CMD',
@@ -928,7 +895,6 @@ def RF_SPC_CMD(raw):
         [RF_SPC_CMD]
     SPC Config:     1 Octet
     """""""""""""""
-    # print("  << RF_SPC_CMD >>  ")
     p_payload = 0
 
     tbl_spc_cfg = {'30': 'Configure NFCC for SPC', '31': 'Start SPC algorithm'}
@@ -956,7 +922,6 @@ def RF_SPC_RSP(raw):
         [RF_SPC_RSP]
     Status:         1 Octet
     """""""""""""""
-    # print("  << RF_SPC_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -975,7 +940,6 @@ def RF_SPC_NTF(raw):
     RSSI:                   2 Octets
     CustomerPhaseTrim:      2 Octets
     """""""""""""""
-    # print("  << RF_SPC_NTF >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -1015,7 +979,6 @@ def TEST_SWP_CMD(raw):
         [TEST_SWP_CMD]
     Link Identifer:     1 Octet
     """""""""""""""
-    # print("  << TEST_SWP_CMD >>  ")
     p_payload = 0
 
     link_id = raw[p_payload:(p_payload+2*1)]	
@@ -1036,7 +999,6 @@ def TEST_SWP_RSP(raw):
 		[TEST_SWP_RSP]
     Status:         1 Octet     
 	"""""""""""""""
-    # print("  << TEST_SWP_RSP >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -1054,7 +1016,6 @@ def TEST_SWP_NTF(raw):
     Status:         1 Octet     
     Power Mode:     1 Octet    
 	"""""""""""""""
-    # print("  << TEST_SWP_NTF >>  ")
     p_payload = 0
 
     status = raw[p_payload:(p_payload+2*1)]	
@@ -1174,7 +1135,6 @@ def OPTIONAL_RSP(raw):
             vddpa = int(info[4:6], 16) * 0.05 + 1.5
             current = int(info[0:2], 16) + (int(info[2:4], 16) & 0x0F) * 256 # 12-bit current: byte1 high nibble is flags/RFU (NXP UM)
             print("    {0:^5} {1:>6.3f} W  {2:>6.2f} V  {3:>6} mA   {4:>9}".format(i, (vddpa*current)/1000, vddpa, current, info[0:6]))
-            # print(raw[p_payload:(p_payload+2*6)])
             p_payload = p_payload + 2*6
         
     elif(TEST_ID_3F == "32"):

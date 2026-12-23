@@ -15,7 +15,6 @@ def CORE_RESET_CMD(raw):
 		[CORE_RESET_CMD]
 	Reset Type: 1 Octet
 	"""""""""""""""
-	# print("CORE_RESET_CMD")
 	p_payload = Origin.CORE_RESET_CMD(raw, "nxp")
 	return p_payload
 
@@ -25,7 +24,6 @@ def CORE_RESET_RSP(raw):
 		[CORE_RESET_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("CORE_RESET_RSP")
 	p_payload = Origin.CORE_RESET_RSP(raw, "nxp")
 	return p_payload
 
@@ -44,7 +42,6 @@ def CORE_RESET_NTF(raw):
 	﹂	ROM Code Ver nb: 						﹂	1 Octet
 	﹂	FLASH Ver: 								﹂	2 Octet
 	"""""""""""""""
-	# print("CORE_RESET_NTF")
 	p_payload = 0
 
 	rst_trig = raw[p_payload:(p_payload+2*1)]
@@ -93,7 +90,6 @@ def CORE_RESET_NTF(raw):
 		elif(n > 0):
 			print("  * Manufacturer Specific Info: "+raw[p_payload:(p_payload+2*n)])
 			p_payload = p_payload + 2*n
-		# print("")
 	return p_payload
 
 # 20 01
@@ -102,7 +98,6 @@ def CORE_INIT_CMD(raw):
 		[CORE_INIT_CMD]
 	Feature Enable: 2 Octets
 	"""""""""""""""
-	# print("CORE_INIT_CMD")
 	p_payload = Origin.CORE_INIT_CMD(raw, "nxp")
 	return p_payload
 
@@ -124,7 +119,6 @@ def CORE_INIT_RSP(raw):
 	﹂	Number of Extensions: 									﹂	1 Octet (x)
 	﹂	Extension List [0..x]:									﹂	x Octet(s)
 	"""""""""""""""
-	# print("CORE_INIT_RSP")
 	p_payload = Origin.CORE_INIT_RSP(raw, "nxp")
 	return p_payload
 
@@ -138,7 +132,6 @@ def CORE_SET_CONFIG_CMD(raw):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_SET_CONFIG_CMD")
 	p_payload = 0
 
 	num_of_parameter = raw[p_payload:(p_payload+2*1)]
@@ -146,7 +139,6 @@ def CORE_SET_CONFIG_CMD(raw):
 	print("  * Number of Params:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Parameter:")
 	for i in range(n):
 		print()
 		print("   ~ [Param_"+str(i)+"] ~  ")
@@ -166,16 +158,12 @@ def CORE_SET_CONFIG_CMD(raw):
 		
 		if (m != 0):
 			para_val = raw[p_payload:(p_payload+2*m)]
-			# print("    * Val: "+para_val)
 			if(para_id == 'A0' or para_id == 'A1'):
 				VALUE_OF_REGISTER(reg, para_val, m)
 			else:
 				VALUE_OF_CFG_PARA(para_id, para_val)
 			p_payload = p_payload + 2*m
 		
-		# if(i < n-1):
-		# 	print("")
-	# print("#end")
 	return p_payload
 
 # 40 02
@@ -186,7 +174,6 @@ def CORE_SET_CONFIG_RSP(raw):
 	Number of Parameters: 	1 Octet (n)
 	Parameter ID [0..n]: 	1 Octet
 	"""""""""""""""
-	# print("CORE_SET_CONFIG_RSP")
 	# NXP extended IDs (A0xx / A1xx) are 2 octets; the forum handler read every ID as 1 octet.
 	p_payload = 0
 
@@ -216,7 +203,6 @@ def CORE_GET_CONFIG_CMD(raw):
 	Number of Parameters: 	1 Octet (n)
 	Parameter ID [0..n]: 	1 Octet		(﹂	Register:	        ﹂	2 Octets) # Nxp Prop
 	"""""""""""""""
-	# print("CORE_GET_CONFIG_CMD")
 	p_payload = 0
 
 	num_of_parameter = raw[p_payload:(p_payload+2*1)]
@@ -235,7 +221,6 @@ def CORE_GET_CONFIG_CMD(raw):
 			print("    * ID "+str(i)+":", end=" ")
 			print(lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
 			p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 40 03
@@ -249,7 +234,6 @@ def CORE_GET_CONFIG_RSP(raw):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_GET_CONFIG_RSP")
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
@@ -261,7 +245,6 @@ def CORE_GET_CONFIG_RSP(raw):
 	print("  * Number of Params:", n)
 	p_payload = p_payload + 2*1
 	
-	# print("  * Parameter:")
 	for i in range(n):
 		print()
 		print("   ~ [Param_"+str(i)+"] ~  ")
@@ -282,15 +265,12 @@ def CORE_GET_CONFIG_RSP(raw):
 		
 		if (m != 0):
 			para_val = raw[p_payload:(p_payload+2*m)]
-			# print("    * Val: "+para_val)
 			if(para_id == 'A0' or para_id == 'A1'):
 				VALUE_OF_REGISTER(reg, para_val, m)
 			else:
 				VALUE_OF_CFG_PARA(para_id, para_val)
 			p_payload = p_payload + 2*m
 		
-		# if(i < n-1):
-		# 	print("")
 	return p_payload
 
 # 20 04
@@ -304,7 +284,6 @@ def CORE_CONN_CREATE_CMD(raw):
 	﹂	Len: 									﹂	1 Octet (m)
 	﹂	Val:									﹂	m Octet(s)
 	"""""""""""""""
-	# print("CORE_CONN_CREATE_CMD")
 	p_payload = Origin.CORE_CONN_CREATE_CMD(raw, "nxp")
 	return p_payload
 
@@ -317,7 +296,6 @@ def CORE_CONN_CREATE_RSP(raw):
 	Initial Number of Credits:		1 Octet
 	Conn ID:						1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CREATE_RSP")
 	p_payload = 0
 	
 	status = raw[p_payload:(p_payload+2*1)]	
@@ -339,7 +317,6 @@ def CORE_CONN_CREATE_RSP(raw):
 		conn_id = raw[p_payload:(p_payload+2*1)]
 		print("  * Conn ID: "+Origin.CONN_ID_TEXT(conn_id, NFC_table))
 		p_payload = p_payload + 2*1
-	# print("")
 	return p_payload
 
 # 20 05
@@ -348,7 +325,6 @@ def CORE_CONN_CLOSE_CMD(raw):
 		[CORE_CONN_CLOSE_CMD]
 	Conn ID:	1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CLOSE_CMD")
 	p_payload = Origin.CORE_CONN_CLOSE_CMD(raw, "nxp")
 	return p_payload
 
@@ -358,7 +334,6 @@ def CORE_CONN_CLOSE_RSP(raw):
 		[CORE_CONN_CLOSE_RSP]
 	Status:		1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CLOSE_RSP")
 	p_payload = Origin.CORE_CONN_CLOSE_RSP(raw, "nxp")
 	return p_payload
 
@@ -371,7 +346,6 @@ def CORE_CONN_CREDITS_NTF(raw):
 	﹂	Conn ID:		﹂	1 Octet
 	﹂	Credits: 		﹂	1 Octet
 	"""""""""""""""
-	# print("CORE_CONN_CREDITS_NTF")
 	p_payload = Origin.CORE_CONN_CREDITS_NTF(raw, "nxp")
 	return p_payload
 
@@ -381,7 +355,6 @@ def CORE_GENERIC_ERROR_NTF(raw):
 		[CORE_GENERIC_ERROR_NTF]
 	Status:		1 Octet
 	"""""""""""""""
-	# print("CORE_GENERIC_ERROR_NTF")
 	p_payload = Origin.CORE_GENERIC_ERROR_NTF(raw, "nxp")
 	return p_payload
 
@@ -392,7 +365,6 @@ def CORE_INTERFACE_ERROR_NTF(raw):
 	Status:		1 Octet
 	Conn ID:	1 Octet
 	"""""""""""""""
-	# print("CORE_INTERFACE_ERROR_NTF")
 	p_payload = Origin.CORE_INTERFACE_ERROR_NTF(raw, "nxp")
 	return p_payload
 
@@ -402,7 +374,6 @@ def CORE_SET_POWER_SUB_STATE_CMD(raw):
 		[CORE_SET_POWER_SUB_STATE_CMD]
 	Power State:	1 Octet
 	"""""""""""""""
-	# print("CORE_SET_POWER_SUB_STATE_CMD")
 	p_payload = Origin.CORE_SET_POWER_SUB_STATE_CMD(raw, "nxp")
 	return p_payload
 
@@ -412,7 +383,6 @@ def CORE_SET_POWER_SUB_STATE_RSP(raw):
 		[CORE_SET_POWER_SUB_STATE_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	# print("CORE_SET_POWER_SUB_STATE_RSP")
 	p_payload = Origin.CORE_SET_POWER_SUB_STATE_RSP(raw, "nxp")
 	return p_payload
 
@@ -1123,7 +1093,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 
 	# Table 103. Mechanism to configure the RF transitions:
 	elif(tag == 'A017'): # RF_CUST_PHASE_COMPENSATION
-		# print("    * Val:", val)
 		val = int(val[2:4] + val[0:2], 16)
 		if(val & 0x8000):
 			val = -((val ^ 0xFFFF) + 1)
@@ -1388,8 +1357,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			# print("      "+"{0:<40}".format("* APC Arbitrary Phase F: "+NFC_table.tbl_general_status.get(b_cfg_f[4:5])))
 		tbl_rssi = {'0': 'Raw', '1': 'Interpolated'}
 		print("      "+"{0:<20}".format("* APC AB uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_ab[3:4]))+"{0:<19}".format("* APC F uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_f[3:4])))
-		# print(b_cfg_ab)
-		# print(b_cfg_f)
 	
 	elif(tag == 'A0A7'):
 		print("    * Val:", val)
@@ -1453,7 +1420,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 
 	elif(tag == 'A0A9'):
 		print("    * Val:", val)
-		# print(val_len)
 		pre = '0'
 		print("     ~  Entry  ~  ID  ~  Equiv TX (Vpp)  ~  VDDPA (V)  ~  TxScaling  ~  Mode 3  ~  DriNum  ~  NCIcmd  ~")
 		for i in range(int(val_len/3)):
@@ -1463,9 +1429,7 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 				entry_tx_scaling = int(entry_val[4:6], 16)
 				entry_mode_3 = int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[1:2], 2)
 				entry_dv_num = 2 - int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[0:1], 2)
-				# print("      * Entry_{0:<2}".format(i), end="")
 				print("          {0:>2}".format(i), end="")
-				# print("      * ID: {0:<2}".format(int(bin(int(entry_val[0:2], 16))[2::].zfill(8)[2:], 2)), end="")
 				print("      {0:>2}".format(int(bin(int(entry_val[0:2], 16))[2::].zfill(8)[2:], 2)), end="")
 				# print("      * Equiv TX (Vpp):", "{0:.2f}".format((int(entry_val[2:4], 16) * 0.05 + 1.5) * (int(entry_val[4:6], 16) / 255) * (2 - int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[0:1], 2)) * (1 + int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[1:2], 2))))
 				print("        {0:>5.2f}".format((entry_vddpa) * (entry_tx_scaling / 255) * entry_dv_num * (1 + entry_mode_3)), end="")
@@ -1475,7 +1439,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 				print("          {}".format(entry_dv_num), end="")
 				print("       {}".format(entry_val))
 				pre = entry_val
-			# print(i)
 
 	else:
 		print("    * Val:", val)
