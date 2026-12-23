@@ -13,6 +13,7 @@ a = Analysis(
 		'nci_decoder.__pkg_import__',
 		'nci_decoder.Decoder_Main',
 		'nci_decoder.vendor_registry',
+		'nci_decoder.fields',
 		'nci_decoder.range_lookup',
 		'nci_decoder.strict_hex',
 		'nci_decoder.nfc_forum_2_0_pkg.__ctrl__',

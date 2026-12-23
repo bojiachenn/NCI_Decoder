@@ -1,6 +1,9 @@
 import __pkg_import__ as pkg_import
+import fields
 from range_lookup import lookup
 from strict_hex import StrictHex, ValTooShort, strict_val, val_too_short_line
+
+handler = fields.handler(pkg_import.tbl_import)
 
 # 20 00
 def CORE_RESET_CMD(raw, vendor="None", model="None"):
@@ -346,7 +349,8 @@ def CORE_GET_CONFIG_RSP(raw, vendor="None", model="None"):
 	return p_payload
 
 # 20 04
-def CORE_CONN_CREATE_CMD(raw, vendor="None", model="None"):
+@handler
+def CORE_CONN_CREATE_CMD(r):
 	"""""""""""""""
 		[CORE_CONN_CREATE_CMD]
 	Destination Type: 							1 Octet
@@ -356,59 +360,27 @@ def CORE_CONN_CREATE_CMD(raw, vendor="None", model="None"):
 	﹂	Len: 									﹂	1 Octet (m)
 	﹂	Val:									﹂	m Octet(s)
 	"""""""""""""""
-	NFC_table = pkg_import.tbl_import(vendor, model)
-	p_payload = 0
+	r.enum("  * Destination Type", "tbl_dest_type")
+	for _ in r.items(r.count("  * Number of Destination-specific Params"), "Dest-spec Parameter"):
+		ds_type = r.enum("    * Type", "tbl_d_spec_type")
+		ds_val = r.show("    * Val", r.count("    * Len"))
+		octet0, octet1 = ds_val[0:2], ds_val[2:4]
 
-	d_type = raw[p_payload:(p_payload+2*1)]	
-	print("  * Destination Type: "+lookup(NFC_table.tbl_dest_type, d_type)+" ("+d_type+")")
-	p_payload = p_payload + 2*1
-
-	num_of_parameter = raw[p_payload:(p_payload+2*1)]
-	n = int(num_of_parameter, 16)
-	print("  * Number of Destination-specific Params:", n)
-	p_payload = p_payload + 2*1
-	
-	for i in range(n):
-		print()
-		print("   ~ [Dest-spec Parameter_"+str(i)+"] ~  ")
-		ds_type = raw[p_payload:(p_payload+2*1)]	
-		print("    * Type: "+lookup(NFC_table.tbl_d_spec_type, ds_type), "("+ds_type+")")
-		p_payload = p_payload + 2*1
-		
-		ds_len = raw[p_payload:(p_payload+2*1)]
-		m = int(ds_len, 16)
-		print("    * Len:", m)
-		p_payload = p_payload + 2*1
-		
-		ds_val = raw[p_payload:(p_payload+2*m)]
-		print("    * Val: "+ds_val)
 		# RF Discovery ID(Table 67) + RF Protocol(Table 133)
 		if(ds_type == "00"):
-			type_val_octet0 = ds_val[0:2]
-			print("      * RF Discovery ID: "+lookup(NFC_table.tbl_rf_dis_id, type_val_octet0), "("+type_val_octet0+")")
-			
-			type_val_octet1=ds_val[2:4]
-			print("      * RF Protocol: "+lookup(NFC_table.tbl_rf_proto, type_val_octet1), "("+type_val_octet1+")")			
-		
+			print("      * RF Discovery ID: "+lookup(r.tables.tbl_rf_dis_id, octet0), "("+octet0+")")
+			print("      * RF Protocol: "+lookup(r.tables.tbl_rf_proto, octet1), "("+octet1+")")
+
 		# NFCEE ID(Table 116) + NFCEE Interface Protocol(Table 136)
 		elif(ds_type == "01"):
-			type_val_octet0 = ds_val[0:2]
-			nfcee_id_text = lookup(NFC_table.tbl_nfcee_id, type_val_octet0)
+			nfcee_id_text = lookup(r.tables.tbl_nfcee_id, octet0)
 			if(nfcee_id_text.startswith("(") and nfcee_id_text.endswith(")")):
 				nfcee_id_text = nfcee_id_text[1:-1]
-			print("      * NFCEE ID: "+nfcee_id_text, "("+type_val_octet0+")")
-			
-			type_val_octet1 = ds_val[2:4]
-			print("      * NFCEE Interface Protocol: "+lookup(NFC_table.tbl_nfcee_proto, type_val_octet1), "("+type_val_octet1+")")
-		
+			print("      * NFCEE ID: "+nfcee_id_text, "("+octet0+")")
+			print("      * NFCEE Interface Protocol: "+lookup(r.tables.tbl_nfcee_proto, octet1), "("+octet1+")")
+
 		else:
-			if(int(ds_type, 16) >= 0xA0):
-				print("      ~ Type "+ds_type+": For proprietary use")
-			else:
-				print("      ~ Type "+ds_type+": RFU")
-		p_payload = p_payload + 2*m
-		
-	return p_payload
+			print("      ~ Type "+ds_type+":", "For proprietary use" if int(ds_type, 16) >= 0xA0 else "RFU")
 
 # 40 04
 def CORE_CONN_CREATE_RSP(raw, vendor="None", model="None"):

@@ -1,4 +1,15 @@
-from strict_hex import peek
+import functools
+
+from fields import Reader, bits
+
+def handler(fn):
+    """HDLL handlers also get the frame length and the previous op code."""
+    @functools.wraps(fn)
+    def run(len, raw, pre_op):
+        r = Reader(raw)
+        fn(r, len, pre_op)
+        return r.p
+    return run
 
 def crc16_ccitt_false(hex_str):
     """CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF, no reflection, xorout 0)
@@ -129,73 +140,55 @@ def DL_CERT_FRAME(len, raw, pre_op):
 # RSP
 
 # 00
-def DL_OK(len, raw, pre_op):
-    p_payload = 0
+@handler
+def DL_OK(r, len, pre_op):
     print("  * HDLL RSP: DL_STATUS_OK")
     if(pre_op == 'F1'):
-        print("  * HW version:", raw[p_payload:(p_payload+2*1)])
-        p_payload = p_payload + 2*1
-        print("  * ROM code:", raw[p_payload:(p_payload+2*1)])
-        p_payload = p_payload + 2*1
-        print("  * Model ID:", raw[p_payload:(p_payload+2*1)])
-        p_payload = p_payload + 2*1
-        print("  * FW version:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
-        print("  * Internal FW build revision:", raw[p_payload:(p_payload+2*4)])
-        p_payload = p_payload + 2*4
-        print("  * Chip version:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
-        print("  * Chip Life Cycle:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
-        print("  * Certificate version:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
+        r.show("  * HW version")
+        r.show("  * ROM code")
+        r.show("  * Model ID")
+        r.show("  * FW version", 2)
+        r.show("  * Internal FW build revision", 4)
+        r.show("  * Chip version", 2)
+        r.show("  * Chip Life Cycle", 2)
+        r.show("  * Certificate version", 2)
 
     elif(pre_op == 'F2'):
         tbl_ssta = {'00': 'closed', '01': 'open', '02': 'locked'}
-        ssta = peek(raw, p_payload)   # Session State is not bounds-checked (JS: peekHex)
+        ssta = r.peek()   # Session State is not bounds-checked (JS: peekHex)
         print("  * Session State:", tbl_ssta.get(ssta, "RFU ("+ssta+")"))
-        p_payload = p_payload + 2*3
+        r.skip(3)
 
     elif(pre_op == 'F4'):
-        p_payload = p_payload + 2*3
-        print("  * DIEID:", raw[p_payload:(p_payload+2*16)])
-        p_payload = p_payload + 2*16
-        
+        r.skip(3)
+        r.show("  * DIEID", 16)
+
     elif(pre_op == 'E0'):
-        data_num = int(raw[p_payload:(p_payload+2*1)], 16)
-        p_payload = p_payload + 2*1
-        code_num = int(raw[p_payload:(p_payload+2*1)], 16)
-        p_payload = p_payload + 2*2
-        crc_status = raw[p_payload:(p_payload+2*4)]   # 4 octets, little-endian: octet 3 = sections 1..8
-        check_1to8 = crc_status[6:8]
-        print("  * CRC check for sections  1 to  8:", check_1to8)
-        check_9to16 = crc_status[4:6]
-        print("  *                         9 to 16:", check_9to16)
-        check_17to24 = crc_status[2:4]
-        print("  *                        17 to 24:", check_17to24)
-        check_25to32 = crc_status[0:2]
-        print("  *                        25 to 32:", check_25to32)
-        crc_check_status = bin(int(check_1to8, 16))[2::].zfill(8) + bin(int(check_9to16, 16))[2::].zfill(8) + bin(int(check_17to24, 16))[2::].zfill(8) + bin(int(check_25to32, 16))[2::].zfill(8)
-        p_payload = p_payload + 2*4
-        data = raw[p_payload:(p_payload+2*4*28)] # up to 28 Data sections
-        p_payload = p_payload + 2*4*28
-        code = raw[p_payload:(p_payload+2*4*4)]
-        p_payload = p_payload + 2*4*4
-        tbl_status = {'1': 'OK', '0': 'KO'}
+        data_num = int(r.hex(), 16)
+        code_num = int(r.hex(), 16)
+        r.skip(1)
+        crc_status = r.hex(4)   # 4 octets, little-endian: octet 3 = sections 1..8
+        crc_status = [crc_status[i:i+2] for i in (6, 4, 2, 0)]
+        print("  * CRC check for sections  1 to  8:", crc_status[0])
+        print("  *                         9 to 16:", crc_status[1])
+        print("  *                        17 to 24:", crc_status[2])
+        print("  *                        25 to 32:", crc_status[3])
+        crc_ok = "".join(bits(octet) for octet in crc_status)
+        data = r.hex(4*28) # up to 28 Data sections
+        code = r.hex(4*4)
+
+        def section(crcs, i, bit):
+            status = {'1': 'OK', '0': 'KO'}.get(crc_ok[bit:bit+1], "")
+            return "{0:>2} ({1})".format(status, "".join(crcs[8*i+k:8*i+k+2] for k in (6, 4, 2, 0)))
+
         print("  * Flash integrity:")
         print("         Data: {0:>2}               Code: {1:>2}".format(data_num, code_num))
         for i in range(min(max(data_num, code_num), 28)):
-            if(i < data_num and i < code_num):
-                print("    {0:>2}   {1:>2} {2}          {3:>2} {4}".format(i+1, tbl_status.get(crc_check_status[i:i+1], ""), "(" + data[8*i+6:8*i+8] + data[8*i+4:8*i+6] + data[8*i+2:8*i+4] + data[8*i+0:8*i+2] + ")", 
-                                                                     tbl_status.get(crc_check_status[i+28:i+29], ""), "(" + code[8*i+6:8*i+8] + code[8*i+4:8*i+6] + code[8*i+2:8*i+4] + code[8*i+0:8*i+2] + ")"))
-            elif(i < data_num):
-                print("    {0:>2}   {1:>2} {2}".format(i+1, tbl_status.get(crc_check_status[i:i+1], ""), "(" + data[8*i+6:8*i+8] + data[8*i+4:8*i+6] + data[8*i+2:8*i+4] + data[8*i+0:8*i+2] + ")"))
-            else: # code section only
-                print("    {0:>2}   {1:13}          {2:>2} {3}".format(i+1, "", tbl_status.get(crc_check_status[i+28:i+29], ""), "(" + code[8*i+6:8*i+8] + code[8*i+4:8*i+6] + code[8*i+2:8*i+4] + code[8*i+0:8*i+2] + ")"))
+            line = "    {0:>2}   {1:13}".format(i+1, section(data, i, i) if i < data_num else "") # code section only
+            print(line + ("          "+section(code, i, i+28) if i < code_num else ""))
     else:
-        p_payload = p_payload + 2*3
+        r.skip(3)
         # empty
-    return p_payload
 
 # 01
 def EDL_INVALID_ADDR(len, raw, pre_op):

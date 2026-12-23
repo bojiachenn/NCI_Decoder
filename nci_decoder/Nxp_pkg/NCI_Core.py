@@ -1,10 +1,13 @@
 import Nxp_pkg.__table__ as NFC_table
 from Nxp_pkg import Proprietary
 from nfc_forum_2_0_pkg import NCI_Core as Origin
+from fields import bits, flags, le
 from range_lookup import lookup
 from strict_hex import ValTooShort, peek, strict_val, val_too_short_line
 
 #       Nxp SN2X0       #
+
+STATUS = NFC_table.tbl_general_status   # by octet: '00' Disabled, '01' Enabled
 
 RSTN_CFG = '0'
 ULPDET_CFG = '00'
@@ -640,6 +643,9 @@ def _le_int(val):
 	"""Little-endian hex string (any length) -> int."""
 	return int("".join(val[i:i+2] for i in range(len(val) - 2, -1, -2)), 16)
 
+# registers whose branch prints something else (or something first) instead of the plain value
+REGISTERS_WITH_OWN_VAL_LINE = ('A015', 'A00A', 'A010', 'A007', 'A044', 'A10F', 'A017')
+
 def VALUE_OF_REGISTER(tag, val, val_len):
 	try:
 		VALUE_OF_REGISTER_BODY(tag, strict_val(val), val_len)
@@ -650,6 +656,9 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 	global ULPDET_CFG
 	global RSTN_CFG
 	val_payload = 0
+	if(tag not in REGISTERS_WITH_OWN_VAL_LINE):
+		print("    * Val:", val)
+
 	# Table 97. Core configuration parameters
 	if(tag == 'A015'): # DEFAULT_POWER
 		if(val == '01'):
@@ -685,7 +694,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("      * Internal Cap Val:", tbl_cap_val.get(int(XtalConfig_b[4:7], 2)))
 
 	elif(tag == 'A011'): # RF_CLOCK_CFG
-		print("    * Val:", val)
 		print("      * Input clock freq:", NFC_table.tbl_in_clk_freq.get(val[0:2], "RFU"), "("+val[0:2]+")")
 		if(bin(int(val[2:4], 16))[2::].zfill(8)[0:1] == '1' and val[0:2] == '09'):
 			print("      * Reader mode: disable , * Card mode: Clock-less mode")
@@ -700,7 +708,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Number of successive checks:", int(val[8:10], 16))
 
 	elif(tag == 'A00E'): # PMU_CFG 文件 p.88 
-		print("    * Val:", val)
 		print("      * IRQ Enable:", val[val_payload:val_payload+2*4])
 		val_payload = val_payload + 2*4
 		print("      * Power Cfg:", val[val_payload:val_payload+2*3])
@@ -727,7 +734,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("    * RSTN_internal:", "Enabled")
 
 	elif(tag == 'A08E'): # PHONE_OFF_ALLOWED
-		print("    * Val:", val)
 		if(val == '01'):
 			# print("     ~ If A007 = 0x01 ~")
 			if(RSTN_CFG == '1'):
@@ -739,75 +745,54 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("      * Card Emulation in phone off:", "Disabled")
 
 	elif(tag == 'A009'): # TO_BEFORE_STDBY_CFG
-		print("    * Val:", val)
 		print("      * Time:", _le_int(val)/1000, "s")
 		print("       ~ Time-out used to wait after last DH/NFCEE communication before going into standby.")
 
 	elif(tag == 'A01D'): # Lx_DEBUG_CFG
-		print("    * Val:", val)
-		val_b_oct0 = bin(int(val[0:2], 16))[2::].zfill(8)
-		val_b_oct1 = bin(int(val[2:4], 16))[2::].zfill(8)
-		print("      "+"{0:<45}".format("* Modulation Detected Notification:"), 			NFC_table.tbl_general_status.get('0'+val_b_oct0[2:3]))
-		print("      "+"{0:<45}".format("* L1 Events:"), 									NFC_table.tbl_general_status.get('0'+val_b_oct0[3:4]))
-		print("      "+"{0:<45}".format("* L2 Reader Events:"), 							NFC_table.tbl_general_status.get('0'+val_b_oct0[4:5]))
-		print("      "+"{0:<45}".format("* Felica SystemCode:"), 							NFC_table.tbl_general_status.get('0'+val_b_oct0[5:6]))
-		print("      "+"{0:<45}".format("* Felica RF (all Felica CM events):"), 			NFC_table.tbl_general_status.get('0'+val_b_oct0[6:7]))
-		print("      "+"{0:<45}".format("* L2 Events CE:"), 								NFC_table.tbl_general_status.get('0'+val_b_oct0[7:8]))
-		print("      "+"{0:<45}".format("* L2 Events during RF activation ISO14443-3:"), 	NFC_table.tbl_general_status.get('0'+val_b_oct1[2:3]))
+		oct0, oct1 = bits(val[0:2]), bits(val[2:4])
+		flags(oct0, {2: "Modulation Detected Notification", 3: "L1 Events", 4: "L2 Reader Events",
+					 5: "Felica SystemCode", 6: "Felica RF (all Felica CM events)", 7: "L2 Events CE"}, STATUS, 45)
+		flags(oct1, {2: "L2 Events during RF activation ISO14443-3"}, STATUS, 45)
 		print("       ~ [L1 Events]: {ISO14443-4, ISO18092}")
 		print("       ~ [L2 Events]: Reader {ROW specific}, CE {ISO14443-3, RF Field ON/OFF}")
 
 	elif(tag == 'A0FB'): # HW_RESET_NTF
-		print("    * Val:", val)
 		print("     ~ If set to 0x04 (and DH did not send SET_NFC_SERVICE_STATUS with 0x00),")
 		print("     ~ It enables the sent of CORE_RESET_NTF on each HW reset (Power On Reset) received.")
-	
+
 	# Table 98. Poll Mode configuration
 	elif(tag == 'A064'): # EMVCo_PCD_SETTINGS Val 顛倒 (little endian)
-		print("    * Val:", val)
-		print("      * Polling delay between 2 phases:", (int(val[0:2], 16) + int(val[2:4], 16) * 256) / 1000, "ms")
+		print("      * Polling delay between 2 phases:", le(val, 0, 2) / 1000, "ms")
 		print("      * Max nb of WupA/WupB when LPCD is triggered:", int(val[4:6], 16))
 
 	elif(tag == 'A044'): # POLL_PROFILE_SEL_CFG
-		val_b = bin(int(val, 16))[2::].zfill(8)
+		val_b = bits(val)
 		print("    * Val:", val_b, "("+val+")")
-		tbl_bit_0 = {'0': 'NFC FORUM profile', '1': 'EMVCo PCD profile'}
-		print("      * Bit 0:", tbl_bit_0.get(val_b[7:8]))
-		tbl_bit_1 = {'0': 'Removal on Idle deactivation', '1': 'Power OFF on Idle deactivation'}
-		print("      * Bit 1:", tbl_bit_1.get(val_b[6:7]))
-		tbl_bit_2 = {'0': 'Removal on discover deactivation', '1': ' Power OFF on discover deactivation'}
-		print("      * Bit 2:", tbl_bit_2.get(val_b[5:6]))
+		print("      * Bit 0:", {'0': 'NFC FORUM profile', '1': 'EMVCo PCD profile'}.get(val_b[7:8]))
+		print("      * Bit 1:", {'0': 'Removal on Idle deactivation', '1': 'Power OFF on Idle deactivation'}.get(val_b[6:7]))
+		print("      * Bit 2:", {'0': 'Removal on discover deactivation', '1': ' Power OFF on discover deactivation'}.get(val_b[5:6]))
 		print("      * Bit 3:", "RFU")
-		tbl_bit_4 = {'0': 'Polling Type B first', '1': 'Polling Type A first'}
-		print("      * Bit 4:", tbl_bit_4.get(val_b[3:4]))
-		tbl_bit_5 = {'0': 'EMVCo PCD polling (digital)', '1': 'EMVCo PCD polling (analog)'}
-		print("      * Bit 5:", tbl_bit_5.get(val_b[2:3]))
+		print("      * Bit 4:", {'0': 'Polling Type B first', '1': 'Polling Type A first'}.get(val_b[3:4]))
+		print("      * Bit 5:", {'0': 'EMVCo PCD polling (digital)', '1': 'EMVCo PCD polling (analog)'}.get(val_b[2:3]))
 
 	elif(tag == 'A05D'): # FSDI_CFG
-		print("    * Val:", val)
 		print("      * Frame Size display in RATS / ATTRIB:", int(val, 16))
 
 	elif(tag == 'A106'): # LPCD_FPC Val 顛倒 (little endian)
-		print("    * Val:", val)
-		print("      * Threshold val:", int(val[0:2], 16) + int(val[2:4], 16) * 256)
+		print("      * Threshold val:", le(val, 0, 2))
 
 	elif(tag == 'A148'): # RF_PATTERN_CHK
-		print("    * Val:", val)
-		val_b = bin(int(val[0:2], 16))[2::].zfill(8)
-		print("      * Short RF guard time check feature:", NFC_table.tbl_general_status.get('0'+val_b[7:8]))
-		
+		flags(bits(val[0:2]), {7: "Short RF guard time check feature"}, STATUS)
+
 	elif(tag == 'A14B'): # PLL_FREQ_CHECK
-		print("    * Val:", val)
-		print("      * RF output freq check:", NFC_table.tbl_general_status.get(val, 'RFU'))
+		print("      * RF output freq check:", STATUS.get(val, 'RFU'))
 
 	# Table 99. Listen Mode Configuration
 	elif(tag == 'A080'): # TO_RF_OFF_CFG Val 顛倒 (little endian)
-		print("    * Val:", val)
-		print("      * Time:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "ms")
+		print("      * Time:", le(val, 0, 2), "ms")
 		print("       ~ Time-out before restarts a Polling sequence, after it has detected a Field-OFF in Listen Mode.")
 
 	elif(tag == 'A062'): # SLOW_HOST_CFG
-		print("    * Val:", val)
 		if(val == '00'):
 			print("     ~ SN2x0 keeps sending the RF_FIELD_INFO_NTFs in screen Off power mode.")
 		elif(val == '01'):
@@ -817,48 +802,28 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("     ~ RFU")
 
 	elif(tag == 'A085'): # RF_MISC_SETTINGS Val 顛倒 4003 09 00 01 A085 04 7888AA2C -> 2CAA8878 (little endian) lsb ---> msb
-		print("    * Val:", val)
-		b_val = bin(int(val[6:8], 16))[2::].zfill(8) + bin(int(val[4:6], 16))[2::].zfill(8) + bin(int(val[2:4], 16))[2::].zfill(8) + bin(int(val[0:2], 16))[2::].zfill(8)
+		b_val = "".join(bits(val[p:p+2]) for p in (6, 4, 2, 0))
 		print("      * b_val:", b_val)
-		print("      "+"{0:<42}".format("* Uncomplia nt 13.5MHz readers:"), 			NFC_table.tbl_general_status.get('0'+b_val[28:29]))
-		print("      "+"{0:<42}".format("* SFGT Early Exchange:"), 						NFC_table.tbl_general_status.get('0'+b_val[27:28]))
-		print("      "+"{0:<42}".format("* PCD Block nb Check:"), 						NFC_table.tbl_general_status.get('0'+b_val[25:26]))
-		print("      "+"{0:<42}".format("* Mute To RATS with non ISO-DEP SAK:"), 		NFC_table.tbl_general_status.get('0'+b_val[22:23]))
-		print("      "+"{0:<42}".format("* Multiple Tag during collision:"), 			NFC_table.tbl_general_status.get('0'+b_val[19:20]))
-		print("      "+"{0:<42}".format("* NAK To RATS:"), 								NFC_table.tbl_general_status.get('0'+b_val[18:19]))
-		tbl_A085 = {'0': 'Not support', '1': 'Support'}
-		print("      "+"{0:<42}".format("* Illegal Uid 0 (Yangchengtong):"), 			tbl_A085.get(b_val[14:15]))
-		print("      "+"{0:<42}".format("* Non Compliant Mifare Reader:"), 				tbl_A085.get(b_val[13:14]))
-		print("      "+"{0:<42}".format("* Non Compliant Mifare Reader (Changchun):"),	tbl_A085.get(b_val[1:2]))
+		flags(b_val, {28: "Uncomplia nt 13.5MHz readers", 27: "SFGT Early Exchange", 25: "PCD Block nb Check",
+					  22: "Mute To RATS with non ISO-DEP SAK", 19: "Multiple Tag during collision", 18: "NAK To RATS"}, STATUS, 42)
+		flags(b_val, {14: "Illegal Uid 0 (Yangchengtong)", 13: "Non Compliant Mifare Reader",
+					  1: "Non Compliant Mifare Reader (Changchun)"}, {'00': 'Not support', '01': 'Support'}, 42)
 
 	elif(tag == 'A10E'): # GUARD_TIMEOUT_Tx2Rx
-		print("    * Val:", val)
-		print("      * FDT 14443-A activ (Tx to Rx):", 	"{0:.2f}".format((int(val[0:2], 16) + int(val[2:4], 16) * 256) * (8/13.56)), 	"µs")
-		print("      * FDT Mifare trans (Rx to Tx):", 	"{0:.2f}".format((int(val[4:6], 16) + int(val[6:8], 16) * 256) * (8/13.56)), 	"µs")
-		print("      * FDT Mifare trans (Tx to Rx):", 	"{0:.2f}".format((int(val[8:10], 16) + int(val[10:12], 16) * 256) * (8/13.56)), "µs")
+		for p, label in ((0, "14443-A activ (Tx to Rx)"), (4, "Mifare trans (Rx to Tx)"), (8, "Mifare trans (Tx to Rx)")):
+			print("      * FDT "+label+":", "{0:.2f}".format(le(val, p, 2) * (8/13.56)), "µs")
 
 	elif(tag == 'A095'): # NDEF_NFCEE
-		print("    * Val:", val)
-		val_b = bin(int(val[0:2], 16))[2::].zfill(8)
-		print("      "+"{0:<30}".format("* NDEF NFCEE:"), 							NFC_table.tbl_general_status.get('0'+val_b[7:8]))
-		print("      "+"{0:<30}".format("* FID E108 write from RF IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[5:6]))
-		print("      "+"{0:<30}".format("* FID E107 write from RF IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[4:5]))
-		print("      "+"{0:<30}".format("* FID E106 write from RF IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[3:4]))
-		print("      "+"{0:<30}".format("* FID E105 write from RF IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[2:3]))
-		print("      "+"{0:<30}".format("* FID E104 write from RF IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[1:2]))
-		print("      "+"{0:<30}".format("* Additional proprietary TLV:"), 			NFC_table.tbl_general_status.get('0'+val_b[0:1]))
+		flags(bits(val[0:2]), {7: "NDEF NFCEE", 5: "FID E108 write from RF IF", 4: "FID E107 write from RF IF",
+							   3: "FID E106 write from RF IF", 2: "FID E105 write from RF IF",
+							   1: "FID E104 write from RF IF", 0: "Additional proprietary TLV"}, STATUS, 30)
 
 	elif(tag == 'A110'): # NDEF_NFCEE_CFG2
-		print("    * Val:", val)
-		val_b = bin(int(val[0:2], 16))[2::].zfill(8)
-		print("      "+"{0:<31}".format("* FID E108 write from Host IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[5:6]))
-		print("      "+"{0:<31}".format("* FID E107 write from Host IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[4:5]))
-		print("      "+"{0:<31}".format("* FID E106 write from Host IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[3:4]))
-		print("      "+"{0:<31}".format("* FID E105 write from Host IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[2:3]))
-		print("      "+"{0:<31}".format("* FID E104 write from Host IF:"), 			NFC_table.tbl_general_status.get('0'+val_b[1:2]))
+		flags(bits(val[0:2]), {5: "FID E108 write from Host IF", 4: "FID E107 write from Host IF",
+							   3: "FID E106 write from Host IF", 2: "FID E105 write from Host IF",
+							   1: "FID E104 write from Host IF"}, STATUS, 31)
 
 	elif(tag == 'A10B'): # AUTONOMOUS_START_TIMEOUT
-		print("    * Val:", val)
 		if(val == '00' and Proprietary.PWR_MODE_00 != '02' and Proprietary.PWR_MODE_00 != '04'):
 			print("      * Autonomous Mode: Disabled")
 		else:
@@ -867,31 +832,26 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 	elif(tag == 'A10F'): # ULPDET_CFG
 		ULPDET_CFG = val[0:2]
 		print("    * Val:", val)
-		print("      * ULPDET mode:", NFC_table.tbl_general_status.get(val[0:2]))
-		if(val[0:2] == '01'):
-			val_b_oct1 = bin(int(val[2:4], 16))[2::].zfill(8)
-			gpio2_ao_status1 = {'0': 'is not used during ULPDET mode', '1': 'is high when wake up from ULPDET mode, Low when enter in Standby mode.'}
-			print("       ~ NFC_GPIO2_AO", gpio2_ao_status1.get(val_b_oct1[7:8]))
-			if(val_b_oct1[6:7] == '1'):
+		print("      * ULPDET mode:", STATUS.get(ULPDET_CFG))
+		if(ULPDET_CFG == '01'):
+			oct1 = bits(val[2:4])
+			print("       ~ NFC_GPIO2_AO", {'0': 'is not used during ULPDET mode',
+											'1': 'is high when wake up from ULPDET mode, Low when enter in Standby mode.'}.get(oct1[7:8]))
+			if(oct1[6:7] == '1'):
 				print("       ~ NFC_GPIO2_AO is high when external RF field is ON and low when OFF, in all modes (ULPDET,LPDET).")
-			if(val_b_oct1[5:6] == '1'):
+			if(oct1[5:6] == '1'):
 				print("       ~ NFC_GPIO3_AO is high when card is activated in any RF technology. Set low when NFCC enters standby.")
 
 	elif(tag == 'A096' or tag == 'A111'): # NOTIFY_ALL_AID NOTIFY_ALL_FID
-		print("    * Val:", val)
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("      "+"{0:<30}".format("* Action Notification:"), 			NFC_table.tbl_general_status.get('0'+val_b[3:4]))
-		print("      "+"{0:<30}".format("* Notification in Screen OFF:"), 	NFC_table.tbl_general_status.get('0'+val_b[4:5]))
-		
+		flags(bits(val), {3: "Action Notification", 4: "Notification in Screen OFF"}, STATUS, 30)
+
 	elif(tag == 'A086' or tag == 'A087'): # RF_BITRATE_LIMIT_A_CFG RF_BITRATE_LIMIT_B_CFG
-		print("    * Val:", val)
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("      * Bit Rate Cfg1:", NFC_table.tbl_general_status.get('0'+val_b[5:6]), NFC_table.tbl_general_status.get('0'+val_b[6:7]), NFC_table.tbl_general_status.get('0'+val_b[7:8]))
-		print("      * Bit Rate Cfg2:", NFC_table.tbl_general_status.get('0'+val_b[1:2]), NFC_table.tbl_general_status.get('0'+val_b[2:3]), NFC_table.tbl_general_status.get('0'+val_b[3:4]))
-		print("      * UICC usage:", NFC_table.tbl_general_status.get('0'+val_b[0:1]))
+		status = [STATUS.get('0'+b) for b in bits(val)]
+		print("      * Bit Rate Cfg1:", *status[5:8])
+		print("      * Bit Rate Cfg2:", *status[1:4])
+		print("      * UICC usage:", status[0])
 
 	elif(tag == 'A11B'): # MERGE_SAK
-		print("    * Val:", val)
 		tbl_merge_sak = {'01': 'Merge between different NFCEE requests.',
 				   		 '02': 'Force clear',
 				   		 '03': 'Force merge',
@@ -899,13 +859,11 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Handle SAK merge:", tbl_merge_sak.get(val, 'RFU'))
 
 	elif(tag == 'A155'): # RSSI_CONTINUOUS_NTF
-		print("    * Val:", val)
-		print("      * Byte:", NFC_table.tbl_general_status.get(val[0:2], 'RFU'))
+		print("      * Byte:", STATUS.get(val[0:2], 'RFU'))
 		print("      * Interval between NTFs:", int(val[2:4], 16) * 10, "ms")
 
 	# Table 100. SWP configuration parameters for UICC1 interface
 	elif(tag == 'A0C0' or tag == 'A0D1'): # SWP_BITRATE_UICC1 SWP_BITRATE_UICC2
-		print("    * Val:", val)
 		tbl_swp_baud = {'01': '200',		'02': '416.7',		'03': '833.3',
 				  		'04': '910',		'05': '1000',		'06': '1250',
 						'07': '1667',
@@ -913,27 +871,22 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Req SWP baud rate:", tbl_swp_baud.get(val, 'RFU'), "kb/s")
 
 	elif(tag == 'A0CB' or tag == 'A0D3'): # SWP_TS1_HIGHV_UICC1 SWP_TS1_HIGHV_UICC2 Val 顛倒 (little endian)
-		print("    * Val:", val)
 		timeout = (int(val[0:2], 16) + int(val[2:4], 16)*256 + int(val[4:6], 16)*65536 + int(val[6:8], 16)*16777216)
 		print("      * Time-out between SIMVCC HIGH and NFC_SIM_SWIO1 HIGH:", timeout / 45 / 1000, "ms")
 		
 	elif(tag == 'A0EC' or tag == 'A0D4'): # SWP_UICC1_IF_EN_CFG SWP_UICC2_IF_EN_CFG
-		print("    * Val:", val)
 		tbl_uicc_nb = {'A0EC': '1', 'A0D4': '2'}
 		print("      * UICC{} IF:".format(tbl_uicc_nb.get(tag)), NFC_table.tbl_general_status.get(val, 'RFU'))
 
 	elif(tag == 'A0F1' or tag == 'A0F8'): # SWP_UICC1_SPECIAL_PWR_MODE_CFG SWP_UICC2_SPECIAL_PWR_MODE_CFG
-		print("    * Val:", val)
 		tbl_uicc_nb = {'A0F1': '1', 'A0F8': '2'}
 		tbl_uicc_pwr_mode = {'00': 'Low', '01': 'Full'}
 		print("      * UICC{} Power Mode:".format(tbl_uicc_nb.get(tag)), tbl_uicc_pwr_mode.get(val, 'RFU'))
 
 	elif(tag == 'A0C5'): # SWP_UICC1_ACT_RSET_WAIT
-		print("    * Val:", val)
 		print("      * Delay before RSET frame:", int(val, 16) * 128, "μs")
 
 	elif(tag == 'A11C'): # SWP_EXT_RESUME
-		print("    * Val:", val)
 		val_b = bin(int(val, 16))[2::].zfill(8)
 		tbl_ext_resume = {'0': 'Extended resume not used.', '1': 'Extended resume may be used, if also supported by UICC.'}
 		print("      * UICC1:", tbl_ext_resume.get(val_b[7:8]))		
@@ -941,13 +894,11 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 
 	# Table 101. Mailbox configuration parameters
 	elif(tag == 'A0B8'): # SE_APDU_LOGGING_EN_CFG
-		print("    * Val:", val)
 		val_b = bin(int(val, 16))[2::].zfill(8)
 		print("      * APDU Logging:                  ", NFC_table.tbl_general_status.get('0'+val_b[7:8]))
 		print("      * APDU Logging during Mifare CLT:", NFC_table.tbl_general_status_n.get('0'+val_b[5:6]))
 
 	elif(tag == 'A0ED'): # NFCEE_eSE_IF_EN_CFG
-		print("    * Val:", val)
 		tbl_ese_if = {'00': 'Disabled', '01': 'NFCEE_eSE', '02': 'NFCEE_eUICC', '03': 'NFCEE_eSE and NFCEE_eUICC'}
 		if(val == '00'):
 			print("      * NFCEE_eSE IF:", "Disabled")
@@ -955,31 +906,24 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("      * "+tbl_ese_if.get(val, 'RFU')+" IF:", "Enabled")
 
 	elif(tag == 'A0F9'): # SE_COLD_RESET_NTF
-		print("    * Val:", val)
 		print("      * eSE cold reset NTF through NFC_GPIO0 pin:", NFC_table.tbl_general_status.get(val))
 
 	elif(tag == 'A08A'): # SE_POWER_ON_TO_WAKE_UP_GUARD_TIME
-		print("    * Val:", val)
 		print("      * Delay before waking-up the eSE:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
 		
 	elif(tag == 'A08C'): # SE_POWER_OFF_TO_SW_RESET_DELAY_TIME
-		print("    * Val:", val)
 		print("      * Delay before resetting the mailbox:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
 		
 	elif(tag == 'A08D'): # WAKE_UP_SE_TO_ACT_FRAME_DELAY_TIME
-		print("    * Val:", val)
 		print("      * Delay before sensing an ACT frame:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
 
 	elif(tag == 'A089'): # ACT_RESPONSE_GUARD_TIME
-		print("    * Val:", val)
 		print("      * Max time to send ACK:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "ms")
 
 	elif(tag == 'A08B' or tag == 'A082'): # CLT_F_TIMEOUT CLT_A_TIMEOUT
-		print("    * Val:", val)
 		print("      * Time-out to abort:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "ms")
 
 	elif(tag == 'A094'): # SE_TEMP_ERROR_DELAY_TIME
-		print("    * Val:", val)
 		# NXP UM: 1 octet; Bit[0:3] timeout value, Bit[7] = 1 -> value in seconds, Bit[4:6] RFU
 		b = int(val[0:2], 16)
 		print("      * Delay after TEMP_ERROR:", b & 0x0F, end="")
@@ -991,12 +935,10 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")")
 	
 	elif(tag == 'A084'): # VBAT_THRESHOLD_PHONE_OFF
-		print("    * Val:", val)
 		print("      * VBAT threshold:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "mV")
 
 	# Table 102. HCI configuration parameters
 	elif(tag == 'A0EF' or tag == 'A0E8' or tag == 'A0F0'): # RF_PARAM_CE_UICC1 RF_PARAM_CE_UICC2 RF_PARAM_CE_eSE
-		print("    * Val:", val)
 		tbl_pip_status = {'00': 'Not created', '01': 'Created & Closed', '02': 'Open'}
 		
 		# Type A
@@ -1067,7 +1009,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		val_payload = val_payload + 2*3
 
 	elif(tag == 'A11A'): # PHONEOFF_TECH_CONFIG
-		print("    * Val:", val)
 		val_b = bin(int(val, 16))[2::].zfill(8)
 		print("      * CE A: ", NFC_table.tbl_general_status_n.get('0'+val_b[7:8]))
 		print("      * CE B: ", NFC_table.tbl_general_status_n.get('0'+val_b[6:7]))
@@ -1080,7 +1021,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		# HCI pipe status of APDU gate for NFCEE_UICC1
 		# HCI pipe status of connectivity gate for NFCEE_UICC2
 		# HCI pipe status of APDU gate for NFCEE_eUICC
-		print("    * Val:", val)
 		tbl_pipe = {
 			'A022': '      * Connectivity Pipe from NFCEE_eSE:', 
 			'A023': '      * APDU Pipe from NFCEE_eSE:', 
@@ -1101,7 +1041,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("    * Phase:", degrees, "°")
 
 	elif(tag == 'A068'): # RF_LPCD_CFG
-		print("    * Val:", val)
 		val_payload = val_payload + 2*9
 
 		# tbl_lpcd_cfg = {'8224': 'Enable LPCD', '0224': 'Disable LPCD', '8234': 'Enable Advanced LPCD', 'AA24': 'Enable LPCD with retry poll'}
@@ -1143,7 +1082,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			val_payload = val_payload + 2*32
 
 	elif(tag == 'A034'): # RF_DLMA_CFG
-		print("    * Val:", val)
 		rssi_thres_ab = val[12:204]
 		rssi_thres_f = 	val[208:400]
 		print("      * APC_ID_REF_AB:", int(val[8:10], 16))
@@ -1161,7 +1099,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		# print("[AN13076] for more details.")
   
 	elif(tag == 'A10A'): # RF_DLMA_CLOCK_LESS_CEF_CFG
-		print("    * Val:", val)
 		rssi_thres_f = 	val[4:196]
 		print("      * APC_ID_REF_F:", int(val[0:2], 16))
 		print("      * NB_ENTRIES_F:", int(val[2:4], 16))
@@ -1171,7 +1108,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("        * No.{0:>2}:".format(i), "{0:>5}".format(int(rssi_entry[0:2], 16) + int(rssi_entry[2:4], 16) * 256), "("+rssi_entry[0:4]+")")
 
 	elif(tag == 'A00B'): # RF_DPC_CFG
-		print("    * Val:", val)
 		b_cfg = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8)
 		print("      * bConfig:", b_cfg)
 		print("        "+"{0:<29}".format("* DPC in Reader:"), 				NFC_table.tbl_general_status.get('0'+b_cfg[7:8]))
@@ -1209,7 +1145,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			val_payload = val_payload + 2*4
 
 	elif(tag == 'A00D'): # RF_TRANSITION_CFG # 之後擴充~~
-		print("    * Val:", val)
 		trans_id = val[0:2]
 		regi_addr = val[2:4]
 		regi_val = val[4:]
@@ -1257,7 +1192,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 
 
 	elif(tag == 'A09E'): # RX_CTRL_CFG
-		print("    * Val:", val)
 		b_cfg = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8)
 		print("      * Config:", b_cfg)
 		print("        * Rx improvements for GreenCar:", NFC_table.tbl_general_status.get('0'+b_cfg[5:6]))
@@ -1286,7 +1220,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		val_payload = val_payload + 2*2
 	
 	elif(tag == 'A17E'): # ADVANCED_HYBRID_LPCD_CFG
-		print("    * Val:", val)
 		b_cfg = bin(int(val[0:2], 16))[2::].zfill(8) + bin(int(val[2:4], 16))[2::].zfill(8)
 		print("      * Config:", b_cfg)
 		print("        * POLL_TYPE_A:          ", NFC_table.tbl_general_status.get('0'+b_cfg[15:16]))
@@ -1296,7 +1229,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("        * Advanced Hybrid LPCD: ", NFC_table.tbl_general_status.get('0'+b_cfg[0:1]))
 
 	elif(tag == 'A12E'): # FDT_CONFIG
-		print("    * Val:", val)
 		print("      * Tx BitPhase Ext Clock:  ", val[0:2])
 		print("      * Tx BitPhase Clock-less: ", val[2:4])
 		print("      * Tx BitPhase Bpsk Delay: ", val[4:6])
@@ -1305,7 +1237,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 # --------------------------------------------------------------------------------
 
 	elif(tag == 'A06A'): # RF_CLK_PLL_DPLL3
-		print("    * Val:", val)
 		sys_xtal = val[0:2*8]
 		clk_less = val[2*8:2*16]
 		print("     ~ Sys / Xtal clk:")
@@ -1322,7 +1253,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * RF ON:", "{0:.2f} °".format(cl_rf_on), " * A:", "{0:.2f} °".format(cl_a), " * B:", "{0:.2f} °".format(cl_b), " * F:", "{0:.2f} °".format(cl_f))
 
 	elif(tag == 'A0A4'): # HFatt. Phase Correction
-		print("    * Val:", val)
 		val_payload = val_payload + 2*5
 		print("     ~  HFatt_code  ~  Val  ~  Hex  ~")
 		for i in range(64):
@@ -1331,7 +1261,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			val_payload = val_payload + 2*2
 
 	elif(tag == 'A0AF'): # 2.7 Card Mode Cfg
-		print("    * Val:", val)
 		cfg_ab = val[0:2]
 		ref_vddpa_ab = val[6:8]
 		cfg_f = val[8:10]
@@ -1359,7 +1288,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      "+"{0:<20}".format("* APC AB uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_ab[3:4]))+"{0:<19}".format("* APC F uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_f[3:4])))
 	
 	elif(tag == 'A0A7'):
-		print("    * Val:", val)
 		print("      * GSN_MOD_RM:", bin(int(val[8:10], 16))[2::].zfill(8)[3:])
 		print("      * GSN_CW_RM:", bin(int(val[10:12], 16))[2::].zfill(8)[3:])
 		print("      * GSP_RM:", bin(int(val[12:14], 16))[2::].zfill(8)[3:])
@@ -1368,7 +1296,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * TX_PH_SHIFT_MOD10:", "{0:.1f} °".format(int(val[20:22], 16) * 0.9))
 
 	elif(tag == 'A0A8'):
-		print("    * Val:", val)
 		val_type_a = val[0:32]
 		val_type_b = val[32:64]
 		val_type_f = val[64:80]
@@ -1403,7 +1330,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * V100_212, Time const cfg of falling / rising edge:", val_type_v[44:46])
 
 	elif(tag == 'A098'):
-		print("    * Val:", val)
 		print("      * Measured LMA phone ON:", int(val[0:2], 16), "mV")
 		print("      * Measured RSSI:", int(val[2:4], 16) + int(val[4:6], 16) * 256)
 		print("      * Ref. field strength:", int(val[6:7], 16), "A/m") # NXP UM: byte3 Bit[4:7]
@@ -1413,13 +1339,11 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Measured LMA Type F clock-less mode:",int(val[14:16], 16), "mV")
 
 	elif(tag == 'A0AB'):
-		print("    * Val:", val)
 		for i in range(1, 65):
 			val_set = val[i*4:i*4+4]
 			print("      * HFatt code {0:>2}:".format(i-1), "{0:>5}".format(int(val_set[0:2], 16) + int(val_set[2:4], 16) * 256), "set", "("+val_set+")")
 
 	elif(tag == 'A0A9'):
-		print("    * Val:", val)
 		pre = '0'
 		print("     ~  Entry  ~  ID  ~  Equiv TX (Vpp)  ~  VDDPA (V)  ~  TxScaling  ~  Mode 3  ~  DriNum  ~  NCIcmd  ~")
 		for i in range(int(val_len/3)):
@@ -1439,6 +1363,3 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 				print("          {}".format(entry_dv_num), end="")
 				print("       {}".format(entry_val))
 				pre = entry_val
-
-	else:
-		print("    * Val:", val)

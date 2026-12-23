@@ -55,7 +55,7 @@ def test_message_type_matches_function_name(pkg):
 def test_id_comment_above_function_matches_table(pkg):
     wrong = []
     for gid, oid, mt, fn in entries(pkg):
-        lines, first = inspect.findsource(fn)
+        lines, first = inspect.findsource(inspect.unwrap(fn))
         above = next(l.strip() for l in reversed(lines[:first]) if l.strip())
         expected = f"# {MT[mt] | GID[gid]:02X} {oid}"
         if not above.upper().startswith(expected):

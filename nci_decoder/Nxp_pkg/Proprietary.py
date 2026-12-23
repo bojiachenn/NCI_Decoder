@@ -1,6 +1,9 @@
+import fields
 import Nxp_pkg.__table__ as NFC_table
 from range_lookup import lookup
 from strict_hex import peek, read_le
+
+handler = fields.handler(lambda vendor, model: NFC_table)
 
 # Table 13. SN2x0 NFCC-NCI additional commands/notifications
 
@@ -663,7 +666,8 @@ def L1_DEBUG_NTF(raw):
     return p_payload
 
 # 6F 36
-def L2_DEBUG_NTF(raw):
+@handler
+def L2_DEBUG_NTF(r):
     """""""""""""""
 		[L2_DEBUG_NTF]
     Tag:                4 Bits
@@ -730,164 +734,84 @@ def L2_DEBUG_NTF(raw):
         '0D': 'EMD_DETECTED',
     }
 
-    p_payload = 0
-
-    tag_len = raw[p_payload:(p_payload+2*1)]   # one octet: high nibble = Tag, low nibble = Length (JS reads it as one byte)
-    tag = tag_len[0:1]
+    tag_len = r.hex()   # one octet: high nibble = Tag, low nibble = Length (JS reads it as one byte)
+    tag, length = tag_len[0], int(tag_len[1], 16)
     print("  * Tag:", tbl_tag.get(tag, 'RFU'))
-    length = int(tag_len[1:2], 16)
-    p_payload = p_payload + 2*1
-    
-    major_time = read_le(raw, p_payload, 2)
-    p_payload = p_payload + 2*2
-    minor_time = read_le(raw, p_payload, 2)
-    p_payload = p_payload + 2*2
+    major_time = r.le(2)
+    minor_time = r.le(2)
     print("  * Time:", major_time, "ms", minor_time, "µs")
 
+    has_extra = False
     if(tag == '1'): # L2 event
-        if(length == 7 or length == 8): # non-TX event
-            rssi = raw[p_payload:(p_payload+2*2)]
-            p_payload = p_payload + 2*2
-            print("  * RSSI:", rssi, "(MSB)")
+        if(length in (7, 8)): # non-TX event
+            r.show("  * RSSI", 2, "(MSB)")
+        elif(length in (9, 10)): # TX event
+            r.show("  * DLMA", 4, "(LSB)")
 
-        elif(length == 9 or length == 10): # TX event
-            dlma = raw[p_payload:(p_payload+2*4)]
-            p_payload = p_payload + 2*4
-            print("  * DLMA:", dlma, "(LSB)")
-
-        clif_state = raw[p_payload:(p_payload+2*1)]
-        print("  * CLIF State:", clif_state)
-        print("    * Tech & Mode:", tbl_tech_mode.get(clif_state[0:1], 'RFU'))
-        p_payload = p_payload + 2*1
-
-        if(clif_state[0:1] != '0' and clif_state[0:1] != '3'):
-            if(clif_state[0:1] == '1' or clif_state[0:1] == '2' or clif_state[0:1] == '8' or clif_state[0:1] == '9' or clif_state[0:1] == 'A'):
-                print("    * Trigger Type:", tbl_TTC_1.get(clif_state[1:2], 'RFU'))
-            elif(clif_state[0:1] == 'F'):
-                print("    * Trigger Type:", tbl_TTC_2.get(clif_state[1:2], 'RFU'))
-
-        if(length == 8 or length == 10):
-            print("  * Extra data info:", raw[p_payload:(p_payload+2*1)])
-            p_payload = p_payload + 2*1
+        tech_mode, trigger = r.show("  * CLIF State")
+        print("    * Tech & Mode:", tbl_tech_mode.get(tech_mode, 'RFU'))
+        if(tech_mode in '1289A'):
+            print("    * Trigger Type:", tbl_TTC_1.get(trigger, 'RFU'))
+        elif(tech_mode == 'F'):
+            print("    * Trigger Type:", tbl_TTC_2.get(trigger, 'RFU'))
+        has_extra = length in (8, 10)
 
     elif(tag == '2'): # FELICA CMD
-        rssi = raw[p_payload:(p_payload+2*2)]
-        p_payload = p_payload + 2*2
-        print("  * RSSI:", rssi, "(MSB)")
-
-        f_cmd = raw[p_payload:(p_payload+2*1)]
-        p_payload = p_payload + 2*1
-        print("  * FeliCa CMD:", f_cmd)
-        
-        if(length == 8):
-            print("  * Extra data info:", raw[p_payload:(p_payload+2*1)])
-            p_payload = p_payload + 2*1
+        r.show("  * RSSI", 2, "(MSB)")
+        r.show("  * FeliCa CMD")
+        has_extra = length == 8
 
     elif(tag == '3'): # FELICA SYSTEM CODE
-        f_cmd = raw[p_payload:(p_payload+2*2)]
-        p_payload = p_payload + 2*2
-        print("  * FeliCa CMD:", f_cmd)
+        r.show("  * FeliCa CMD", 2)
 
     elif(tag == '4'): # FELICA RSP
-        dlma = raw[p_payload:(p_payload+2*4)]
-        p_payload = p_payload + 2*4
-        print("  * DLMA:", dlma, "(LSB)")
-
-        f_rsp = raw[p_payload:(p_payload+2*1)]
-        p_payload = p_payload + 2*1
-        print("  * FeliCa RSP:", f_rsp)
-
-        rsp_flag = raw[p_payload:(p_payload+2*2)]
-        p_payload = p_payload + 2*2
-        print("  * RSP status flag:", rsp_flag)
-
-        if(length == 12):
-            print("  * Extra data info:", raw[p_payload:(p_payload+2*1)])
-            p_payload = p_payload + 2*1
+        r.show("  * DLMA", 4, "(LSB)")
+        r.show("  * FeliCa RSP")
+        r.show("  * RSP status flag", 2)
+        has_extra = length == 12
 
     elif(tag == '5'): # MISC
-        misc_event = raw[p_payload:(p_payload+2*1)]
-        p_payload = p_payload + 2*1
-        print("  * Misc Event trig:", tbl_misc_event.get(misc_event, 'RFU'))
+        print("  * Misc Event trig:", tbl_misc_event.get(r.hex(), 'RFU'))
+        has_extra = length == 6
 
-        if(length == 6):
-            print("  * Extra data info:", raw[p_payload:(p_payload+2*1)])
-            p_payload = p_payload + 2*1
-            
     elif(tag == 'A'): # CMA
-        trig_type = raw[p_payload:(p_payload+2*1)]
-        p_payload = p_payload + 2*1
+        trig_type = r.hex()
         print("  * Trig type:", tbl_TT_cma.get(trig_type, 'RFU'))
-
         if(length > 5):
-            print("  * Extra data info:", raw[p_payload:])
-            if(trig_type == '03'):
-                if(raw[p_payload:(p_payload+2*1)] == '08'):
-                    print("    * Type: CLT_IDLE (08)")
-                elif(raw[p_payload:(p_payload+2*1)] == '09'):
-                    print("    * Type: CLT_HALT (09)")
-                p_payload = p_payload + 2*1
+            print("  * Extra data info:", r.rest())
+            CMA_EXTRA_DATA(r, trig_type, length - 5)
 
-            elif(trig_type == '04'):
-                rx_len = int(raw[p_payload:(p_payload+2*1)], 16)
-                p_payload = p_payload + 2*1
-                rx_len = min(rx_len, len(raw[p_payload:]) // 2) # up to the end of the Tag's data
-                clt_rx = raw[p_payload:(p_payload+2*rx_len)]
-                p_payload = p_payload + 2*rx_len
-                print("    * CLT RX Data:", clt_rx)
+    if(has_extra):
+        r.show("  * Extra data info")
 
-            elif(trig_type == '05'):
-                tx_len = int(raw[p_payload:(p_payload+2*1)], 16)
-                p_payload = p_payload + 2*1
-                tx_len = min(tx_len, len(raw[p_payload:]) // 2) # up to the end of the Tag's data
-                clt_tx = raw[p_payload:(p_payload+2*tx_len)]
-                p_payload = p_payload + 2*tx_len
-                print("    * CLT TX Data:", clt_tx)
-
-            elif(trig_type == '06'):
-                rats = raw[p_payload:(p_payload+2*2)]
-                p_payload = p_payload + 2*2
-                print("    * RATS received:", rats)
-
-            elif(trig_type == '07'):
-                t = raw[p_payload:(p_payload+2*1)]
-                p_payload = p_payload + 2*1
-                if(t == '26'):
-                    print("    * Type: REQA (26)")
-                elif(t == '52'):
-                    print("    * Type: WUPA (52)")
-                print("    * ATQA sent:", raw[p_payload:(p_payload+2*2)])
-                p_payload = p_payload + 2*2
-
-            elif(trig_type == '08'):
-                anticollision_lv = raw[p_payload:(p_payload+2*1)]
-                p_payload = p_payload + 2*1
-                print("    * Anti-Collision Lv:", anticollision_lv)
-
-            elif(trig_type == '0A'):
-                apc = raw[p_payload:(p_payload+2*4)]
-                p_payload = p_payload + 2*4
-                print("    * APC:", apc)
-                ats = raw[p_payload:(p_payload+2*5)]
-                p_payload = p_payload + 2*5
-                print("    * ATS sent:", ats)
-
-            elif(trig_type == '0B'):
-                hlta = raw[p_payload:(p_payload+2*2)]
-                p_payload = p_payload + 2*2
-                print("    * HLTA received:", hlta)
-                
-            elif(trig_type == '0C'):
-                data_len = read_le(raw, p_payload, 2)
-                p_payload = p_payload + 2*2
-                data_len = min(data_len, len(raw[p_payload:]) // 2) # up to the end of the Tag's data
-                data = raw[p_payload:(p_payload+2*data_len)]
-                p_payload = p_payload + 2*data_len
-                print("    * Data received:", data)
-            else: # 0D EMD_DETECTED / RFU: no sub-fields, the extra data (already printed above) is consumed
-                p_payload = p_payload + 2*min(length - 5, len(raw[p_payload:]) // 2)
-
-    return p_payload
+def CMA_EXTRA_DATA(r, trig_type, size):
+    """Sub-fields of the L2_DEBUG_NTF extra data, by CMA trigger type (tbl_TT_cma)."""
+    if(trig_type == '03'):
+        state = r.hex()
+        if(state in ('08', '09')):
+            print("    * Type:", {'08': "CLT_IDLE", '09': "CLT_HALT"}[state], "("+state+")")
+    elif(trig_type == '04'):
+        print("    * CLT RX Data:", r.hex(min(int(r.hex(), 16), r.left()))) # up to the end of the Tag's data
+    elif(trig_type == '05'):
+        print("    * CLT TX Data:", r.hex(min(int(r.hex(), 16), r.left()))) # up to the end of the Tag's data
+    elif(trig_type == '06'):
+        r.show("    * RATS received", 2)
+    elif(trig_type == '07'):
+        request = r.hex()
+        if(request in ('26', '52')):
+            print("    * Type:", {'26': "REQA", '52': "WUPA"}[request], "("+request+")")
+        r.show("    * ATQA sent", 2)
+    elif(trig_type == '08'):
+        r.show("    * Anti-Collision Lv")
+    elif(trig_type == '0A'):
+        r.show("    * APC", 4)
+        r.show("    * ATS sent", 5)
+    elif(trig_type == '0B'):
+        r.show("    * HLTA received", 2)
+    elif(trig_type == '0C'):
+        print("    * Data received:", r.hex(min(r.le(2), r.left()))) # up to the end of the Tag's data
+    else: # 0D EMD_DETECTED / RFU: no sub-fields, the extra data (already printed above) is consumed
+        r.skip(min(size, r.left()))
 
 # 2F 3D
 def RF_SPC_CMD(raw):

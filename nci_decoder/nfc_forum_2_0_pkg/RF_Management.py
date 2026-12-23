@@ -1,7 +1,10 @@
 import __pkg_import__ as pkg_import
+import fields
 import range_lookup
 from range_lookup import lookup
 from strict_hex import peek
+
+handler = fields.handler(pkg_import.tbl_import)
 
 
 class _ShortField(Exception):
@@ -665,23 +668,15 @@ def RF_DEACTIVATE_RSP(raw, vendor="None", model="None"):
 	return p_payload
 
 # 61 06
-def RF_DEACTIVATE_NTF(raw, vendor="None", model="None"):
+@handler
+def RF_DEACTIVATE_NTF(r):
 	"""""""""""""""
 		[RF_DEACTIVATE_NTF]
     Deactivation Type:		1 Octet
     Deactivation Reason:	1 Octet
 	"""""""""""""""
-	NFC_table = pkg_import.tbl_import(vendor, model)
-	p_payload = 0
-	
-	deactivate_type = raw[p_payload:(p_payload+2*1)]	
-	print("  * Deactivation Type: "+lookup(NFC_table.tbl_deactivate_type, deactivate_type), "("+deactivate_type+")")
-	p_payload = p_payload + 2*1
-
-	deactivate_reason = raw[p_payload:(p_payload+2*1)]	
-	print("  * Deactivation Reason: "+lookup(NFC_table.tbl_deactivate_reason, deactivate_reason), "("+deactivate_reason+")")
-	p_payload = p_payload + 2*1
-	return p_payload
+	r.enum("  * Deactivation Type", "tbl_deactivate_type")
+	r.enum("  * Deactivation Reason", "tbl_deactivate_reason")
 	
 # 61 07
 def RF_FIELD_INFO_NTF(raw, vendor="None", model="None"):
