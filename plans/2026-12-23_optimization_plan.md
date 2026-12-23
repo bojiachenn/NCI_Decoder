@@ -1,7 +1,7 @@
 # NCI_Decoder 精簡與效能優化計畫
 
 - 基準：commit `4fd0fb8`
-- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 進行中**
+- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 完成（tag `opt/pr0`），PR P 進行中**
 - 審查紀錄：`.claude/reviews/2026-12-23_optimization_plan.md`
 
 ## 1. 結論
@@ -125,15 +125,16 @@ PR 0 → PR 1 → PR 2 → PR 3 → PR 4 → PR 5 → PR 6。PR P 獨立，PR 0 
 - [x] **派發表自動檢查**：測試每個指令 function 都有登記、類型相符、編號註解與對照表一致、對照表沒有重複鍵。
 - [x] **行數與覆蓋率工具**：行數腳本放進 repo；`golden_coverage.py` 納入新引擎檔，並註明它看不到表格列。
 - [x] **更正註解**：四個套件的 `NFCEE_POWER_AND_LINK_CNTRL_RSP` 上方寫 `# 22 03`，實際是 `42 03`。獨立 commit。
-- [ ] **刪除舊程式碼**：以連續區塊判定，先產生刪除清單**給你看過**，再用獨立 commit 刪除。逐行判定不可靠，約有 130 行疑似舊程式碼被誤認成說明。
-- [ ] **保留檢查**：刪除完成後，才建立 function、docstring 與說明註解的保留基準。
+- [x] **刪除舊程式碼**：以連續區塊判定，先產生刪除清單**給你看過**，再用獨立 commit 刪除。逐行判定不可靠，約有 130 行疑似舊程式碼被誤認成說明。
+- [x] **保留檢查**：刪除完成後，才建立 function、docstring 與說明註解的保留基準。
 
 PR 0 實作說明（2026-12-23）：
 - 基準不存成檔案。`tools/compare_trees.py` 直接從 git 取出 `4fd0fb8`，和目前的程式跑同一批輸入，比對派發表、全部 `tbl_*`、真實 log、2.3 與約 210 萬個封包，約 1 分鐘。
 - `tools/accept.py` 依序執行第 6 節的自動驗收；`--quick` 供 commit 之間使用。打包 exe 與選單測試不在內。
 - `tools/bench_core.py` 量解碼核心：基準為每封包約 26 µs。
 - 故意改壞 7 處來驗證，全部抓得到，其中 INCOMPLETE 文字由 log golden 抓到。
-- 刪除清單：`plans/2026-12-23_commented_code_list.md`，刪除 1,362 行、保留 62 行，等你確認。
+- 刪除清單：`plans/2026-12-23_commented_code_list.md`，刪除 1,362 行、保留 62 行，已確認並刪除。
+- 註解保留基準是 tag `opt/comments-base`：`python tools/accept.py --kept opt/comments-base`。
 
 ### PR P：縮小單一檔案 exe
 - [ ] `NCI_Decoder.spec` 的 `excludes` 加入用不到的模組，檔名不變。
