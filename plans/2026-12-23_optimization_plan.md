@@ -1,7 +1,7 @@
 # NCI_Decoder 精簡與效能優化計畫
 
 - 基準：commit `4fd0fb8`
-- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 完成（tag `opt/pr0`），PR P 進行中**
+- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 完成（tag `opt/pr0`），PR P 完成，等合併**
 - 審查紀錄：`.claude/reviews/2026-12-23_optimization_plan.md`
 
 ## 1. 結論
@@ -137,11 +137,13 @@ PR 0 實作說明（2026-12-23）：
 - 註解保留基準是 tag `opt/comments-base`：`python tools/accept.py --kept opt/comments-base`。
 
 ### PR P：縮小單一檔案 exe
-- [ ] `NCI_Decoder.spec` 的 `excludes` 加入用不到的模組，檔名不變。
-- [ ] 新舊 exe 交錯執行各至少 7 次，取解 ST log 的中位數。降低不到 15% 就回報你，不到 10% 視為不通過。
-- [ ] 3 份真實 log 輸出相同；選單 1、2 與錯誤路徑沒有缺少模組的錯誤。
-- [ ] 報告記錄新舊 exe 的路徑、大小與 SHA-256，因為兩者同名。
+- [x] `NCI_Decoder.spec` 的 `excludes` 加入用不到的模組，檔名不變。
+- [x] 新舊 exe 交錯執行各至少 7 次，取解 ST log 的中位數。降低不到 15% 就回報你，不到 10% 視為不通過。
+- [x] 3 份真實 log 輸出相同；選單 1、2 與錯誤路徑沒有缺少模組的錯誤。
+- [x] 報告記錄新舊 exe 的路徑、大小與 SHA-256，因為兩者同名。
 - [ ] 測試結果給你看過後，單獨合併回 `main`。
+
+結果：−19.3% 與 −21.3%，輸出相同。報告：`test_reports/2026-12-23_slim_exe_report.md`。
 
 ### PR 1：引擎與樣本
 - [ ] 新增 `Reader` 與欄位表引擎，加單元測試。確認 PyInstaller 會收進新模組。
