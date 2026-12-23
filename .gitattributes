@@ -1,0 +1,4 @@
+# gen_log_golden.py embeds these logs byte for byte, so their line endings must not
+# depend on core.autocrlf (raw_log.txt is a CRLF capture, the samples are LF).
+Web_ver/tests/log_golden/*.log text eol=lf
+Web_ver/tests/log_golden/raw_log.txt text eol=crlf
