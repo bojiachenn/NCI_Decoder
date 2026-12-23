@@ -14,8 +14,9 @@ percentage is both / all. `global` statements and docstrings are not executable
 code, so they are never reported. Verified on Python 3.13; 3.12 and 3.14 use the
 same code path (no version-specific dis attributes).
 
-Scope: Decoder_Main.py, strict_hex.py, nfc_forum_2_0_pkg/ and Nxp_pkg/ (lookup
-tables in __table__.py excluded). Each golden case runs with its "prev" packets,
+Scope: the shared modules in nci_decoder/, nfc_forum_2_0_pkg/ and Nxp_pkg/ (lookup
+tables in __table__.py excluded). Rows of a declarative field table are data, so a row
+no golden case reaches is NOT reported here; tools/compare_trees.py covers those. Each golden case runs with its "prev" packets,
 exactly like gen_golden.py, in mode 2.
 
 Usage (from the repo root or Web_ver/):
@@ -41,7 +42,9 @@ sys.path.insert(0, HERE)
 import gen_golden as gg  # noqa: E402  (sets up sys.path and imports the decoder)
 
 SRC = os.path.join(gg.REPO, "nci_decoder")
-FILES = ["Decoder_Main.py", "strict_hex.py"] + [
+SHARED = sorted(os.path.basename(p) for p in glob.glob(os.path.join(SRC, "*.py"))
+                if not os.path.basename(p).startswith("__"))    # includes any new shared engine module
+FILES = SHARED + [
     os.path.relpath(p, SRC) for pkg in ("nfc_forum_2_0_pkg", "Nxp_pkg")
     for p in sorted(glob.glob(os.path.join(SRC, pkg, "*.py")))
     if os.path.basename(p) != "__table__.py"]

@@ -1,0 +1,100 @@
+"""Measure and guard the refactoring.
+
+    python tools/code_stats.py                 lines of Python code per package
+    python tools/code_stats.py --kept REF      every function, docstring and comment of REF
+                                               must still exist (same package, any place)
+Code lines exclude comments, docstrings and blank lines.
+"""
+import argparse
+import ast
+import collections
+import glob
+import io
+import os
+import re
+import subprocess
+import sys
+import tokenize
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NOT_CODE = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER)
+
+
+def group(path):
+    parts = path.split("/")
+    return parts[1] if len(parts) == 3 else "core"
+
+
+def sources(ref=None):
+    """{path: source} of the decoder at a git ref, or of the working tree."""
+    if ref is None:
+        paths = ["Decoder.py", "log_profiles.py"] + glob.glob("nci_decoder/**/*.py", root_dir=REPO, recursive=True)
+        out = {}
+        for p in paths:
+            with open(os.path.join(REPO, p), encoding="utf-8") as f:
+                out[p.replace(os.sep, "/")] = f.read()
+        return out
+    git = ["git", "-C", REPO]
+    names = subprocess.run(git + ["ls-tree", "-r", "--name-only", ref, "Decoder.py", "log_profiles.py", "nci_decoder"],
+                           check=True, capture_output=True, encoding="utf-8").stdout.split()
+    return {p: subprocess.run(git + ["show", f"{ref}:{p}"], check=True, capture_output=True, encoding="utf-8").stdout
+            for p in names if p.endswith(".py")}
+
+
+def tokens(src):
+    return tokenize.generate_tokens(io.StringIO(src).readline)
+
+
+def code_lines(src):
+    lines = set()
+    for t in tokens(src):
+        if t.type not in NOT_CODE:
+            lines.update(range(t.start[0], t.end[0] + 1))
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            lines.difference_update(range(node.lineno, node.end_lineno + 1))
+    return len(lines)
+
+
+def squeeze(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def kept_items(srcs):
+    items = collections.Counter()
+    for path, src in srcs.items():
+        pkg = group(path)
+        for node in ast.walk(ast.parse(src)):
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                items[pkg, "function", node.name] += 1
+                if ast.get_docstring(node):
+                    items[pkg, "docstring", node.name + ": " + squeeze(ast.get_docstring(node))] += 1
+        for t in tokens(src):
+            if t.type == tokenize.COMMENT and squeeze(t.string.lstrip("#")):
+                items[pkg, "comment", squeeze(t.string)] += 1
+    return items
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kept", metavar="REF")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    now = sources()
+    if args.kept:
+        missing = kept_items(sources(args.kept)) - kept_items(now)
+        for (pkg, kind, text), n in sorted(missing.items()):
+            print(f"MISSING {pkg} {kind} x{n}: {text[:160]}")
+        print(f"{sum(missing.values())} missing since {args.kept}")
+        return 1 if missing else 0
+    totals = collections.Counter()
+    for path, src in now.items():
+        totals[group(path)] += code_lines(src)
+    for name, n in sorted(totals.items()):
+        print(f"{n:6} {name}")
+    print(f"{sum(totals.values()):6} TOTAL")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
