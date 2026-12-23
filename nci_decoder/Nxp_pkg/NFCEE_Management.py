@@ -96,7 +96,7 @@ def NFCEE_POWER_AND_LINK_CNTRL_CMD(raw):
 	p_payload = Origin.NFCEE_POWER_AND_LINK_CNTRL_CMD(raw, "nxp")
 	return p_payload
 			
-# 22 03
+# 42 03
 def NFCEE_POWER_AND_LINK_CNTRL_RSP(raw):
 	"""""""""""""""
 		[NFCEE_POWER_AND_LINK_CNTRL_RSP]
