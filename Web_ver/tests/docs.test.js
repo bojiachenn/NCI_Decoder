@@ -1,6 +1,6 @@
 // Every link between the documents of the Reference page must lead to an existing place.
 import { describe, expect, it } from 'vitest';
-import { DOCS, docHtml, linkTarget, parseRef, refRoute } from '../src/ui/docs.js';
+import { DOCS, OVERVIEW_BUTTON, docHtml, linkTarget, overviewAnchor, parseRef, refRoute } from '../src/ui/docs.js';
 
 const idsOf = (key) => new Set([...docHtml(key).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
 const hrefsOf = (key) => [...docHtml(key).matchAll(/<a href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&'));
@@ -20,6 +20,10 @@ describe('Reference documents', () => {
   it.each(Object.keys(DOCS))('%s: no id is used twice', (key) => {
     const ids = [...docHtml(key).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it.each([...OVERVIEW_BUTTON])('%s has an overview to go back to', (key) => {
+    expect(idsOf(key)).toContain(overviewAnchor(key));
   });
 
   it('names headings the way GitHub does', () => {

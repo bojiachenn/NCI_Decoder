@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { VENDORS, GID_DOC_FILE } from '../core/registry.js';
 import { GID_NAMES } from '../core/decoder.js';
-import { DOC_GROUPS, docKey, renderDoc, scrollToAnchor, refRoute, DOCS } from './docs.js';
+import { DOC_GROUPS, DOCS, OVERVIEW_BUTTON, docKey, overviewAnchor, parseRef, renderDoc, scrollToAnchor, refRoute } from './docs.js';
 
 const MT_BITS = { CMD: 1, RSP: 2, NTF: 3 };
 const GID_BY_NAME = Object.fromEntries(Object.entries(GID_NAMES).map(([k, v]) => [v, Number(k)]));
@@ -72,22 +72,53 @@ export function mountReference(root, app, route) {
     );
   }
 
+  /** Go to a route; also when it is the current one, which changes no hash and fires no event. */
+  function go(href) {
+    if (href === location.hash) {
+      const r = parseRef(href);
+      show(r.key, r.anchor);
+    } else {
+      location.hash = href;
+    }
+  }
+  content.addEventListener('click', (e) => {
+    const href = e.target.closest('a[href^="#/ref/"]')?.getAttribute('href');
+    if (href === location.hash) go(href);
+  });
+
+  const toOverview = h('button', {
+    type: 'button', class: 'to-overview', hidden: true,
+    onclick: () => go(refRoute(currentKey, overviewAnchor(currentKey))),
+  }, '↑ 回到總覽');
+  // Shown once the overview heading has been scrolled out at the top. The document scrolls by
+  // itself in the wide layout and with the window in the narrow one.
+  let overview = null;
+  function updateButton() {
+    if (!content.isConnected) window.removeEventListener('scroll', updateButton);
+    const viewTop = Math.max(content.getBoundingClientRect().top, 0);
+    toOverview.hidden = !overview || overview.getBoundingClientRect().top >= viewTop - 1;
+  }
+  content.addEventListener('scroll', updateButton);
+  window.addEventListener('scroll', updateButton);
+
   let currentKey = null;
   function show(key, anchor) {
     key = key || 'README';
     if (key !== currentKey) {
       renderDoc(content, key);
       currentKey = key;
+      overview = OVERVIEW_BUTTON.has(key) ? document.getElementById(overviewAnchor(key)) : null;
       for (const a of docNav.querySelectorAll('a')) a.classList.toggle('on', a.dataset.key === key);
     }
     requestAnimationFrame(() => {
       if (!scrollToAnchor(content, anchor)) content.scrollTop = 0;
+      updateButton();
     });
   }
 
   root.replaceChildren(h('section', { class: 'page ref-page' },
     h('nav', { class: 'ref-side' }, search, results, docNav),
-    content));
+    content, toOverview));
   show(route.key, route.anchor);
 
   return { onRoute: (r) => show(r.key, r.anchor) };

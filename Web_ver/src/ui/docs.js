@@ -17,6 +17,12 @@ export const DOC_GROUPS = [
   { dir: 'nfc_forum_2_3', label: 'NFC Forum 2.3 (未接上)', files: ['README'] },
 ];
 
+/** Documents with a "back to overview" button on the Reference page */
+export const OVERVIEW_BUTTON = new Set([
+  'nfc_forum_2_0/NCI_Core', 'nfc_forum_2_0/RF_Management', 'nfc_forum_2_0/NFCEE_Management',
+  'nxp/NCI_Core', 'nxp/NFCEE_Management', 'nxp/Proprietary', 'nxp/HDLL',
+]);
+
 export const docKey = (dir, file) => (dir ? `${dir}/${file}` : file);
 
 /** Heading text -> the anchor GitHub gives it: "CORE_RESET_CMD — 20 00" -> "core_reset_cmd--20-00" */
@@ -45,6 +51,9 @@ export function docHtml(key) {
   }
   return htmlCache.get(key);
 }
+
+/** Anchor of the overview heading ("總覽", "Command 總覽"), or undefined */
+export const overviewAnchor = (key) => docHtml(key).match(/<h2 id="([^"]*總覽)">/)?.[1];
 
 /** "/a/b/../c" -> "a/c" */
 function normPath(p) {
