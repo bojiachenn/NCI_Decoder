@@ -93,10 +93,10 @@ class Reader:
 		print(f"{label}: {number} ({value})" if show_hex else f"{label}: {number}")
 		return number
 
-	def items(self, n, name):
-		"""Print the title line of each of n repeated structures."""
+	def items(self, n, name, gap="\n"):
+		"""Print the title line of each of n repeated structures, after a blank line unless gap is ""."""
 		for i in range(n):
-			print(f"\n   ~ [{name}_{i}] ~  ")
+			print(f"{gap}   ~ [{name}_{i}] ~  ")
 			yield i
 
 	@contextlib.contextmanager
