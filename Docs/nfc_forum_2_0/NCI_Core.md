@@ -726,9 +726,9 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 
 | 項目 | 值 |
 |---|---|
-| Handler | [`NCI_Core.py:341`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L341) `VALUE_OF_CFG_PARA(id, val, NFC_table)` |
+| Handler | [`NCI_Core.py:344`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L344) `VALUE_OF_CFG_PARA(id, val, NFC_table)` |
 | 呼叫者 | CORE_SET_CONFIG_CMD、CORE_GET_CONFIG_RSP（僅在 Len ≠ 0 時呼叫） |
-| 長度檢查 | 1-octet bit-field 參數（`CFG_BITFIELD_1OCT`：`02`、`13`、`2A`、`30`、`31`、`32`、`38`、`3C`、`50`、`5C`、`62`、`82`、`85`）若 Len > 1，只以第 1 octet 解析，並在該參數輸出最後加一行 `* Warning: Len <m>, expected 1 (raw <val>)`；Value 比解析需要的短時（封包本身完整），在該參數下印 `* Error: Val too short: Len <m>, need at least <n> byte(s) (raw <val>)`，接著解析下一個參數 |
+| 長度檢查 | 1-octet 參數（`CFG_1OCT`：bit-field 類的 `02`、`13`、`2A`、`30`、`31`、`32`、`38`、`3C`、`50`、`5C`、`62`、`82`、`85`，以及 `60`）若 Len > 1，只以第 1 octet 解析，並在該參數輸出最後加一行 `* Warning: Len <m>, expected 1 (raw <val>)`；Value 比解析需要的短時（封包本身完整），在該參數下印 `* Error: Val too short: Len <m>, need at least <n> byte(s) (raw <val>)`，接著解析下一個參數 |
 | ID 名稱表 | `tbl_cfg_para`（見 [Tables](Tables.md#tbl_cfg_para)） |
 
 `id` 為 1-octet hex 字串（大寫），`val` 為整段 Value 的 hex 字串。下表中的 bit 編號以 b7（MSB）… b0（LSB）表示；程式內以 `val_b = bin(int(val,16))[2:].zfill(8)` 取得字串，`val_b[k]` 對應 b(7−k)。
@@ -768,7 +768,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | `59` | LI_A_HIST_BY | 印 raw + 固定說明（Historical Bytes） |
 | `5A` | LI_B_H_INFO_RESP | 印 raw + 固定說明 |
 | `5C` | LI_A_RATS_TC1 | 印 8-bit 二進位；DID 說明後附 b1 的值 |
-| `60` | LN_WT | WT 指數：印 `<n> (raw)`；n ≤ 14 時附 `RWT = 256*16/fc * 2^WT = <x.xxx> ms`，n > 14 附 `RFU (WT > 14)` |
+| `60` | LN_WT | WT 指數，取低 4 bits：印 `<n> (raw)`；n ≤ 14 時附 `RWT = 256*16/fc * 2^WT = <x.xxx> ms`（公式見 ECMA-340 12.5.1.2.1），n = 15 附 `RFU (WT > 14)`。高 4 bits 是 RFU，不為 0 時加印 `* Warning: upper 4 bits are RFU, expected 0 (raw <xx>)` |
 | `61` | LN_ATR_RES_GEN_BYTES | 印 raw + 固定說明 |
 | `80` | RF_FIELD_INFO | `00` → `RF_FIELD_INFO_NTF: Disabled`；`01` → Enabled；其他 → `RFU (raw)` |
 | `81` | RF_NFCEE_ACTION | `00` → `RF_NFCEE_ACTION_NTF: Disabled`；`01` → Enabled；其他 → `RFU (raw)` |
@@ -1105,6 +1105,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 
 ### 實作備註
 - ✅ 已修正（2026-12）：`LB_FWI_ADC_FO`（3C）的 `b3 of ADC Coding field` 取 `val_b[5]`，即 Table 37 的 b2。（2026-10 曾誤改為 `val_b[4]`。）
+- ✅ 已修正（2026-12）：`LN_WT`（60）只取低 4 bits；Len > 1 時和 bit-field 參數一樣只解析第 1 octet 並加印 Warning（`CFG_1OCT`）。NXP 也改用同一個實作。
 - ✅ 已修正（2026-10）：`LN_WT`（60）視為 WT 指數，印 `<n> (raw)` 並依 `RWT = 256*16/fc * 2^WT` 換算毫秒（WT > 14 顯示 RFU）。
 - ✅ 已修正（2026-12）：`PB_AFI`（10）的 `Val:` 後不再多一個空白。
 - ✅ 已修正（2026-10）：1-octet bit-field 參數（`CFG_BITFIELD_1OCT`）若 Len > 1，只解析第 1 octet 並加印 `* Warning: Len <m>, expected 1 (raw <val>)`。（`TOTAL_DURATION` 仍只取前 2 octets，多餘部分忽略。）

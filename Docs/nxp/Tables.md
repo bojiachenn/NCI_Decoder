@@ -70,7 +70,7 @@
 |---|---|
 | 定義 | [`__table__.py:15`](../../nci_decoder/Nxp_pkg/__table__.py#L15) |
 | NCI spec / 來源 | — |
-| 直接使用的 handler | [`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER`<br>[`Proprietary.py:350`](../../nci_decoder/Nxp_pkg/Proprietary.py#L350) `TEST_PRBS_CARD_CMD` |
+| 直接使用的 handler | [`NCI_Core.py:308`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L308) `VALUE_OF_REGISTER`<br>[`Proprietary.py:350`](../../nci_decoder/Nxp_pkg/Proprietary.py#L350) `TEST_PRBS_CARD_CMD` |
 | 間接使用（經 `Origin.*`） | — |
 | 與 nfc_forum_2_0 差異 | **NXP 獨有表** — nfc_forum_2_0_pkg/__table__.py 無同名表。 |
 
@@ -86,7 +86,7 @@
 |---|---|
 | 定義 | [`__table__.py:20`](../../nci_decoder/Nxp_pkg/__table__.py#L20) |
 | NCI spec / 來源 | — |
-| 直接使用的 handler | [`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER`<br>[`Proprietary.py:218`](../../nci_decoder/Nxp_pkg/Proprietary.py#L218) `COLD_RESET_CMD` |
+| 直接使用的 handler | [`NCI_Core.py:308`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L308) `VALUE_OF_REGISTER`<br>[`Proprietary.py:218`](../../nci_decoder/Nxp_pkg/Proprietary.py#L218) `COLD_RESET_CMD` |
 | 間接使用（經 `Origin.*`） | — |
 | 與 nfc_forum_2_0 差異 | **NXP 獨有表** — nfc_forum_2_0_pkg/__table__.py 無同名表。 |
 
@@ -1028,7 +1028,7 @@
 |---|---|
 | 定義 | [`__table__.py:489`](../../nci_decoder/Nxp_pkg/__table__.py#L489) |
 | NCI spec / 來源 | p.87 |
-| 直接使用的 handler | [`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER` |
+| 直接使用的 handler | [`NCI_Core.py:308`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L308) `VALUE_OF_REGISTER` |
 | 間接使用（經 `Origin.*`） | — |
 | 與 nfc_forum_2_0 差異 | **NXP 獨有表** — nfc_forum_2_0_pkg/__table__.py 無同名表。 |
 
@@ -1051,7 +1051,7 @@
 |---|---|
 | 定義 | [`__table__.py:502`](../../nci_decoder/Nxp_pkg/__table__.py#L502) |
 | NCI spec / 來源 | Table 1 |
-| 直接使用的 handler | [`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER`<br>[`Proprietary.py:135`](../../nci_decoder/Nxp_pkg/Proprietary.py#L135) `RF_GET_TRANSITION_CMD` |
+| 直接使用的 handler | [`NCI_Core.py:308`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L308) `VALUE_OF_REGISTER`<br>[`Proprietary.py:135`](../../nci_decoder/Nxp_pkg/Proprietary.py#L135) `RF_GET_TRANSITION_CMD` |
 | 間接使用（經 `Origin.*`） | — |
 | 與 nfc_forum_2_0 差異 | **NXP 獨有表** — nfc_forum_2_0_pkg/__table__.py 無同名表。 |
 
@@ -1128,7 +1128,7 @@
 |---|---|
 | 定義 | [`__table__.py:578`](../../nci_decoder/Nxp_pkg/__table__.py#L578) |
 | NCI spec / 來源 | Table 3 |
-| 直接使用的 handler | [`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER` |
+| 直接使用的 handler | [`NCI_Core.py:308`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L308) `VALUE_OF_REGISTER` |
 | 間接使用（經 `Origin.*`） | — |
 | 與 nfc_forum_2_0 差異 | **NXP 獨有表** — nfc_forum_2_0_pkg/__table__.py 無同名表。 |
 

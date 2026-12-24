@@ -78,6 +78,25 @@ def test_lb_fwi_adc_fo_takes_adc_from_bit_2():
 			assert f"     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] ({adc})" in lines
 
 
+def test_ln_wt_is_the_low_4_bits_for_every_vendor():
+	# NCI 2.0: 1 octet, the 4 most significant bits are RFU; RWT as in ECMA-340 12.5.1.2.1
+	rwt = "     ~ Waiting Time defined in [DIGITAL]: "
+	exponent = rwt + "RWT = 256*16/fc * 2^WT = "
+	warning = "      * Warning: "
+	for value, expected in (
+		("01 00", ["    * Val: 0 (00)", exponent + "0.302 ms"]),
+		("01 0A", ["    * Val: 10 (0A)", exponent + "309.314 ms"]),
+		("01 0E", ["    * Val: 14 (0E)", exponent + "4949.031 ms"]),
+		("01 0F", ["    * Val: 15 (0F)", rwt + "RFU (WT > 14)"]),
+		("01 1A", ["    * Val: 10 (1A)", exponent + "309.314 ms", warning + "upper 4 bits are RFU, expected 0 (raw 1A)"]),
+		("02 0A 05", ["    * Val: 10 (0A)", exponent + "309.314 ms", warning + "Len 2, expected 1 (raw 0A05)"]),
+	):
+		size = len(value.split())
+		for vendor in ("None", "Nxp"):
+			lines = decode_lines(f"20 02 {size + 2:02X} 01 60 {value}", vendor=vendor)
+			assert lines[lines.index("    * ID: LN_WT (60)") + 2:-1] == expected, (vendor, value)
+
+
 def test_ln_wt_is_exponent():
 	lines = decode_lines("40 03 08 00 02 60 01 04 60 01 0F")
 	assert "     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 4.833 ms" in lines

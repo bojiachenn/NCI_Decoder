@@ -280,9 +280,6 @@ def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 		print("     ~ Frame Waiting time Integer:", int(val_b[0:4], 2), "("+val_b[0:4]+")")
 		print("     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL]", "("+val_b[5]+")")
 		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[7]+")")
-	elif(id == '60'): # LN_WT
-		print("    * Val:", int(val, 16), "ms ("+val+")")
-		print("     ~ Waiting Time defined in [DIGITAL].")
 	elif(id == '82'): # NFCDEP_OP
 		val_b = bits(val)
 		print("    * Val:", val_b, "("+val+")")

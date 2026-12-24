@@ -5,7 +5,7 @@
 // NXP copy of VALUE_OF_CFG_PARA and VALUE_OF_REGISTER (A0xx / A1xx parameters).
 // Cross-packet module globals live in ctx.state: ULPDET_CFG (A10F -> A015),
 // RSTN_CFG (A007 -> A08E), PWR_MODE_00 (Proprietary 2F 00 -> A10B).
-import forum from '../forum20/nciCore.js';
+import forum, { CFG_1OCT, LN_WT } from '../forum20/nciCore.js';
 import { ValTooShort, valSlice, valTooShortLine } from '../../core/valSlice.js';
 
 // ---------------------------------------------------------------- py helpers
@@ -111,7 +111,7 @@ const get = (tbl, key) => (Object.prototype.hasOwnProperty.call(tbl, key) ? tbl[
  */
 export function VALUE_OF_CFG_PARA(id, val, p, ctx) {
   let lenWarning = null;
-  if (BITFIELD_1OCT.has(id) && val.length > 2) {
+  if (CFG_1OCT.has(id) && val.length > 2) {
     lenWarning = `      * Warning: Len ${val.length / 2}, expected 1 (raw ${val})`;
     val = val.slice(0, 2);
   }
@@ -123,9 +123,6 @@ export function VALUE_OF_CFG_PARA(id, val, p, ctx) {
   }
   if (lenWarning !== null) p(lenWarning);
 }
-
-/** 1-octet bit-field parameters: decoded from the first octet only if Len > 1 */
-const BITFIELD_1OCT = new Set(['02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '62', '82', '85']);
 
 function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
   const idn = int16(id);
@@ -254,8 +251,7 @@ function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
     p(pj('    * Val:', b, `(${val})`));
     p(pj('     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.', `(${b.slice(6, 7)})`));
   } else if (id === '60') { // LN_WT
-    p(pj('    * Val:', int16Str(val), `ms (${val})`));
-    p('     ~ Waiting Time defined in [DIGITAL].');
+    LN_WT(val, p);
   } else if (id === '61') { // LN_ATR_RES_GEN_BYTES
     p(pj('    * Val:', val));
     p('     ~ General Bytes in ATR_RES (defined in [DIGITAL]).');

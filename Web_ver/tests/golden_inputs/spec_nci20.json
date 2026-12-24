@@ -66,5 +66,17 @@
  {"vendor": "Nxp", "hex": "4F 00 01 E0", "prev": []},
  {"vendor": "Nxp", "hex": "4F 00 01 E3", "prev": []},
  {"vendor": "Nxp", "hex": "4F 00 01 DF", "prev": []},
- {"vendor": "Nxp", "hex": "4F 30 01 E0", "prev": []}
+ {"vendor": "Nxp", "hex": "4F 30 01 E0", "prev": []},
+ {"vendor": "None", "hex": "20 02 04 01 60 01 00", "prev": []},
+ {"vendor": "None", "hex": "20 02 04 01 60 01 0A", "prev": []},
+ {"vendor": "None", "hex": "20 02 04 01 60 01 0F", "prev": []},
+ {"vendor": "None", "hex": "20 02 04 01 60 01 1A", "prev": []},
+ {"vendor": "None", "hex": "20 02 04 01 60 01 FF", "prev": []},
+ {"vendor": "None", "hex": "20 02 05 01 60 02 0A 05", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 04 01 60 01 00", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 04 01 60 01 0A", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 04 01 60 01 0F", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 04 01 60 01 1A", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 04 01 60 01 FF", "prev": []},
+ {"vendor": "Nxp", "hex": "20 02 05 01 60 02 0A 05", "prev": []}
 ]

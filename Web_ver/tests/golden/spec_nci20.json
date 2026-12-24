@@ -542,5 +542,101 @@
   "source": "golden_inputs/spec_nci20.json",
   "output": "  << TEST_PRBS_RSP >>  \n  * Status: RFU\n#end\n",
   "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 60 01 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 0 (00)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 0.302 ms\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 60 01 0A",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 60 01 0F",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 15 (0F)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 60 01 1A",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 (1A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n      * Warning: upper 4 bits are RFU, expected 0 (raw 1A)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 60 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 15 (FF)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n      * Warning: upper 4 bits are RFU, expected 0 (raw FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 05 01 60 02 0A 05",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 2\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n      * Warning: Len 2, expected 1 (raw 0A05)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 60 01 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 0 (00)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 0.302 ms\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 60 01 0A",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 60 01 0F",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 15 (0F)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 60 01 1A",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 (1A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n      * Warning: upper 4 bits are RFU, expected 0 (raw 1A)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 60 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 15 (FF)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n      * Warning: upper 4 bits are RFU, expected 0 (raw FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 60 02 0A 05",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 2\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n      * Warning: Len 2, expected 1 (raw 0A05)\n#end\n",
+  "error": null
  }
 ]

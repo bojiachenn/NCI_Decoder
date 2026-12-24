@@ -91,7 +91,7 @@
   "prev": [],
   "note": "LN_WT longer than JS Number can hold",
   "source": "golden_inputs/input_validation.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 8\n    * Val: 18446744073709551615 (FFFFFFFFFFFFFFFF)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 8\n    * Val: 15 (FF)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n      * Warning: upper 4 bits are RFU, expected 0 (raw FF)\n      * Warning: Len 8, expected 1 (raw FFFFFFFFFFFFFFFF)\n#end\n",
   "error": null
  },
  {
@@ -100,7 +100,7 @@
   "prev": [],
   "note": "LN_WT 2^64 + 1",
   "source": "golden_inputs/input_validation.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 9\n    * Val: 18446744073709551617 (010000000000000001)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 9\n    * Val: 1 (01)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 0.604 ms\n      * Warning: Len 9, expected 1 (raw 010000000000000001)\n#end\n",
   "error": null
  },
  {

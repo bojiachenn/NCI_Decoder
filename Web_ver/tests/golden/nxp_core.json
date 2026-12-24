@@ -1500,7 +1500,7 @@
   "hex": "40 03 05 00 01 60 01 0E",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 14 ms (0E)\n     ~ Waiting Time defined in [DIGITAL].\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 14 (0E)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 4949.031 ms\n#end\n",
   "error": null
  },
  {
@@ -2368,7 +2368,7 @@
   "hex": "40 03 05 00 01 60 01 0A",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 ms (0A)\n     ~ Waiting Time defined in [DIGITAL].\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 1\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n#end\n",
   "error": null
  },
  {

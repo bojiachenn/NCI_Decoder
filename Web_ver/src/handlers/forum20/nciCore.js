@@ -122,8 +122,8 @@ const TEXT_PARAMS = {
   61: 'General Bytes in ATR_RES (defined in [DIGITAL]).',
 };
 const BIT_RATE_PARAMS = new Set(['18', '21', '3E', '5B', '68']);
-/** 1-octet bit-field parameters: decoded from the first octet only if Len > 1 */
-const BITFIELD_1OCT = new Set(['02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '62', '82', '85']);
+/** 1-octet parameters: decoded from the first octet only if Len > 1 */
+export const CFG_1OCT = new Set(['02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '60', '62', '82', '85']);
 
 /** Table 132 bit rate: defined value, 80-FE proprietary, anything else RFU */
 export function bitRateText(ctx, val) {
@@ -145,7 +145,7 @@ export function bitRateText(ctx, val) {
 export function VALUE_OF_CFG_PARA(out, ctx, id, val, start) {
   const meta = start === undefined ? {} : { start, end: start + val.length / 2 };
   let lenWarning = null;
-  if (BITFIELD_1OCT.has(id) && val.length > 2) {
+  if (CFG_1OCT.has(id) && val.length > 2) {
     lenWarning = `      * Warning: Len ${val.length / 2}, expected 1 (raw ${val})`;
     val = val.slice(0, 2);
   }
@@ -156,6 +156,23 @@ export function VALUE_OF_CFG_PARA(out, ctx, id, val, start) {
     out.line(valTooShortLine(e, val), { ...meta, level: 'error' });
   }
   if (lenWarning !== null) out.line(lenWarning, meta);
+}
+
+/**
+ * LN_WT: WT is an exponent (0..14), not milliseconds: RWT = (256*16/fc) * 2^WT (ECMA-340 12.5.1.2.1).
+ * Only the low 4 bits count, the others are RFU.
+ * @param {(text: string) => void} p  print one line
+ */
+export function LN_WT(val, p) {
+  const n = parseInt(val, 16) & 0x0f;
+  p(`    * Val: ${n} (${val})`);
+  if (n <= 14) {
+    const ms = ((256 * 16) / 13.56e6) * 2 ** n * 1000;
+    p(`     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = ${ms.toFixed(3)} ms`);
+  } else {
+    p('     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)');
+  }
+  if (val[0] !== '0') p(`      * Warning: upper 4 bits are RFU, expected 0 (raw ${val})`);
 }
 
 function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
@@ -249,15 +266,7 @@ function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
     p(`    * Val: ${b} (${val})`);
     p(`     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (${b[6]})`);
   } else if (id === '60') { // LN_WT
-    // fix: WT is an exponent (0..14), not milliseconds: RWT = (256*16/fc) * 2^WT
-    const n = BigInt(`0x${val}`); // Len is not checked: a long value must keep all its digits
-    p(`    * Val: ${n} (${val})`);
-    if (n <= 14n) {
-      const ms = ((256 * 16) / 13.56e6) * 2 ** Number(n) * 1000;
-      p(`     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = ${ms.toFixed(3)} ms`);
-    } else {
-      p('     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)');
-    }
+    LN_WT(val, p);
   } else if (id in TEXT_PARAMS) {
     p(`    * Val: ${val}`);
     p(`     ~ ${TEXT_PARAMS[id]}`);

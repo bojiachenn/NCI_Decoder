@@ -335,13 +335,16 @@ def BIT_RATE_TEXT(val, NFC_table):
 # 1-octet bit-field parameters: decoded from the first octet only if Len > 1
 CFG_BITFIELD_1OCT = ('02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '62', '82', '85')
 
+# All parameters defined as 1 octet of which only the first is decoded if Len > 1
+CFG_1OCT = CFG_BITFIELD_1OCT + ('60',)
+
 # Parameters that print their "* Val:" line themselves; it is the plain hex value for all others
 CFG_WITH_OWN_VAL_LINE = ('00', '10', '18', '21', '3E', '52', '53', '55', '5B', '60', '68', '80', '81', '83')
 
 def VALUE_OF_CFG_PARA(id, val, NFC_table, body=None):
 	"""body: a vendor's own VALUE_OF_CFG_PARA_BODY (it can hand the parameters it does not change back to this one)."""
 	len_warning = None
-	if(id in CFG_BITFIELD_1OCT and len(val) > 2):
+	if(id in CFG_1OCT and len(val) > 2):
 		len_warning = "      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")"
 		val = val[0:2]
 	try:
@@ -450,14 +453,17 @@ def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 	elif(id == '5C'): # LI_A_RATS_TC1
 		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[6]+")")
 	elif(id == '60'): # LN_WT
-		# WT is an exponent (0..14), not milliseconds: RWT = (256*16/fc) * 2^WT
-		n = int(val, 16)
+		# WT is an exponent (0..14), not milliseconds: RWT = (256*16/fc) * 2^WT (ECMA-340 12.5.1.2.1).
+		# Only the low 4 bits count, the others are RFU.
+		n = int(val, 16) & 0x0F
 		print("    * Val:", n, "("+val+")")
 		if(n <= 14):
 			ms = (256 * 16) / 13.56e6 * 2 ** n * 1000
 			print("     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = "+"{:.3f}".format(ms)+" ms")
 		else:
 			print("     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)")
+		if(val[0] != '0'):
+			print("      * Warning: upper 4 bits are RFU, expected 0 (raw "+val+")")
 	elif(id == '61'): # LN_ATR_RES_GEN_BYTES
 		print("     ~ General Bytes in ATR_RES (defined in [DIGITAL]).")
 	# Other Parameters
