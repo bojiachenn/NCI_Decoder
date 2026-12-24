@@ -106,5 +106,11 @@ export function mountDecode(root, app) {
 
   root.replaceChildren(h('section', { class: 'page decode-page' }, input, toolbar, results));
   run();
-  return { onVendorChange: run };
+  return {
+    onVendorChange: run,
+    onRoute(hex) {
+      if (hex !== null) input.value = hex;
+      run();
+    },
+  };
 }

@@ -198,7 +198,7 @@ export function mountLog(root, app) {
             return;
           }
           body = res
-            ? renderPacket(res, { onDoc: app.openDoc, vendorDocDir: VENDORS[app.vendorKey()].docDir })
+            ? renderPacket(res, { onDoc: app.openDoc, vendorDocDir: VENDORS[r.vendor].docDir })
             : h('div', { class: 'ln error' }, e.prefix);
           el.append(body);
           el.classList.add('open');

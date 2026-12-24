@@ -16,9 +16,13 @@ const drawerOpen = document.getElementById('drawer-open');
 
 for (const v of Object.values(VENDORS)) vendorSel.append(new Option(v.label, v.key));
 
-const query = new URLSearchParams(location.hash.split('?')[1] || '');
-let vendor = resolveVendor(query.get('v') || localStorage.getItem('nci.vendor') || 'forum20');
+const hashQuery = () => new URLSearchParams(location.hash.split('?')[1] || '');
+let vendor = resolveVendor(hashQuery().get('v') || localStorage.getItem('nci.vendor') || 'forum20');
 vendorSel.value = vendor;
+
+// the top bar wraps to two rows on narrow screens; styles.css keeps jump targets below it
+const topbar = document.querySelector('.topbar');
+new ResizeObserver(() => document.documentElement.style.setProperty('--topbar-h', `${topbar.offsetHeight + 8}px`)).observe(topbar);
 
 let page = null; // { name, api }
 
@@ -69,6 +73,16 @@ function route() {
     }
     page = { name, api: mountReference(appEl, app, r) };
     return;
+  }
+  if (name === 'decode') {
+    // "#/decode?v=<vendor>&hex=<packets>" (the share link); plain "#/decode" keeps what is there
+    const query = hashQuery();
+    const v = query.get('v') && resolveVendor(query.get('v'));
+    if (v && v !== vendor) app.setVendor(v);
+    if (page?.name === 'decode') {
+      page.api.onRoute(query.get('hex'));
+      return;
+    }
   }
   if (page?.name === name) return;
   page = { name, api: name === 'log' ? mountLog(appEl, app) : mountDecode(appEl, app) };

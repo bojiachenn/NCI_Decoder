@@ -191,6 +191,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 @media (max-width: 900px) {
   .log-inputs, .ref-page { grid-template-columns: 1fr; }
   .ref-page { height: auto; }
+  /* the window scrolls here: near the top of the page the top bar would cover the jump target */
+  html { scroll-padding-top: var(--topbar-h, 60px); }
   .log-pkt-head { grid-template-columns: 1fr auto; }
   .log-pkt-head .ts, .log-pkt-head .raw { display: none; }
 }

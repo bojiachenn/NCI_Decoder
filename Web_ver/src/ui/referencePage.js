@@ -81,11 +81,6 @@ export function mountReference(root, app, route) {
       location.hash = href;
     }
   }
-  content.addEventListener('click', (e) => {
-    const href = e.target.closest('a[href^="#/ref/"]')?.getAttribute('href');
-    if (href === location.hash) go(href);
-  });
-
   const toOverview = h('button', {
     type: 'button', class: 'to-overview', hidden: true,
     onclick: () => go(refRoute(currentKey, overviewAnchor(currentKey))),
@@ -104,6 +99,7 @@ export function mountReference(root, app, route) {
   let currentKey = null;
   function show(key, anchor) {
     key = key || 'README';
+    const opened = currentKey !== null;
     if (key !== currentKey) {
       renderDoc(content, key);
       currentKey = key;
@@ -111,14 +107,25 @@ export function mountReference(root, app, route) {
       for (const a of docNav.querySelectorAll('a')) a.classList.toggle('on', a.dataset.key === key);
     }
     requestAnimationFrame(() => {
-      if (!scrollToAnchor(content, anchor)) content.scrollTop = 0;
+      if (!scrollToAnchor(content, anchor)) {
+        content.scrollTop = 0;
+        // narrow layout: the window scrolls, and the document starts below the list of documents
+        if (opened) content.scrollIntoView({ block: 'start' });
+        else window.scrollTo(0, 0);
+      }
       updateButton();
     });
   }
 
-  root.replaceChildren(h('section', { class: 'page ref-page' },
+  const section = h('section', { class: 'page ref-page' },
     h('nav', { class: 'ref-side' }, search, results, docNav),
-    content, toOverview));
+    content, toOverview);
+  // a second click on the same link (document, search hit or list) jumps again
+  section.addEventListener('click', (e) => {
+    const href = e.target.closest('a[href^="#/ref/"]')?.getAttribute('href');
+    if (href === location.hash) go(href);
+  });
+  root.replaceChildren(section);
   show(route.key, route.anchor);
 
   return { onRoute: (r) => show(r.key, r.anchor) };
