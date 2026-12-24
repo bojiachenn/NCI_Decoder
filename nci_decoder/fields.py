@@ -154,3 +154,8 @@ def flags(b, labels, table, width=0, indent="      "):
 	"""One line per bit: labels maps the index in the bit string b to its label."""
 	for i, label in labels.items():
 		print(indent + f"* {label}:".ljust(width), table.get("0" + b[i:i+1]))
+
+
+def signed16(number):
+	"""16-bit two's complement: 0xFFFF -> -1"""
+	return number - 0x10000 if number & 0x8000 else number
