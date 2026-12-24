@@ -148,7 +148,7 @@ function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
     p(pj('    * Val:', val));
     p('     ~ As defined in [ACTIVITY] for the Collision Resolution Activity.');
   } else if (id === '10') { // PB_AFI
-    p(pj('    * Val: ', val));
+    p(pj('    * Val:', val));
     p('     ~ Application family identifier (as defined in [DIGITAL]).');
   } else if (id === '12') { // PB_ATTRIB_PARAM1
     p(pj('    * Val:', val));

@@ -27,12 +27,27 @@ def test_dispatch_success_core_reset_cmd_vendor_nxp_routes_to_nxp_pkg():
     assert "Payload error" not in out
 
 
-def test_dispatch_unknown_gid_oid_raises_key_error_with_captured_output():
-    # octet0=0x23: MT=CMD(001), PBF=0, GID=0011 ("NFCC Management"), which
-    # nfc_forum_2_0_pkg/__ctrl__.py's tbl_nci_ctrl never defines a key for.
-    with pytest.raises(KeyError) as exc_info:
-        decode("230000", vendor="None")
-    assert "ERROR_NOT_FOUND" in exc_info.value.captured_output
+PROPRIETARY_NOTE = "  (Proprietary 指令是廠商自訂格式，目前只支援 NXP；其他廠商（例如 ST）的專屬指令尚未實作)"
+
+
+@pytest.mark.parametrize("hex_str, vendor, where, extra", [
+    ("230000", "None", "GID NFCC Management / OID 00 / CMD) for NFC Forum NCI 2.0", []),   # GID without commands
+    ("250000", "None", "GID 5 / OID 00 / CMD) for NFC Forum NCI 2.0", []),                 # GID that has no name
+    ("8A0000", "None", "GID A / OID 00 / RFU) for NFC Forum NCI 2.0", []),                 # RFU message type
+    ("6F2500", "Nxp", "GID Proprietary / OID 25 / NTF) for NXP (SN2x0)", []),
+    ("4F0201AA", "St", "GID Proprietary / OID 02 / RSP) for NFC Forum NCI 2.0", [PROPRIETARY_NOTE]),
+    ("330000", "None", "GID NFCC Management / OID 00 / CMD) for NFC Forum NCI 2.0", ["PBF: 1"]),
+])
+@pytest.mark.parametrize("mode", [1, 2])
+def test_unknown_command_is_reported_like_the_web_decoder(hex_str, vendor, where, extra, mode):
+    assert decode(hex_str, vendor=vendor, mode=mode).splitlines() == [
+        "  << ERROR_NOT_FOUND >>  " + (hex_str if mode == 1 else ""),
+        f"Error: control code not found ({where}, please check the documentation.", *extra, "#end"]
+
+
+def test_pb_afi_value_has_one_space():
+    for vendor in ("None", "Nxp"):
+        assert "    * Val: 00" in decode("20020401100100", vendor=vendor).splitlines()
 
 
 def test_dispatch_payload_length_mismatch_prints_payload_error():

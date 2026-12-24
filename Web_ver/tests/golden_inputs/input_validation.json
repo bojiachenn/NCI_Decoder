@@ -2,5 +2,14 @@
  {"vendor":"None","hex":"6","prev":[]},
  {"vendor":"None","hex":"0G 00 00","prev":[]},
  {"vendor":"None","hex":"60 00","prev":[]},
- {"vendor":"Nxp","hex":"","prev":[]}
+ {"vendor":"Nxp","hex":"","prev":[]},
+ {"vendor": "None", "hex": "23 00 00", "prev": [], "note": "unknown command: GID without commands"},
+ {"vendor": "None", "hex": "25 00 00", "prev": [], "note": "unknown command: GID without a name"},
+ {"vendor": "St", "hex": "4F 02 01 AA", "prev": [], "note": "unknown command: Proprietary on a vendor without proprietary commands"},
+ {"vendor": "None", "hex": "8A 00 00", "prev": [], "note": "unknown command: RFU message type"},
+ {"vendor": "None", "hex": "33 00 00", "prev": [], "note": "unknown command with PBF = 1"},
+ {"vendor": "Nxp", "hex": "25 00 00", "prev": [], "note": "unknown command: GID without a name, NXP"},
+ {"vendor": "None", "hex": "20 02 0B 01 60 08 FF FF FF FF FF FF FF FF", "prev": [], "note": "LN_WT longer than JS Number can hold"},
+ {"vendor": "None", "hex": "20 02 0C 01 60 09 01 00 00 00 00 00 00 00 01", "prev": [], "note": "LN_WT 2^64 + 1"},
+ {"vendor": "Nxp", "hex": "20 02 04 01 10 01 00", "prev": [], "note": "PB_AFI: one space after Val"}
 ]

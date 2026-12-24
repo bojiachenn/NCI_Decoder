@@ -410,8 +410,8 @@
   "prev": [],
   "note": "DATA header with RFU bits set in octet 1: Python raises (dispatch miss, KeyError), so golden only checks that JS does not throw",
   "source": "golden_inputs/coverage_gaps.json",
-  "output": "  << ERROR_NOT_FOUND >>  \n",
-  "error": "KeyError: 'DATA'"
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID NCI Core / OID 04 / DATA) for NXP (SN2x0), please check the documentation.\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",

@@ -2,6 +2,7 @@ import sys, os, random
 import contextlib
 import json
 import locale
+import re
 from nci_decoder import Decoder_Main
 import log_profiles
 
@@ -46,11 +47,8 @@ def decode_and_print(prefix, hex_str, vendor, chip_model):
     print(prefix, end="")
     try:
         Decoder_Main.NFC_NCI_DECODER(int(len(hex_str)/2), hex_str, vendor, chip_model, 1)
-    except KeyError as e1:
-        print(f"Error: {e1} control code not found, please check the documentation.")
-        print("#end")
-    except ValueError as e2:
-        print(f"Error: {e2}")
+    except ValueError as e:
+        print(f"Error: {e}")
         print("#end")
     except Exception as e:
         print("Error: Unexpected error!!")
@@ -299,14 +297,16 @@ def mode_1():
                 print("")
             print("\033[36mDone!!\033[0m\n")
 
+def normalize_hex(text):
+    """Drop "0x" (any case), commas and all whitespace; uppercase (mirrors normalizeHex in Web_ver/src/core/decoder.js)."""
+    return re.sub(r"[,\s\ufeff]", "", re.sub("0x", "", text, flags=re.IGNORECASE)).upper()
+
 def mode_2():
+    # 每次進入選單 2 都從初始解碼狀態開始；選單 2 內連續輸入的封包仍會互相影響（HDLL 的 RSP 需要前一個 CMD）
+    Decoder_Main.reset_state(config.get("vendor", "None"))
     while True:
         print("Input the \"\033[33mNCI raw data\033[0m\" or \"\033[31m-1\033[0m\" back to Menu: ", end="")
-        raw = input().strip()
-        raw = raw.replace("0x", "")
-        raw = raw.replace(",", "")
-        raw = raw.replace(" ", "")
-        raw = raw.upper()
+        raw = normalize_hex(input())
 
         if(raw == "-1"):
             clear_terminal()
@@ -316,11 +316,9 @@ def mode_2():
             print(f"decoding... \033[32m{raw}\033[0m\n")
             try:
                 Decoder_Main.NFC_NCI_DECODER(int(len(raw)/2), raw, config.get("vendor", "None"), config.get("chip_model", "None"), 2)
-            except KeyError as e1:
-                print(f"\033[31mError:\033[0m \033[33m{e1}\033[0m control code not found, please check the documentation.\n")
-            except ValueError as e2:
+            except ValueError as e:
                 print("\033[31mError: \033[33mNCI raw data\033[0m invalid. Try again!!")
-                print(f"\033[31mError: \033[0m{e2}\n")
+                print(f"\033[31mError: \033[0m{e}\n")
             except Exception as e:
                 print("\033[31mError: \033[0mUnexpected error!!")
                 print("type:", type(e))

@@ -30,5 +30,86 @@
   "source": "golden_inputs/input_validation.json",
   "output": "Error: Unknown raw data!\n",
   "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "23 00 00",
+  "prev": [],
+  "note": "unknown command: GID without commands",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID NFCC Management / OID 00 / CMD) for NFC Forum NCI 2.0, please check the documentation.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "25 00 00",
+  "prev": [],
+  "note": "unknown command: GID without a name",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID 5 / OID 00 / CMD) for NFC Forum NCI 2.0, please check the documentation.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "St",
+  "hex": "4F 02 01 AA",
+  "prev": [],
+  "note": "unknown command: Proprietary on a vendor without proprietary commands",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID Proprietary / OID 02 / RSP) for NFC Forum NCI 2.0, please check the documentation.\n  (Proprietary 指令是廠商自訂格式，目前只支援 NXP；其他廠商（例如 ST）的專屬指令尚未實作)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "8A 00 00",
+  "prev": [],
+  "note": "unknown command: RFU message type",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID A / OID 00 / RFU) for NFC Forum NCI 2.0, please check the documentation.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "33 00 00",
+  "prev": [],
+  "note": "unknown command with PBF = 1",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID NFCC Management / OID 00 / CMD) for NFC Forum NCI 2.0, please check the documentation.\nPBF: 1\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "25 00 00",
+  "prev": [],
+  "note": "unknown command: GID without a name, NXP",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID 5 / OID 00 / CMD) for NXP (SN2x0), please check the documentation.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 0B 01 60 08 FF FF FF FF FF FF FF FF",
+  "prev": [],
+  "note": "LN_WT longer than JS Number can hold",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 8\n    * Val: 18446744073709551615 (FFFFFFFFFFFFFFFF)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 0C 01 60 09 01 00 00 00 00 00 00 00 01",
+  "prev": [],
+  "note": "LN_WT 2^64 + 1",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 9\n    * Val: 18446744073709551617 (010000000000000001)\n     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 10 01 00",
+  "prev": [],
+  "note": "PB_AFI: one space after Val",
+  "source": "golden_inputs/input_validation.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PB_AFI (10)\n    * Len: 1\n    * Val: 00\n     ~ Application family identifier (as defined in [DIGITAL]).\n#end\n",
+  "error": null
  }
 ]

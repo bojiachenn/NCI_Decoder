@@ -44,6 +44,14 @@ def _undecodable(raw, mode, message):
 	if mode == 1:
 		print("#end")
 
+
+def _not_found(pkg, gid, gid_val, oid, mt_val, label):
+	# Same text as the web decoder (Web_ver/src/core/decoder.js decodePacket)
+	print(f"Error: control code not found (GID {gid_val or format(gid, 'X')} / OID {oid} / {mt_val}) for {label}, please check the documentation.")
+	if gid_val == "Proprietary" and not pkg.tbl_nci_ctrl.get("Proprietary"):
+		print("  (Proprietary 指令是廠商自訂格式，目前只支援 NXP；其他廠商（例如 ST）的專屬指令尚未實作)")
+
+
 def NFC_NCI_DECODER(length, string, vendor, model, mode):
 	vendor_pkg = vendor_registry.resolve(vendor)
 	pkg = vendor_registry.load(vendor_pkg.ctrl_module)
@@ -92,27 +100,24 @@ def NFC_NCI_DECODER(length, string, vendor, model, mode):
 			try:
 				handler = pkg.tbl_nci_ctrl[gid_val][oid][mt_val]
 			except KeyError:
-				print("  << ERROR_NOT_FOUND >>  ", end="")
+				print("  << ERROR_NOT_FOUND >>  " + (raw if mode == 1 else ""))
+				_not_found(pkg, int(first_oct_b[4::], 2), gid_val, oid, mt_val, vendor_pkg.label)
+			else:
+				print("  << "+handler.__name__+" >>  ", end="")
 				if(mode == 1):
 					print(raw)
 				else:
 					print("")
-				raise
-			print("  << "+handler.__name__+" >>  ", end="")
-			if(mode == 1):
-				print(raw)
-			else:
-				print("")
-			try:
-				check = handler(StrictHex(raw[6::])) # 呼叫對應func，輸入rawdata
-			except PayloadTooShort as e:
-				print(f"Error: {e}")
-			else:
-				if(check != 2*(int(length)-3)):
-					print("Error: Payload error!!")
-					print("  Packet Len:", length, "Octet(s)")
-					print("  Payload Len:", payload_len, "Octet(s)")
-					print("  Check Len:", check/2, "Octet(s)")
+				try:
+					check = handler(StrictHex(raw[6::])) # 呼叫對應func，輸入rawdata
+				except PayloadTooShort as e:
+					print(f"Error: {e}")
+				else:
+					if(check != 2*(int(length)-3)):
+						print("Error: Payload error!!")
+						print("  Packet Len:", length, "Octet(s)")
+						print("  Payload Len:", payload_len, "Octet(s)")
+						print("  Check Len:", check/2, "Octet(s)")
 		if(pbf == "1"):
 			print("PBF: "+pbf)
 		print("#end")

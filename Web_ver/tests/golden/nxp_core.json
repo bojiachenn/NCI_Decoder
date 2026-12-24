@@ -1172,7 +1172,7 @@
   "hex": "40 03 05 00 01 10 01 00",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PB_AFI (10)\n    * Len: 1\n    * Val:  00\n     ~ Application family identifier (as defined in [DIGITAL]).\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PB_AFI (10)\n    * Len: 1\n    * Val: 00\n     ~ Application family identifier (as defined in [DIGITAL]).\n#end\n",
   "error": null
  },
  {

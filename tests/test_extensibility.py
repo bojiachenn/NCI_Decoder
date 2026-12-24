@@ -26,21 +26,14 @@ def forum_packets():
     return list(seen)
 
 
-def outcome(raw, vendor):
-    try:
-        return decode(raw, vendor=vendor, mode=1)
-    except KeyError as e:
-        return e.captured_output + repr(e)
-
-
 def test_template_package_prints_what_the_forum_package_prints(monkeypatch):
     monkeypatch.setitem(vendor_registry.VENDOR_PACKAGES, "tmpl",
                         vendor_registry._package("template_pkg", vendor_registry.DEFAULT_VENDOR_PACKAGE.label))
     packets = forum_packets()
     reached = set()
     for raw in packets:
-        out = outcome(raw, "None")
-        assert outcome(raw, "tmpl") == out, raw
+        out = decode(raw, vendor="None", mode=1)
+        assert decode(raw, vendor="tmpl", mode=1) == out, raw
         if "<< " in out:
             reached.add(out.split("<< ")[1].split(" >>")[0])
     ctrl = importlib.import_module("template_pkg.__ctrl__").tbl_nci_ctrl
@@ -77,5 +70,4 @@ def test_new_vendor_needs_only_a_package_and_a_registry_entry(acme):
 def test_new_command_needs_only_a_function_and_a_table_entry(acme):
     out = decode("203F0142", vendor=acme)
     assert "<< ACME_PING_CMD >>" in out and "* Ping: 42" in out and "Error" not in out
-    with pytest.raises(KeyError):
-        decode("203F0142")
+    assert "<< ERROR_NOT_FOUND >>" in decode("203F0142")

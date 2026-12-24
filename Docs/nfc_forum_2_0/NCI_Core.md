@@ -852,7 +852,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
    ~ [Param_10] ~  
     * ID: PB_AFI (10)
     * Len: 1
-    * Val:  00
+    * Val: 00
      ~ Application family identifier (as defined in [DIGITAL]).
 
    ~ [Param_11] ~  
@@ -1106,7 +1106,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 ### 實作備註
 - ✅ 已修正（2026-10）：`LB_FWI_ADC_FO`（3C）的 `b3 of ADC Coding field` 改取 `val_b[4:5]`，即 b3。
 - ✅ 已修正（2026-10）：`LN_WT`（60）視為 WT 指數，印 `<n> (raw)` 並依 `RWT = 256*16/fc * 2^WT` 換算毫秒（WT > 14 顯示 RFU）。
-- `PB_AFI`（10）：`print("    * Val: ", val)` 造成 `Val:` 後多一個空白。
+- ✅ 已修正（2026-12）：`PB_AFI`（10）的 `Val:` 後不再多一個空白。
 - ✅ 已修正（2026-10）：1-octet bit-field 參數（`CFG_BITFIELD_1OCT`）若 Len > 1，只解析第 1 octet 並加印 `* Warning: Len <m>, expected 1 (raw <val>)`。（`TOTAL_DURATION` 仍只取前 2 octets，多餘部分忽略。）
 - ✅ 已修正（2026-10）：`tbl_cfg_para` 改用 `lookup`，`0xA0`–`0xFE` 顯示 `Reserved`、`0x86`–`0x9F` 等範圍 key 顯示 `RFU`；Value 仍走預設分支只印 raw。
 - ✅ 已修正（2026-10）：Bit Rate 改用 `BIT_RATE_TEXT`，只有 `80`–`FE` 顯示 `For proprietary use`，其他未定義值（如 `07`）顯示 `RFU`。

@@ -250,10 +250,10 @@ function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
     p(`     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (${b[6]})`);
   } else if (id === '60') { // LN_WT
     // fix: WT is an exponent (0..14), not milliseconds: RWT = (256*16/fc) * 2^WT
-    const n = Number(BigInt(`0x${val}`));
+    const n = BigInt(`0x${val}`); // Len is not checked: a long value must keep all its digits
     p(`    * Val: ${n} (${val})`);
-    if (n <= 14) {
-      const ms = ((256 * 16) / 13.56e6) * 2 ** n * 1000;
+    if (n <= 14n) {
+      const ms = ((256 * 16) / 13.56e6) * 2 ** Number(n) * 1000;
       p(`     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = ${ms.toFixed(3)} ms`);
     } else {
       p('     ~ Waiting Time defined in [DIGITAL]: RFU (WT > 14)');

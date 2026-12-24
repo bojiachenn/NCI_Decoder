@@ -79,7 +79,7 @@ export function decodePacket(hexInput, ctx, mode = 2) {
     if (!h) {
       res.title = 'ERROR_NOT_FOUND';
       out.error(`Error: control code not found (GID ${gidName || gid.toString(16).toUpperCase()} / OID ${oid} / ${res.mt}) for ${ctx.vendor.label}, please check the documentation.`);
-      if (gidName === 'Proprietary' && ctx.vendor.key !== 'nxp') {
+      if (gidName === 'Proprietary' && !ctx.vendor.ctrl.Proprietary) {
         out.error('  (Proprietary 指令是廠商自訂格式，目前只支援 NXP；其他廠商（例如 ST）的專屬指令尚未實作)');
       }
       return res;

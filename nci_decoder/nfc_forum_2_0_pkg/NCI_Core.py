@@ -373,7 +373,7 @@ def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 	elif(id == '09' or id == '14' or id == '1A' or id == '2F'): # PA_DEVICES_LIMIT, PB_DEVICES_LIMIT, PF_DEVICES_LIMIT, PV_DEVICES_LIMIT
 		print("     ~ As defined in [ACTIVITY] for the Collision Resolution Activity.")
 	elif(id == '10'): # PB_AFI
-		print("    * Val: ", val)
+		print("    * Val:", val)
 		print("     ~ Application family identifier (as defined in [DIGITAL]).")
 	elif(id == '12'): # PB_ATTRIB_PARAM1
 		print("     ~ The values and coding of this parameter SHALL be as defined in [DIGITAL] for Param 1 of the ATTRIB command.")

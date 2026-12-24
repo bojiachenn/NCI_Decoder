@@ -257,3 +257,34 @@ def test_load_config_never_crashes(monkeypatch, tmp_path, data, expected, status
     with contextlib.redirect_stdout(io.StringIO()):
         assert Decoder.load_config(str(tmp_path / "config.json")) == status
     assert Decoder.config == (expected if status else {"vendor": "old"})
+
+
+def _run_mode_2(monkeypatch, *typed, vendor="Nxp"):
+    answers = iter([*typed, "-1"])
+    monkeypatch.setattr(builtins, "input", lambda *a: next(answers))
+    monkeypatch.setattr(Decoder, "clear_terminal", lambda: None)
+    monkeypatch.setattr(Decoder, "config", {"vendor": vendor, "chip_model": "None", "filter": "None"})
+    console = io.StringIO()
+    with contextlib.redirect_stdout(console):
+        Decoder.mode_2()
+    return console.getvalue()
+
+
+@pytest.mark.parametrize("typed", [
+    "20000101", "0x20 0x00 0x01 0x01", "0X20,0X00,0X01,0X01", "20\t00\t01\t01", " 20\u300000\u00a001\u200301 ", "\ufeff20000101",
+])
+def test_mode_2_accepts_any_0x_and_whitespace(monkeypatch, typed):
+    out = _run_mode_2(monkeypatch, typed)
+    assert "\033[32m20000101\033[0m" in out and "<< CORE_RESET_CMD >>" in out and "Error" not in out
+
+
+def test_mode_2_unknown_command_does_not_raise(monkeypatch):
+    out = _run_mode_2(monkeypatch, "6F2500")
+    assert "Error: control code not found (GID Proprietary / OID 25 / NTF) for NXP (SN2x0)" in out
+    assert "Unexpected error" not in out
+
+
+def test_mode_2_starts_from_the_initial_state_and_keeps_it_between_packets(monkeypatch):
+    out = _run_mode_2(monkeypatch, HDLL_GET_VERSION_CMD, HDLL_DL_OK_RSP)
+    assert "HW version" in out                                                 # the CMD typed before it counts
+    assert "HW version" not in _run_mode_2(monkeypatch, HDLL_DL_OK_RSP)      # a new visit starts over

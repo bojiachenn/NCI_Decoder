@@ -68,7 +68,7 @@ Spec：Table 2: MT Values（p.23）。定義於 [`Decoder_Main.py:8`](../../nci_
 實作備註：
 
 - MT = DATA 且 Octet 1 高 6 bits 為 0 時走 DATA packet 分支（Conn ID / Credits 由程式硬編碼解析，不使用 `tbl_conn_id`）；其餘都當作 Control packet 進行 dispatch。
-- `100`~`111` 查無時得到 `"RFU"`，接著 `tbl_nci_ctrl[...][oid]["RFU"]` 會 `KeyError`，程式印出 `<< ERROR_NOT_FOUND >>` 後重新拋出例外。
+- `100`~`111` 查無時得到 `"RFU"`，`tbl_nci_ctrl` 沒有 `"RFU"`，所以印 `<< ERROR_NOT_FOUND >>` 與 `Error: control code not found (... / RFU) ...`。
 
 <a id="tbl_gid_val"></a>
 ### tbl_gid_val
@@ -86,8 +86,8 @@ Spec：Table 139（程式註解 `#table 139`；p.191）。定義於 [`Decoder_Ma
 
 實作備註（vendor = `'None'` 實測）：
 
-- GID 為 `0x3`/`0x4`/`0xF` 時 `tbl_nci_ctrl` 沒有對應群組：例如 `23 00 00` 印出 `<< ERROR_NOT_FOUND >>` 並拋出 `KeyError: 'NFCC Management'`；`2F 00 00` 拋出 `KeyError: 'Proprietary'`。
-- 表中未列出的 GID（如 `0x5`）查表得 `None`，`25 00 00` 拋出 `KeyError: None`。
+- GID 為 `0x3`/`0x4`/`0xF` 時 `tbl_nci_ctrl` 沒有對應群組：例如 `23 00 00` 印出 `<< ERROR_NOT_FOUND >>` 與 `Error: control code not found (GID NFCC Management / OID 00 / CMD) for NFC Forum NCI 2.0, please check the documentation.`；`2F 00 00` 的 GID 印 `Proprietary`，並多印一行「專屬指令目前只支援 NXP」的說明。
+- 表中未列出的 GID（如 `0x5`）查表得 `None`，錯誤訊息改印 GID 的 hex：`25 00 00` 印 `GID 5 / OID 00 / CMD`。
 
 <a id="tbl_status_codes"></a>
 ## tbl_status_codes

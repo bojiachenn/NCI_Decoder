@@ -1028,8 +1028,8 @@
   "hex": "6F 25 00",
   "prev": [],
   "source": "Docs/nxp/Proprietary.md",
-  "output": "  << ERROR_NOT_FOUND >>  \n",
-  "error": "KeyError: '25'"
+  "output": "  << ERROR_NOT_FOUND >>  \nError: control code not found (GID Proprietary / OID 25 / NTF) for NXP (SN2x0), please check the documentation.\n#end\n",
+  "error": null
  },
  {
   "vendor": "Nxp",

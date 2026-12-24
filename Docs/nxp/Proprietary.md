@@ -1347,7 +1347,7 @@ DPC Info 每筆 6 octets（以 hex 字元索引描述）：
 | 0x3F CMD/RSP | `AST_UTILITY_CMD` / `_RSP` | 無同名函式；併入 `OPTIONAL_CMD/RSP` 的 Test ID `70` 分支 | 正常解析（見 [OPTIONAL_CMD](#optional_cmd--2f-3f)） |
 | 0x3F CMD/RSP | `DPC_HELPER_CMD` / `_RSP` | 無同名函式；併入 Test ID `04`（DPC_HELPER_ACT）與 `05`（DPC_HELPER）分支 | 正常解析 |
 | 0x3F CMD/RSP | `SWITCH_RF_FIELD_CMD` / `_RSP` | 無同名函式；併入 Test ID `32` 分支 | 正常解析 |
-| 0x25 NTF | `LPCD_FPC_NTF`（註解「找不到實作」） | **不存在**任何實作 | `6F 25 00` → `<< ERROR_NOT_FOUND >>` 並丟出 `KeyError: '25'` |
+| 0x25 NTF | `LPCD_FPC_NTF`（註解「找不到實作」） | **不存在**任何實作 | `6F 25 00` → `<< ERROR_NOT_FOUND >>` 與 `Error: control code not found (GID Proprietary / OID 25 / NTF) ...` |
 | 0x1C NTF | ✅ 已修正（2026-10）：已註冊於 `__ctrl__.py` OID `1C` | `LOW_POWER_TAG_REMOVAL_NTF`（[`Proprietary.py:189`](../../nci_decoder/Nxp_pkg/Proprietary.py#L189)）；無 payload，印 `(Empty)`，回傳 0 | 正常解析（見 [LOW_POWER_TAG_REMOVAL_NTF](#low_power_tag_removal_ntf--6f-1c)） |
 
 ### OID 0x32 已停用分支的 payload 格式
@@ -1417,7 +1417,8 @@ AST_UTILITY / DPC_HELPER(_ACT) / SWITCH_RF_FIELD 的 CMD 與 RSP 格式已完整
 - Raw：`6F 25 00`
 ```text
   << ERROR_NOT_FOUND >>  
-(Python 例外：KeyError: '25')
+Error: control code not found (GID Proprietary / OID 25 / NTF) for NXP (SN2x0), please check the documentation.
+#end
 ```
 - Raw：`6F 1C 00`（✅ 已修正（2026-10）：現已註冊，正常解析）
 ```text
@@ -1425,4 +1426,4 @@ AST_UTILITY / DPC_HELPER(_ACT) / SWITCH_RF_FIELD 的 CMD 與 RSP 格式已完整
          (Empty)         
 #end
 ```
-（`6F 25 00`：`Decoder_Main` 印出 `ERROR_NOT_FOUND` 後 `raise` 原例外 `KeyError: '25'`。）
+（2026-12 起找不到指令時不再丟出 `KeyError`，訊息和網頁版相同。）
