@@ -2,7 +2,9 @@
 
     python tools/code_stats.py                 lines of Python code per package
     python tools/code_stats.py --kept REF      every function, docstring and comment of REF
-                                               must still exist (same package, any place)
+                                               must still exist (same package, any place;
+                                               a table comment may live on in the 2.0 table
+                                               the package derives from)
 Code lines exclude comments, docstrings and blank lines.
 """
 import argparse
@@ -75,6 +77,17 @@ def kept_items(srcs):
     return items
 
 
+def comments_inside_tables(src):
+    """Comments between the braces of a table; the heading above a table is not one."""
+    found, depth = collections.Counter(), 0
+    for t in tokens(src):
+        if t.type == tokenize.OP:
+            depth += (t.string == "{") - (t.string == "}")
+        elif t.type == tokenize.COMMENT and depth:
+            found[squeeze(t.string)] += 1
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kept", metavar="REF")
@@ -82,7 +95,19 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     now = sources()
     if args.kept:
-        missing = kept_items(sources(args.kept)) - kept_items(now)
+        before = sources(args.kept)
+        missing = kept_items(before) - kept_items(now)
+        # A derived table no longer repeats the comments inside the 2.0 table.
+        inherited = comments_inside_tables(now["nci_decoder/nfc_forum_2_0_pkg/__table__.py"])
+        moved = {}
+        for path, src in before.items():
+            if path.endswith("/__table__.py"):
+                for text, n in comments_inside_tables(src).items():
+                    key = (group(path), "comment", text)
+                    if text in inherited and missing[key] <= n:
+                        moved[key] = missing[key]
+        missing -= collections.Counter(moved)
+        print(f"{sum(moved.values())} table comments now only in the 2.0 table")
         for (pkg, kind, text), n in sorted(missing.items()):
             print(f"MISSING {pkg} {kind} x{n}: {text[:160]}")
         print(f"{sum(missing.values())} missing since {args.kept}")

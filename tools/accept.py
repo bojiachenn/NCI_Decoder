@@ -1,12 +1,14 @@
-"""Acceptance check for every refactoring step. Stops at the first failure.
+"""Acceptance check for every refactoring step. Fails if any check fails.
 
     python tools/accept.py [--kept REF] [--quick]
 
 --quick skips the 2-million-packet comparison and fuzz_parity (use it between commits).
 vitest reads stored JSON and never runs Python: what protects the Python code is that the
 four generators, rerun here, reproduce the committed files exactly.
+Independent checks run at the same time; compare_trees runs alone, it uses every core.
 """
 import argparse
+import concurrent.futures
 import os
 import re
 import shutil
@@ -28,9 +30,21 @@ def run(title, cmd, cwd=REPO, env=None, check=None):
     problem = f"exit code {r.returncode}" if r.returncode else check(r.stdout) if check else None
     print(f"{'FAIL' if problem else 'ok  '} {title} ({time.time() - started:.0f} s)", flush=True)
     if problem:
-        print(problem, (r.stdout + r.stderr)[-6000:], sep="\n")
-        sys.exit(1)
+        print(problem, (r.stdout + r.stderr)[-6000:], sep="\n", flush=True)
+        raise SystemExit(1)
     return r.stdout
+
+
+def together(*checks):
+    """Run independent checks (argument tuples of run) at the same time; let all of them finish."""
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        jobs = [pool.submit(run, *args, **kwargs) for args, kwargs in checks]
+    if any(job.exception() for job in jobs):
+        sys.exit(1)
+
+
+def check(*args, **kwargs):
+    return args, kwargs
 
 
 def fuzz_problem(out):
@@ -48,18 +62,19 @@ def main():
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     py = [sys.executable, "-B"]
-    for name in GENERATORS:
-        run(name, py + [f"Web_ver/scripts/{name}.py"])
+    together(*[check(name, py + [f"Web_ver/scripts/{name}.py"]) for name in GENERATORS])
     # git diff, not git status: rewritten files may differ in line endings only
     run("generated files unchanged", ["git", "diff", "--exit-code", "--", "Web_ver/src", "Web_ver/tests"])
-    run("pytest", py + ["-m", "pytest", "-q", "-p", "no:cacheprovider"])
-    run("vitest", [NPX, "vitest", "run"], cwd=WEB)
-    run("vitest with log packets", [NPX, "vitest", "run", "tests/decodeLog.test.js"], cwd=WEB,
-        env={"LOG_GOLDEN_PACKETS": "1"})
+    checks = [check("pytest", py + ["-m", "pytest", "-q", "-p", "no:cacheprovider"]),
+              check("vitest", [NPX, "vitest", "run"], cwd=WEB),
+              check("vitest with log packets", [NPX, "vitest", "run", "tests/decodeLog.test.js"], cwd=WEB,
+                    env={"LOG_GOLDEN_PACKETS": "1"})]
     if args.kept:
-        run("functions, docstrings, comments kept", py + ["tools/code_stats.py", "--kept", args.kept])
+        checks.append(check("functions, docstrings, comments kept", py + ["tools/code_stats.py", "--kept", args.kept]))
     if not args.quick:
-        run("fuzz_parity", py + ["Web_ver/scripts/fuzz_parity.py"], check=fuzz_problem)
+        checks.append(check("fuzz_parity", py + ["Web_ver/scripts/fuzz_parity.py"], check=fuzz_problem))
+    together(*checks)
+    if not args.quick:
         print(run("old vs new Python", py + ["tools/compare_trees.py"]).strip())
     print(run("code lines", py + ["tools/code_stats.py"]).rstrip())
 

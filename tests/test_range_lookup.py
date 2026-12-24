@@ -108,3 +108,16 @@ def test_well_formed_helper_catches_reversed_range():
 def test_well_formed_helper_catches_overlapping_ranges():
     with pytest.raises(AssertionError):
         _assert_well_formed({"10-7F": "a", "40-9F": "b"})
+
+
+def test_derive_adds_replaces_and_drops_without_touching_the_base():
+    base = {"00": "a", "01": "b", "80-FE": "For proprietary use"}
+    derived = range_lookup.derive(base, {"01": "B", "80": "vendor"}, drop=["80-FE"])
+    assert list(derived.items()) == [("00", "a"), ("01", "B"), ("80", "vendor")]
+    assert range_lookup.lookup(derived, "81") == "RFU"       # not the meaning of the dropped base range
+    assert range_lookup.lookup(base, "81") == "For proprietary use"
+
+
+def test_derive_rejects_dropping_an_entry_the_base_does_not_have():
+    with pytest.raises(KeyError):
+        range_lookup.derive({"00": "a"}, {}, drop=["80-FE"])

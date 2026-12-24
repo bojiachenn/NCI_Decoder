@@ -40,3 +40,15 @@ def lookup(table, value, default="RFU"):
         if key is not None:
             return table[key]
     return default
+
+
+def derive(base, changes, drop=()):
+    """A vendor's version of the table `base`: `changes` adds or replaces entries, `drop` removes them.
+
+    Drop a base range such as '80-FE' if the vendor shows "RFU" for the values it does not
+    define; otherwise they would show the meaning of the base range.
+    """
+    unknown = [key for key in drop if key not in base]
+    if unknown:
+        raise KeyError(f"not in the base table: {unknown}")
+    return {key: value for key, value in base.items() if key not in drop} | changes
