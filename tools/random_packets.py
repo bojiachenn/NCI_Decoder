@@ -4,7 +4,8 @@ compare_trees.py changes one byte of a known packet at a time; this varies all o
 values that select branches more often than chance would, for every command of a vendor.
 Nested lengths rarely fit by chance, so the two notifications that carry RF technology
 specific and activation parameters are also built field by field, for every combination of
-RF Interface and RF Technology and Mode.
+RF Interface and RF Technology and Mode. For NXP there are also register values of every
+length, HDLL frames, and packets whose meaning depends on the packet before them.
 
 Usage: python tools/random_packets.py [base commit, default 4fd0fb8] [--rounds 400] [--seed 1]
 """
@@ -44,13 +45,62 @@ def nested(rnd, rounds):
                                f"{rnd.choice(LIKELY)}{rnd.choice(LIKELY)}{rnd.choice(LIKELY)}{sized(rnd, 6)}")
 
 
+def octets(rnd, n):
+    return "".join(rnd.choice(LIKELY) if rnd.random() < 0.7 else f"{rnd.randrange(256):02X}" for _ in range(n))
+
+
+def config(tag, value):
+    body = f"01{tag}{len(value) // 2:02X}{value}"
+    return f"2002{len(body) // 2:02X}{body}"
+
+
+def hdll(rnd, op, n):
+    return f"{(n + 1) >> 8 | rnd.choice((0, 0x20)):02X}{(n + 1) & 0xFF:02X}{op}{octets(rnd, n)}{octets(rnd, 2)}"
+
+
+def sec_write(rnd):
+    """DL_SEC_WRITE after the first chunk: size, address, data and, except in the last chunk, a hash."""
+    size = rnd.randrange(20)
+    body = f"{size:04X}{octets(rnd, 3 + size + rnd.choice((0, 32)))}"
+    return f"{0:02X}{len(body) // 2 + 1:02X}C0{body}{octets(rnd, 2)}"
+
+
+def nxp(rnd, rounds, ctrl):
+    """(earlier packets, packet)"""
+    tags = [t for t in importlib.import_module("Nxp_pkg.__table__").tbl_cfg_para if len(t) == 4]
+    for tag in tags:
+        for _ in range(rounds // 4):
+            n = rnd.choice((rnd.randrange(12), rnd.randrange(12), rnd.randrange(12, 60), rnd.randrange(60, 252)))
+            yield (), config(tag, octets(rnd, n))
+    for op in ctrl["HDLL"]:
+        for _ in range(rounds // 8):
+            before = (hdll(rnd, rnd.choice(("F1", "F2", "F4", "E0", "C0")), 3),) if rnd.random() < 0.8 else ()
+            yield before, hdll(rnd, op, rnd.choice((3, 3, 8, 19, 25, 31, 135, 501)))
+    for _ in range(rounds // 4):
+        yield (), sec_write(rnd)
+    for _ in range(rounds * 4):
+        before = tuple(rnd.choice((
+            f"2F3F03{rnd.choice(('70', '04', '05', '32'))}{rnd.choice(('00', '01', '02', '03'))}00",
+            f"2F0001{rnd.choice(LIKELY[:7])}",
+            config("A007", rnd.choice(("00", "01"))),
+            config("A10F", rnd.choice(("0000", "0101", "0107"))),
+        )) for _ in range(rnd.randrange(1, 4)))
+        n = rnd.choice((1, 2, 3, 8, 14, 20, 62))
+        yield before, rnd.choice((f"4F3F{n:02X}{octets(rnd, n)}", config("A10B", rnd.choice(("00", "05"))),
+                                  config("A08E", rnd.choice(("00", "01"))),
+                                  config("A015", rnd.choice(("01", "02", "03", "05", "07")))))
+
+
 def cases(tree, rounds, seed):
-    """Every command registered in the base tree; both runs see the same list."""
+    """(vendor, earlier packets, packet) for every command registered in the base tree; both runs see the same list."""
     rnd = random.Random(seed)
     for vendor in VENDORS:
         for header, body in nested(rnd, rounds // 8):
-            yield vendor, f"{header}{len(body) // 2:02X}{body}"
+            yield vendor, (), f"{header}{len(body) // 2:02X}{body}"
         ctrl = importlib.import_module(tree.main.vendor_registry.resolve(vendor).ctrl_module).tbl_nci_ctrl
+        if vendor == "Nxp":
+            for before, raw in nxp(rnd, rounds, ctrl):
+                yield vendor, before, raw
         for gid, g in (("NCI Core", "0"), ("RF Management", "1"), ("NFCEE Management", "2"), ("Proprietary", "F")):
             for oid, handlers in ctrl.get(gid, {}).items():
                 for mt in handlers:
@@ -59,16 +109,24 @@ def cases(tree, rounds, seed):
                         body = "".join(rnd.choice(LIKELY) if rnd.random() < 0.85 else f"{rnd.randrange(256):02X}"
                                        for _ in range(n))
                         raw = f"{MT[mt]}{g}{oid}{n:02X}{body}"
-                        yield vendor, raw.lower() if rnd.random() < 0.1 else raw
+                        yield vendor, (), raw.lower() if rnd.random() < 0.1 else raw
 
 
 def worker(root, rounds, seed):
-    from probe import Tree
+    from probe import Tree, capture
     tree = Tree(root)
     sys.stdout.reconfigure(newline="\n")
-    for vendor, raw in cases(tree, rounds, seed):
-        out = tree.decode(raw, vendor)
-        print(vendor, raw, zlib.crc32(out.encode()), int("too short" in out))
+    for vendor, before, raw in cases(tree, rounds, seed):
+        out = tree.decode(raw, vendor, before)
+        print(vendor, raw, ",".join(before) or "-", zlib.crc32(out.encode()), int("too short" in out))
+    # Nothing in the decoder sets AST_LOOP, so no packet reaches these branches: set it by hand.
+    proprietary, rnd = importlib.import_module("Nxp_pkg.Proprietary"), random.Random(seed)
+    for loop in ("01", "02"):
+        proprietary.AST_LOOP = loop
+        for fn in (proprietary.READ_OPTION_CMD, proprietary.READ_OPTION_RSP):
+            for n in range(13):
+                out = capture(fn, tree.strict_hex.StrictHex(octets(rnd, n)))
+                print("AST_LOOP", loop, f"{fn.__name__}/{n}", zlib.crc32(out.encode()), int("TooShort" in out))
 
 
 def main():
@@ -92,9 +150,11 @@ def main():
             raise SystemExit("a worker failed")
         bad = [(a, b) for a, b in zip(old, new) if a != b]
         for a, _ in bad[:5]:
-            vendor, raw = a.split()[:2]
-            print("DIFF", vendor, raw)
-            print("--- old\n" + show(tmp, "decode", vendor, raw, []) + "--- new\n" + show(REPO, "decode", vendor, raw, []))
+            vendor, raw, before = a.split()[:3]
+            print("DIFF", vendor, raw, "after", before)
+            if vendor != "AST_LOOP":
+                prev = [] if before == "-" else before.split(",")
+                print("--- old\n" + show(tmp, "decode", vendor, raw, prev) + "--- new\n" + show(REPO, "decode", vendor, raw, prev))
     whole = sum(line.endswith(" 0") for line in old)
     print(f"{len(old)} random packets ({whole} decoded without running out of bytes), {len(bad)} different")
     return 1 if bad else 0
