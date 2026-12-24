@@ -24,6 +24,11 @@ REPLACED = {("nfc_forum_2_0_pkg", name) for name in (
     "_ShortField", "_SubRaw", "_with_sub",                             # ShortField, SubReader, Reader.sub
     "__init__", "remaining", "read",                                   # methods of _SubRaw
     "len_field", "hex_field", "raw_params", "routing_value", "info_value")}     # nested functions
+# Comments that were no longer true after the refactoring and have been rewritten.
+OUTDATED = {("template_pkg", "comment", text) for text in (
+    "# vendor packages need zero overrides to start; see Nxp_pkg/__table__.py for",
+    "# an example of a heavily-overridden table (kept as-is, not a pattern to copy",
+    "# by default - it predates this template and duplicates far more than it", "# needs to).")}
 RENAMED = {"_SubRaw": "SubReader"}      # inside docstrings
 NOT_CODE = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER)
 
@@ -134,7 +139,7 @@ def main():
                     if text in inherited:
                         moved[group(path), "comment", text] += n
         total = sum(missing.values())
-        missing -= moved
+        missing -= moved + collections.Counter(OUTDATED)
         print(f"{total - sum(missing.values())} comments now only in the 2.0 table or function that NXP uses")
         for (pkg, kind, text), n in sorted(missing.items()):
             print(f"MISSING {pkg} {kind} x{n}: {text[:160]}")
