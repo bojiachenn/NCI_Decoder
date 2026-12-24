@@ -7,7 +7,7 @@ RF technology specific and activation parameters are also built field by field, 
 RF Interface and RF Technology and Mode. For NXP there are also register values of every
 length, HDLL frames, and packets whose meaning depends on the packet before them.
 
-Usage: python tools/random_packets.py [base commit, default 1d48100] [--rounds 400] [--seed 1]
+Usage: python tools/random_packets.py [base commit, default 68a22b8] [--rounds 400] [--seed 1]
 """
 import argparse
 import concurrent.futures
@@ -140,7 +140,7 @@ def worker(root, rounds, seed):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("base", nargs="?", default="1d48100")
+    ap.add_argument("base", nargs="?", default="68a22b8")
     ap.add_argument("--rounds", type=int, default=400)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--worker")
