@@ -71,7 +71,17 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 - 檔案結尾仍未湊滿：`[INCOMPLETE: packet #<seq> never reached its declared length (<已收到> of <宣告> byte(s), raw <hex>)]`；header 不足 3 bytes、還不知道宣告長度時寫成 `(<已收到> byte(s), raw <hex>)`，完全沒有 hex 時寫成 `(0 byte(s))`。
 - 同一序號出現新的起始段（大寫 `Tx`/`Rx`，包括 `Rx (hidden)`）：舊片段先印 `[INCOMPLETE: packet #<seq> restarted before reaching its declared length (...)]`；舊片段是被隱藏的封包時印 REDACTED。
 - 封包的任何一段是 `(hidden)`：整個封包無法解碼，只印一行 `[REDACTED: packet #<seq> payload hidden by HAL]`；若同一封包還有可見的片段（在 hidden 之前或之後），後面加上 `, visible segment(s) (<n> byte(s), raw <hex>)`。
+- 封包的任何一段是損毀的 log 行（見下）：整個封包不解碼，只印一行 `<時間>  DH <-- NFCC  [DAMAGED: packet #<seq> has a broken log line and can't be decoded (raw <各段原文>)]`，在同序號的下一個起始段或檔案結尾印出。
 - 以上每個封包各計入封包數一次。
+
+選單 1 遇到損毀的 log 行（logcat 的一行被另一行蓋掉或截斷）時不會拿剩下的 hex 硬解。判斷規則在 `log_profiles.py` 的 `_damage()`，網頁版相同：
+- hex 後面緊接著其他文字，或只剩半個 byte（`400001000`、`61Z6020300`、`22b`）；應該是 hex 的位置完全不是 hex（`topTimer`）。即使前面的 hex 已湊滿宣告長度，也視為損毀。
+- NXP：`len = N` 大於實際的 byte 數。hex 比 `N` 多時不算損毀，照常解碼。
+- ST：hex 之後隔著空白還有其他文字，而且封包到這一段還沒湊滿。
+- 隔著空白的文字若出現在完整的封包之後，不算損毀，照常解碼。
+- NXP 的損毀行印 `<< ERROR_UNKNOWN_DATA >>  <原文>`、`Error: Log line is damaged (<原因>), the packet can't be decoded.` 與 `#end`，並計入封包數。沒有損毀但不足 3 bytes 的 NXP 行仍然略過。
+
+log 檔的編碼：依檔頭 BOM 判斷 UTF-16（PowerShell 5.1 的 `adb logcat > x.log`）或 UTF-8；沒有 BOM 一律當成 UTF-8，所以沒有 BOM 的 UTF-16 檔無法解讀。
 
 每個 handler 用 `nci_decoder/fields.py` 的 `Reader`（以下簡稱 `r`）逐欄讀取並印出，`@handler` 負責回傳最終 offset（hex 字元數，1 byte = 2）；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup()` 查表（`r.enum(標籤, "tbl_xxx")` 內部就是用它；先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
 

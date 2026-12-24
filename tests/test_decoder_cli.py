@@ -167,3 +167,93 @@ def test_mode_1_never_drops_hex_of_undecodable_or_unfinished_packets(monkeypatch
     assert _output(tmp_path, "nxp.log").splitlines()[4:7] == [
         "08-21 06:14:35.850  DH <-- NFCC  NxpNciR  << ERROR_UNKNOWN_DATA >>  6105050102",
         "Error: Unknown raw data!", "#end"]
+
+
+NXP = "10-15 12:00:00.000  1234  5678 I NxpNciR : len = {} > {}\n"
+ST = "10-15 12:00:00.000  1234  5678 D StNfcHal: (#{}) {}\n"
+
+
+def _packets(out):
+    """Output without the header, passthrough lines dropped by an unmatched filter."""
+    return out.replace("\r\n", "\n").split("\n\n", 1)[1]
+
+
+@pytest.mark.parametrize("length, text, reason", [
+    (7, "20000101ZZ0203", "unexpected text after the hex"),
+    (4, "400001000", "unexpected text after the hex"),
+    (5, "61Z6020300", "unexpected text after the hex"),
+    (5, "topTimer", "unexpected text instead of hex"),
+    (7, "20000101", "len = 7, but only 4 byte(s) of hex"),
+    (3, "", "len = 3, but only 0 byte(s) of hex"),
+    (7, "20000101 ZZ0203", "len = 7, but only 4 byte(s) of hex"),
+])
+def test_damaged_nxp_line_is_reported_with_its_text(monkeypatch, tmp_path, length, text, reason):
+    log = _write(tmp_path, "a.log", NXP.format(length, text))
+    _run_mode_1(monkeypatch, tmp_path, [log])
+    assert _packets(_output(tmp_path, "a.log")).splitlines() == [
+        f"10-15 12:00:00.000  DH <-- NFCC  NxpNciR  << ERROR_UNKNOWN_DATA >>  {text}",
+        f"Error: Log line is damaged ({reason}), the packet can't be decoded.",
+        "#end", "", "Total 1 matche(s) in the file."]
+
+
+def test_text_after_a_complete_packet_is_not_damage(monkeypatch, tmp_path):
+    log = _write(tmp_path, "a.log", NXP.format(4, "40000100 (note)") + NXP.format(1, "20"))
+    _run_mode_1(monkeypatch, tmp_path, [log])
+    out = _packets(_output(tmp_path, "a.log"))
+    assert "<< CORE_RESET_RSP >>  40000100" in out and "damaged" not in out
+    assert "Total 1 matche(s)" in out      # a whole hex shorter than a header is still skipped
+
+
+def test_damaged_st_segment_spoils_the_whole_packet(monkeypatch, tmp_path):
+    log = _write(tmp_path, "s.log", "".join(ST.format(*a) for a in [
+        ("00001", "Rx 61 06 02 0"),                 # half an octet left
+        ("00002", "LL Rx 6f 02 05 31 20 22b"),      # overwritten by another line
+        ("00002", "LL rx 01 02 03"),                # must not start a packet of its own
+        ("00003", "Rx 6topTimer"),
+        ("00004", "Rx 61 05 0a 01 02"), ("00004", "rx 03 topTimer"), ("00004", "rx 04"),
+        ("00005", "Rx 61 06 02 00 00 driver: x"),   # complete, then other text
+        ("00006", "Rx 40 00 0Z"), ("00006", "Rx 40 00 01 00"),
+        ("00007", "Rx (hidden)"), ("00007", "rx 0Z"),
+    ]))
+    _run_mode_1(monkeypatch, tmp_path, [log], vendor="St")
+    out = _packets(_output(tmp_path, "s.log"))
+    note = "10-15 12:00:00.000  DH <-- NFCC  [DAMAGED: packet #{} has a broken log line and can't be decoded (raw {})]"
+    assert [l for l in out.splitlines() if l.startswith(("10-15", "[")) or "Total" in l] == [
+        "10-15 12:00:00.000  DH <-- NFCC  << RF_DEACTIVATE_NTF >>  6106020000",
+        note.format("00006", "40 00 0Z"),
+        "10-15 12:00:00.000  DH <-- NFCC  << CORE_RESET_RSP >>  40000100",
+        note.format("00001", "61 06 02 0"),
+        note.format("00002", "6f 02 05 31 20 22b 01 02 03"),
+        note.format("00003", "6topTimer"),
+        note.format("00004", "61 05 0a 01 02 03 topTimer 04"),
+        note.format("00007", "(hidden) 0Z"),
+        "Total 8 matche(s) in the file."]
+
+
+@pytest.mark.parametrize("encoding", ["utf-16", "utf-16-be", "utf-8-sig"])
+def test_log_with_byte_order_mark(monkeypatch, tmp_path, encoding):
+    log = tmp_path / "a.log"
+    text = "中文 line\n" + NXP.format(4, "40000100")
+    log.write_bytes(("\ufeff" + text).encode(encoding) if encoding == "utf-16-be" else text.encode(encoding))
+    _run_mode_1(monkeypatch, tmp_path, [log])
+    out = _packets(_output(tmp_path, "a.log"))
+    assert out.startswith("中文 line\n") and "CORE_RESET_RSP" in out
+
+
+@pytest.mark.parametrize("data, expected, status", [
+    ('{"vendor": "Nxp", "filter": "錯誤 nfc"}'.encode("utf-8"), {"vendor": "Nxp", "filter": "錯誤 nfc"}, 1),
+    ('{"vendor": "Nxp"}'.encode("utf-8-sig"), {"vendor": "Nxp"}, 1),
+    ('{"vendor": "Nxp"}'.encode("utf-16"), {"vendor": "Nxp"}, 1),
+    ('{"filter": "錯誤"}'.encode("cp950"), {"filter": "錯誤"}, 1),
+    (b'{"vendor": "Nxp", "chip_model": null, "filter": 5}', {"vendor": "Nxp"}, 1),
+    (b'["Nxp"]', {}, 0),
+    (b'{"vendor": ', {}, 0),
+    (b'{"vendor": "\xff\xff"}', {}, 0),
+])
+def test_load_config_never_crashes(monkeypatch, tmp_path, data, expected, status):
+    monkeypatch.setattr(Decoder, "config", {"vendor": "old"})
+    monkeypatch.setattr(Decoder.locale, "getpreferredencoding", lambda *a: "cp950")
+    (tmp_path / "config.json").write_bytes(data)
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert Decoder.load_config(str(tmp_path / "config.json")) == status
+    assert Decoder.config == (expected if status else {"vendor": "old"})

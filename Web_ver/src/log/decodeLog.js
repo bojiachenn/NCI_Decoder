@@ -1,7 +1,7 @@
 // Port of the per-file loop of mode_1() in NCI_Decoder/Decoder.py (log-file mode).
 // Pure JS, no DOM: safe to run inside a Web Worker.
 import { createContext } from '../core/context.js';
-import { decodePacket } from '../core/decoder.js';
+import { damagedLine, decodePacket } from '../core/decoder.js';
 import { resolveVendor } from '../core/registry.js';
 import { renderText } from '../render/text.js';
 import { getProfile, extractCandidate, PY_WS } from './profiles.js';
@@ -64,6 +64,21 @@ export function redactedNote(seq, entry) {
   return `[REDACTED: packet #${seq} payload hidden by HAL${extra}]`;
 }
 
+/** '6106' -> '61 06', the way the ST HAL prints it */
+const spaced = (hex) => (hex.match(/../g) || []).join(' ');
+
+/** Whether a fragmented packet has reached its declared length */
+const isComplete = (hex) => hex.length >= 6 && hex.length >= (3 + parseInt(hex.slice(4, 6), 16)) * 2;
+
+/** Python leftover_note(): what to print for a fragmented packet that was not decoded */
+function leftoverNote(seq, entry, event) {
+  if (entry.damaged) {
+    return ['damaged', `${entry.ts}  ${arrowOf(entry.direction)}  [DAMAGED: packet #${seq} has a broken log line and can't be decoded (raw ${entry.damaged.join(' ')})]`];
+  }
+  if (entry.redacted) return ['redacted', redactedNote(seq, entry)];
+  return ['incomplete', `[INCOMPLETE: packet #${seq} ${event} its declared length ${fragmentInfo(entry.hex)}]`];
+}
+
 const arrowOf = (dir) => (dir === 'TX' ? 'DH --> NFCC' : 'DH <-- NFCC');
 
 /**
@@ -78,7 +93,7 @@ const arrowOf = (dir) => (dir === 'TX' ? 'DH --> NFCC' : 'DH <-- NFCC');
  *   onProgress optional (linesDone, totalLines) callback, called every 2000 lines
  * @returns {{entries: object[], text: string, count: number, filter: string[]}}
  *   entries (in output order):
- *     {type:'note', role:'header'|'redacted'|'incomplete'|'footer', text}
+ *     {type:'note', role:'header'|'redacted'|'incomplete'|'damaged'|'footer', text}
  *     {type:'line', text}                                   passthrough log line
  *     {type:'packet', ts, direction:'TX'|'RX', prefix, result, seq?}  result = decodePacket(..., 1)
  *   text: the full "<file>_d.txt" content (with '\n' newlines).
@@ -144,6 +159,14 @@ export function decodeLog(text, opts = {}) {
         count++;
         continue;
       }
+      if (cand.kind === 'damaged') {
+        const prefix = `${cand.ts}  ${arrow}  ${tag}`;
+        const result = damagedLine(cand.text, cand.reason, ctx);
+        entries.push({ type: 'packet', ts: cand.ts, direction: cand.direction, prefix, result });
+        chunks.push(prefix + renderText(result));
+        count++;
+        continue;
+      }
       if (cand.hex.length < 6) continue;
       count++;
       decodeAndPrint(`${cand.ts}  ${arrow}  ${tag}`, cand.hex, cand.ts, cand.direction);
@@ -156,14 +179,26 @@ export function decodeLog(text, opts = {}) {
     if (old !== undefined && cand.is_start) {
       // a new start segment replaces the pending packet: report it instead of dropping it silently
       count++;
-      if (old.redacted) note('redacted', redactedNote(seq, old));
-      else note('incomplete', `[INCOMPLETE: packet #${seq} restarted before reaching its declared length ${fragmentInfo(old.hex)}]`);
+      note(...leftoverNote(seq, old, 'restarted before reaching'));
       old = undefined;
     }
+    // text of another line where octets of this packet should be
+    if (cand.remark && !isComplete((old?.hex ?? '') + cand.hex)) cand.kind = 'damaged';
+    if (cand.kind === 'damaged' || old?.damaged) {
+      // one broken segment spoils the packet: keep all of its text for the DAMAGED line
+      if (old === undefined) {
+        old = { direction: cand.direction, ts: cand.ts, damaged: [] };
+        pending.set(seq, old);
+      } else if (!old.damaged) {
+        old.damaged = [...(old.redacted ? ['(hidden)'] : []), ...(old.hex ? [spaced(old.hex)] : [])];
+      }
+      old.damaged.push(cand.kind === 'redacted' ? '(hidden)' : cand.text || spaced(cand.hex));
+      continue;
+    }
     if (cand.kind === 'redacted') {
-      if (old === undefined) pending.set(seq, { redacted: true, hex: '' });
+      if (old === undefined) pending.set(seq, { redacted: true, hex: '', direction: cand.direction, ts: cand.ts });
       // hidden continuation: the whole packet is redacted, but keep the hex already seen
-      else if (!old.redacted) pending.set(seq, { redacted: true, hex: old.hex });
+      else old.redacted = true;
       continue;
     }
     if (old === undefined) {
@@ -177,20 +212,16 @@ export function decodeLog(text, opts = {}) {
     }
 
     const entry = pending.get(seq);
-    if (entry && !entry.redacted && entry.hex.length >= 6) {
-      const declaredTotalBytes = 3 + parseInt(entry.hex.slice(4, 6), 16);
-      if (entry.hex.length >= declaredTotalBytes * 2) {
-        count++;
-        decodeAndPrint(`${entry.ts}  ${arrowOf(entry.direction)}`, entry.hex, entry.ts, entry.direction, { seq });
-        pending.delete(seq);
-      }
+    if (entry && !entry.redacted && isComplete(entry.hex)) {
+      count++;
+      decodeAndPrint(`${entry.ts}  ${arrowOf(entry.direction)}`, entry.hex, entry.ts, entry.direction, { seq });
+      pending.delete(seq);
     }
   }
 
   for (const [seq, entry] of pending) {
     count++;
-    if (entry.redacted) note('redacted', redactedNote(seq, entry));
-    else note('incomplete', `[INCOMPLETE: packet #${seq} never reached its declared length ${fragmentInfo(entry.hex)}]`);
+    note(...leftoverNote(seq, entry, 'never reached'));
   }
 
   const footer = `Total ${count} matche(s) in the file.`;

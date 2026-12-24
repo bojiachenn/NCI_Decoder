@@ -1,5 +1,6 @@
 // Log page: decode whole log files (NXP "<key>NciX/NciR" or ST HAL format),
 // browse/filter packets, download the CLI-identical "<file>_d.txt".
+import { decodeText } from '../log/readText.js';
 import { h, download } from './dom.js';
 import { renderPacket } from '../render/html.js';
 import { VENDORS } from '../core/registry.js';
@@ -76,7 +77,7 @@ export function mountLog(root, app) {
   const resultBox = h('div', { class: 'log-results' });
 
   async function addFiles(list) {
-    for (const f of list) state.files.push({ name: f.name, text: await f.text() });
+    for (const f of list) state.files.push({ name: f.name, text: decodeText(await f.arrayBuffer()) });
     fileInput.value = '';
     await decodeAll();
   }

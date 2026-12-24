@@ -45,6 +45,8 @@ CASES = [
     ("nxp_sample_filtered", NXP_LOG, "Nxp", "NFC ERROR enabling"),
     ("st_sample_all", ST_LOG, "st", "remain_all"),
     ("st_sample_filtered", ST_LOG, "ST", "stnfchal watchdog"),
+    ("damaged_nxp", os.path.join(LOG_DIR, "damaged_nxp.log"), "Nxp", "remain_all"),
+    ("damaged_st", os.path.join(LOG_DIR, "damaged_st.log"), "st", "remain_all"),
 ]
 
 

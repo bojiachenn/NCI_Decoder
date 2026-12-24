@@ -5,13 +5,13 @@ const NXP_TAG_RE = /\b([A-Za-z0-9_]+)Nci[XR]\b/g;
 
 /** @returns {{key: string|null, reason: string}} */
 export function detectDecodeKey(text) {
-  const sample = text.length > 4_000_000 ? text.slice(0, 4_000_000) : text;
-  // "(#00002) Tx 20 00 ..." and the layered variant "(#00003) UL Tx 20 00 ..." / "LL Rx ..."
-  if (/StNfcHal:\s*\(#[0-9A-Fa-f]+\)[^\n]*?\b[TtRr]x\b/.test(sample)) {
+  // "(#00002) Tx 20 00 ..." and the layered variant "(#00003) UL Tx 20 00 ..." / "LL Rx ...";
+  // logcat's "time" and "brief" formats print the process ID after the tag: "D/StNfcHal( 1234): ..."
+  if (/StNfcHal\s*(?:\(\s*\d+\))?:\s*\(#[0-9A-Fa-f]+\)[^\n]*?\b[TtRr]x\b/.test(text)) {
     return { key: 'St', reason: '偵測到 ST HAL 格式（StNfcHal: (#000N) [LL/UL] Tx/Rx ...）' };
   }
   const counts = {};
-  for (const m of sample.matchAll(NXP_TAG_RE)) {
+  for (const m of text.matchAll(NXP_TAG_RE)) {
     // skip config-dump noise like "NXPLOG_NCIX_LOGLEVEL"
     if (/LOG/i.test(m[1])) continue;
     counts[m[1]] = (counts[m[1]] || 0) + 1;

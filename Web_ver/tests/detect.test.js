@@ -16,6 +16,14 @@ describe('detectDecodeKey', () => {
       + '09-29 12:33:23.704  1160  3190 D StNfcHal: (#00005) LL Rx 40 00 01 00 \n';
     expect(detectDecodeKey(t).key).toBe('St');
   });
+  it('ST in the logcat "time" and "brief" formats', () => {
+    expect(detectDecodeKey('03-14 10:00:00.000 D/StNfcHal( 1234): (#00002) Rx 61 06 02 00 00\n').key).toBe('St');
+  });
+  it('a first packet far into the file', () => {
+    const noise = '03-14 10:00:00.000  1 1 I x: y\n'.repeat(140000);
+    expect(detectDecodeKey(`${noise}03-14 10:00:00.000  1 1 D StNfcHal: (#00002) Rx 40 00 01 00\n`).key).toBe('St');
+    expect(detectDecodeKey(`${noise}03-14 10:00:00.000  1 1 I NxpNciR : len = 4 > 40000100\n`).key).toBe('Nxp');
+  });
   it('config dump only -> unknown', () => {
     expect(detectDecodeKey('D NxpExtns: find found NXPLOG_NCIX_LOGLEVEL=(0x4)\n').key).toBe(null);
   });

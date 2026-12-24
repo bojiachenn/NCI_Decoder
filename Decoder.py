@@ -1,6 +1,7 @@
 import sys, os, random
 import contextlib
 import json
+import locale
 from nci_decoder import Decoder_Main
 import log_profiles
 
@@ -15,16 +16,30 @@ kaomoji=[
 
 config = {}
 
+def text_encoding(data):
+    """Encoding named by a byte order mark. PowerShell 5.1 writes UTF-16 ("adb logcat > x.log")."""
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return "utf-16"
+    return "utf-8-sig"   # UTF-8, with or without a byte order mark
+
 def load_config(file_path):
     global config
     try:
-        with open(file_path, mode='r') as json_file:
-            config = json.load(json_file)
+        with open(file_path, mode='rb') as json_file:
+            data = json_file.read()
+        try:
+            text = data.decode(text_encoding(data))
+        except UnicodeDecodeError:
+            text = data.decode(locale.getpreferredencoding(False))   # 舊的 ANSI (cp950) 設定檔
+        loaded = json.loads(text)
+        if not isinstance(loaded, dict):
+            raise ValueError("config.json must be a JSON object")
     except FileNotFoundError:
         return 0
-    except json.JSONDecodeError as e:
+    except ValueError as e:   # JSONDecodeError and UnicodeDecodeError are ValueErrors
         print("JSON 解析失败:", e)
         return 0
+    config = {key: value for key, value in loaded.items() if isinstance(value, str)}
     return 1
 
 def decode_and_print(prefix, hex_str, vendor, chip_model):
@@ -43,6 +58,14 @@ def decode_and_print(prefix, hex_str, vendor, chip_model):
         print("message:", str(e))
         print("#end")
 
+def spaced(hex_str):
+    """'6106' -> '61 06', the way the ST HAL prints it"""
+    return " ".join(hex_str[i:i+2] for i in range(0, len(hex_str), 2))
+
+def is_complete(hex_str):
+    """Whether a fragmented packet has reached its declared length."""
+    return len(hex_str) >= 6 and len(hex_str) >= (3 + int(hex_str[4:6], 16)) * 2
+
 def fragment_info(hex_str):
     """What an unfinished fragmented packet had, for its INCOMPLETE line (mirrors decodeLog.js)."""
     have = len(hex_str) // 2
@@ -57,6 +80,20 @@ def redacted_note(seq, entry):
     visible = entry.get("hex", "")
     extra = f", visible segment(s) ({len(visible) // 2} byte(s), raw {visible.upper()})" if visible else ""
     return f"[REDACTED: packet #{seq} payload hidden by HAL{extra}]"
+
+def damaged_note(seq, entry):
+    """Line of a fragmented packet with a broken log line, with everything seen of it (mirrors decodeLog.js)."""
+    arrow = "DH --> NFCC" if entry["direction"] == "TX" else "DH <-- NFCC"
+    return (f"{entry['ts']}  {arrow}  [DAMAGED: packet #{seq} has a broken log line and can't be decoded "
+            f"(raw {' '.join(entry['damaged'])})]")
+
+def leftover_note(seq, entry, event):
+    """What to print for a fragmented packet that was not decoded."""
+    if entry.get("damaged"):
+        return damaged_note(seq, entry)
+    if entry.get("redacted"):
+        return redacted_note(seq, entry)
+    return f"[INCOMPLETE: packet #{seq} {event} its declared length {fragment_info(entry['hex'])}]"
 
 def clear_terminal():
     # 適用於 Windows
@@ -102,7 +139,9 @@ def decode_file(file_path, decode_key, filter_key_list):
     stdout is redirected to the output file only inside the `with` block, so it
     is restored (and the file closed) even if decoding raises part-way.
     """
-    with open(file_path, mode='r', encoding='utf8', errors='ignore') as file:
+    with open(file_path, mode='rb') as file:
+        encoding = text_encoding(file.read(2))
+    with open(file_path, mode='r', encoding=encoding, errors='ignore') as file:
         lines = file.readlines()
 
     vendor = config.get("vendor", "None")
@@ -140,6 +179,12 @@ def decode_file(file_path, decode_key, filter_key_list):
                     print(f"{cand['ts']}  {arrow}  {tag}  [REDACTED: payload hidden by HAL]")
                     count = count + 1
                     continue
+                if cand["kind"] == "damaged":
+                    count = count + 1
+                    print(f"{cand['ts']}  {arrow}  {tag}  << ERROR_UNKNOWN_DATA >>  {cand['text']}")
+                    print(f"Error: Log line is damaged ({cand['reason']}), the packet can't be decoded.")
+                    print("#end")
+                    continue
                 if len(cand["hex"]) < 6:
                     continue
                 count = count + 1
@@ -152,17 +197,26 @@ def decode_file(file_path, decode_key, filter_key_list):
             if old is not None and cand["is_start"]:
                 # a new start segment replaces the pending packet: report it instead of dropping it silently
                 count = count + 1
-                if old.get("redacted"):
-                    print(redacted_note(seq, old))
-                else:
-                    print(f"[INCOMPLETE: packet #{seq} restarted before reaching its declared length {fragment_info(old['hex'])}]")
+                print(leftover_note(seq, old, "restarted before reaching"))
                 old = None
+            if cand.get("remark") and not is_complete((old or {}).get("hex", "") + cand["hex"]):
+                cand["kind"] = "damaged"   # the other text stands where octets of this packet should be
+            if cand["kind"] == "damaged" or (old is not None and old.get("damaged")):
+                # one broken segment spoils the packet: keep all of its text for the DAMAGED line
+                text = "(hidden)" if cand["kind"] == "redacted" else cand.get("text") or spaced(cand["hex"])
+                if old is None:
+                    old = pending[seq] = {"direction": cand["direction"], "ts": cand["ts"], "damaged": []}
+                elif not old.get("damaged"):
+                    seen = ["(hidden)"] if old.get("redacted") else []
+                    old["damaged"] = seen + ([spaced(old["hex"])] if old["hex"] else [])
+                old["damaged"].append(text)
+                continue
             if cand["kind"] == "redacted":
                 if old is None:
-                    pending[seq] = {"redacted": True, "hex": ""}
+                    pending[seq] = {"redacted": True, "hex": "", "direction": cand["direction"], "ts": cand["ts"]}
                 elif not old.get("redacted"):
                     # hidden continuation: the whole packet is redacted, but keep the hex already seen
-                    pending[seq] = {"redacted": True, "hex": old["hex"]}
+                    old["redacted"] = True
                 continue
 
             if old is None:
@@ -175,20 +229,15 @@ def decode_file(file_path, decode_key, filter_key_list):
                 old["hex"] += cand["hex"]
 
             entry = pending.get(seq)
-            if entry and not entry.get("redacted") and len(entry["hex"]) >= 6:
-                declared_total_bytes = 3 + int(entry["hex"][4:6], 16)
-                if len(entry["hex"]) >= declared_total_bytes * 2:
-                    arrow = "DH --> NFCC" if entry["direction"] == "TX" else "DH <-- NFCC"
-                    count = count + 1
-                    decode_and_print(f"{entry['ts']}  {arrow}", entry["hex"], vendor, chip_model)
-                    del pending[seq]
+            if entry and not entry.get("redacted") and is_complete(entry["hex"]):
+                arrow = "DH --> NFCC" if entry["direction"] == "TX" else "DH <-- NFCC"
+                count = count + 1
+                decode_and_print(f"{entry['ts']}  {arrow}", entry["hex"], vendor, chip_model)
+                del pending[seq]
 
         for seq, entry in pending.items():
             count = count + 1
-            if entry.get("redacted"):
-                print(redacted_note(seq, entry))
-            else:
-                print(f"[INCOMPLETE: packet #{seq} never reached its declared length {fragment_info(entry['hex'])}]")
+            print(leftover_note(seq, entry, "never reached"))
 
         print("\nTotal " + str(count) + " matche(s) in the file.")
     return output_path

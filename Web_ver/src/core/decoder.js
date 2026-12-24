@@ -31,6 +31,13 @@ function undecodable(res, out, message) {
   return res;
 }
 
+/** Python decode_file(): a log line whose hex is cut or overwritten, with the text found there */
+export function damagedLine(text, reason, ctx) {
+  const out = new Out(ctx);
+  out.error(`Error: Log line is damaged (${reason}), the packet can't be decoded.`);
+  return { raw: text, kind: 'DAMAGED', title: 'ERROR_UNKNOWN_DATA', mode: 1, lines: out.lines, pbf: false, end: true };
+}
+
 const pyFloat = (n) => (Number.isInteger(n) ? `${n}.0` : String(n));
 
 /**

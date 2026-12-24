@@ -48,6 +48,7 @@ export function buildDefaultProfile(decodeKey) {
       ['RX', new RegExp(escapeRegExp(decodeKey) + 'NciR', 'u')],
     ],
     region: { mode: 'after_last_literal', marker: '>' },
+    declared_len: new RegExp(`len${S}*=${S}*(\\d+)${S}*>`, 'gu'),
     redacted_markers: [],
     sequence: null,
   };
@@ -89,6 +90,33 @@ const firstMatch = (dirs, line) => {
   return null;
 };
 
+/** Python str.strip() */
+const pyStrip = (s) => s.replace(new RegExp(`^${S}+|${S}+$`, 'gu'), '');
+
+const HALF_OCTET_RE = /^[0-9A-Fa-f](?![0-9A-Za-z])/;
+const ENDS_WITH_SPACE_RE = new RegExp(`${S}$`, 'u');
+
+/** Python _damage(): why the hex of this line can't be trusted, or null */
+function damage(line, region, profile) {
+  const m = HEX_RUN_RE.exec(region);
+  if (!m && pyStrip(region)) return 'unexpected text instead of hex';
+  const rest = m ? region.slice(m.index + m[0].length) : '';
+  if (rest && (!ENDS_WITH_SPACE_RE.test(m[0]) || HALF_OCTET_RE.test(rest))) return 'unexpected text after the hex';
+  const declared = profile.declared_len ? [...line.matchAll(profile.declared_len)].pop() : null;
+  const have = extractHex(region).length / 2;
+  if (declared && have < Number(declared[1])) return `len = ${Number(declared[1])}, but only ${have} byte(s) of hex`;
+  return null;
+}
+
+/** Python _with_damage(): kind "damaged" for a broken line; "remark" when other text follows the hex */
+function withDamage(cand, line, region, profile) {
+  const reason = damage(line, region, profile);
+  if (reason !== null) return { ...cand, kind: 'damaged', reason, text: pyStrip(region) };
+  const m = HEX_RUN_RE.exec(region);
+  if (m && pyStrip(region.slice(m.index + m[0].length))) return { ...cand, remark: true, text: pyStrip(region) };
+  return cand;
+}
+
 /**
  * Try to recognise an NCI packet (or fragment) in one log line.
  * Returns null if the line doesn't belong to this profile; otherwise
@@ -107,7 +135,7 @@ export function extractCandidate(line, profile) {
     if (profile.redacted_markers.some((mk) => region.includes(mk))) {
       return { kind: 'redacted', direction, ts };
     }
-    return { kind: 'candidate', direction, ts, hex: extractHex(region) };
+    return withDamage({ kind: 'candidate', direction, ts, hex: extractHex(region) }, line, region, profile);
   }
 
   // Sequence-based (fragmentable) profile.
@@ -125,8 +153,8 @@ export function extractCandidate(line, profile) {
   if (profile.redacted_markers.some((mk) => region.includes(mk))) {
     return { kind: 'redacted', seq, direction, ts, is_start: isStart, is_continue: isContinue };
   }
-  return {
+  return withDamage({
     kind: 'candidate', seq, direction, ts,
     is_start: isStart, is_continue: isContinue, hex: extractHex(region),
-  };
+  }, line, region, profile);
 }

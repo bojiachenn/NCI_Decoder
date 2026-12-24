@@ -24,8 +24,9 @@ PROFILES = {
 
 def build_default_profile(decode_key):
     """NXP-style profile: '<decode_key>NciX'/'<decode_key>NciR' tags, contiguous hex
-    after the last '>', explicit 'len = N' field which we ignore (length is
-    self-computed from the extracted hex, same as mode_2). decode_key is whatever
+    after the last '>'. The length is self-computed from the extracted hex, same as
+    mode_2; the explicit 'len = N' field only tells that part of the hex is missing
+    (see _damage). decode_key is whatever
     the user configured/typed (historically "Nxp", but works for any prefix that
     follows this exact shape - not hardcoded to NXP specifically)."""
     return {
@@ -35,6 +36,7 @@ def build_default_profile(decode_key):
             ("RX", re.compile(re.escape(decode_key) + "NciR")),
         ],
         "region": {"mode": "after_last_literal", "marker": ">"},
+        "declared_len": re.compile(r"len\s*=\s*(\d+)\s*>"),
         "redacted_markers": [],
         "sequence": None,
     }
@@ -67,6 +69,29 @@ def _extract_ts(line):
     return f"{m.group(1)} {m.group(2)}" if m else ""
 
 
+_HALF_OCTET_RE = re.compile(r'[0-9A-Fa-f](?![0-9A-Za-z])')
+
+
+def _damage(line, region, profile):
+    """Why the hex of this line can't be trusted, or None.
+
+    logcat sometimes overwrites a line with another one, or cuts it. Text that follows a
+    blank after the hex is not damage by itself (it may be a remark, see "remark" below): if
+    octets are missing, 'len = N' or the length declared in the packet shows it.
+    """
+    hex_match = HEX_RUN_RE.search(region)
+    if hex_match is None and region.strip():
+        return "unexpected text instead of hex"
+    rest = region[hex_match.end():] if hex_match else ""
+    if rest and (not hex_match.group()[-1].isspace() or _HALF_OCTET_RE.match(rest)):
+        return "unexpected text after the hex"
+    declared = profile["declared_len"].findall(line) if "declared_len" in profile else []
+    have = len(_extract_hex(region)) // 2
+    if declared and have < int(declared[-1]):
+        return f"len = {int(declared[-1])}, but only {have} byte(s) of hex"
+    return None
+
+
 def _extract_hex(region):
     """Pull the hex bytes out of a located region and strip ALL whitespace
     (not just literal spaces) - HEX_RUN_RE's trailing \\s* can swallow a
@@ -74,6 +99,17 @@ def _extract_hex(region):
     string or every length calculation downstream breaks."""
     hex_match = HEX_RUN_RE.search(region)
     return "".join(hex_match.group().split()) if hex_match else ""
+
+
+def _with_damage(cand, line, region, profile):
+    """Turn a candidate whose hex can't be trusted into kind "damaged", with the text of the line.
+    "remark": other text follows the hex; the caller decides whether the packet is complete without it."""
+    reason = _damage(line, region, profile)
+    if reason is not None:
+        cand.update(kind="damaged", reason=reason, text=region.strip())
+    elif cand["hex"] and region[HEX_RUN_RE.search(region).end():].strip():
+        cand.update(remark=True, text=region.strip())
+    return cand
 
 
 def extract_candidate(line, profile):
@@ -102,8 +138,8 @@ def extract_candidate(line, profile):
         if any(marker in region for marker in profile["redacted_markers"]):
             return {"kind": "redacted", "direction": direction, "ts": ts}
 
-        hex_str = _extract_hex(region)
-        return {"kind": "candidate", "direction": direction, "ts": ts, "hex": hex_str}
+        cand = {"kind": "candidate", "direction": direction, "ts": ts, "hex": _extract_hex(region)}
+        return _with_damage(cand, line, region, profile)
 
     # Sequence-based (fragmentable) profile.
     seq_match = profile["sequence"].search(line)
@@ -127,6 +163,6 @@ def extract_candidate(line, profile):
         return {"kind": "redacted", "seq": seq, "direction": direction, "ts": ts,
                 "is_start": is_start, "is_continue": is_continue}
 
-    hex_str = _extract_hex(region)
-    return {"kind": "candidate", "seq": seq, "direction": direction, "ts": ts,
-            "is_start": is_start, "is_continue": is_continue, "hex": hex_str}
+    cand = {"kind": "candidate", "seq": seq, "direction": direction, "ts": ts,
+            "is_start": is_start, "is_continue": is_continue, "hex": _extract_hex(region)}
+    return _with_damage(cand, line, region, profile)

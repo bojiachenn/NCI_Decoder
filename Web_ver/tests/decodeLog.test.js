@@ -66,7 +66,13 @@ const COMPARE_PACKETS = typeof process !== 'undefined' && process.env.LOG_GOLDEN
 const hasError = (block) => block.some((l, i) => (i === 0 ? /Error:/.test(l) : l.startsWith('Error:')));
 
 describe('decodeLog: golden (Python mode_1)', () => {
-  for (const c of golden) {
+  // logs with cut or overwritten lines (damaged_*.log): the whole text, errors included
+  it.each(golden.filter((c) => c.name.startsWith('damaged')))('$name: identical text', (c) => {
+    const res = decodeLog(c.input, { fileName: c.log, decodeKey: c.decodeKey, filter: c.filter, vendor: c.decodeKey });
+    expect(res.text.split('\n')).toEqual(c.output.replace(/\r\n/g, '\n').split('\n'));
+  });
+
+  for (const c of golden.filter((g) => !g.name.startsWith('damaged'))) {
     const opts = { fileName: c.log, decodeKey: c.decodeKey, filter: c.filter, vendor: c.decodeKey };
     const res = decodeLog(c.input, opts);
     const py = splitPython(c.output);
