@@ -19,6 +19,12 @@ import sys
 import tokenize
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Private helpers (not commands) that the shared engine fields.py replaced.
+REPLACED = {("nfc_forum_2_0_pkg", name) for name in (
+    "_ShortField", "_SubRaw", "_with_sub",                             # ShortField, SubReader, Reader.sub
+    "__init__", "remaining", "read",                                   # methods of _SubRaw
+    "len_field", "hex_field", "raw_params", "routing_value", "info_value")}     # nested functions
+RENAMED = {"_SubRaw": "SubReader"}      # inside docstrings
 NOT_CODE = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER)
 
 
@@ -59,6 +65,8 @@ def code_lines(src):
 
 
 def squeeze(text):
+    for old, new in RENAMED.items():
+        text = re.sub(rf"\b{old}\b", new, text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -66,8 +74,17 @@ def kept_items(srcs):
     items = collections.Counter()
     for path, src in srcs.items():
         pkg = group(path)
-        for node in ast.walk(ast.parse(src)):
+        tree = ast.parse(src)
+        replaced_docs = {id(node.body[0]) for node in ast.walk(tree)
+                         if isinstance(node, (ast.FunctionDef, ast.ClassDef)) and (pkg, node.name) in REPLACED}
+        for node in ast.walk(tree):
+            if id(node) in replaced_docs:
+                continue
+            if isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                items[pkg, "text", squeeze(node.value.value)] += 1
             if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+                if (pkg, node.name) in REPLACED:
+                    continue
                 items[pkg, "function", node.name] += 1
                 if ast.get_docstring(node):
                     items[pkg, "docstring", node.name + ": " + squeeze(ast.get_docstring(node))] += 1
