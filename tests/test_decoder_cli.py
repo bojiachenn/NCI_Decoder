@@ -286,5 +286,6 @@ def test_mode_2_unknown_command_does_not_raise(monkeypatch):
 
 def test_mode_2_starts_from_the_initial_state_and_keeps_it_between_packets(monkeypatch):
     out = _run_mode_2(monkeypatch, HDLL_GET_VERSION_CMD, HDLL_DL_OK_RSP)
-    assert "HW version" in out                                                 # the CMD typed before it counts
+    assert "HW version" in out                                               # the CMD typed before it counts
+    _run_mode_2(monkeypatch, HDLL_GET_VERSION_CMD)                           # leaves its op code behind
     assert "HW version" not in _run_mode_2(monkeypatch, HDLL_DL_OK_RSP)      # a new visit starts over
