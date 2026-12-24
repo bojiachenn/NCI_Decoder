@@ -1,4 +1,7 @@
+import fields
 import template_pkg.__table__ as NFC_table
+
+handler = fields.handler(lambda vendor, model: NFC_table)
 
 # Proprietary messages are inherently vendor-specific - there's no forum
 # baseline to delegate to here, unlike NCI_Core.py/RF_Management.py/
@@ -12,22 +15,12 @@ import template_pkg.__table__ as NFC_table
 # them once this chip's actual proprietary command set is documented.
 
 
-def NCI_PROPRIETARY_ACT_CMD(rawdata):
-    p_payload = 0
-
-    status = NFC_table.tbl_status_codes.get(rawdata[p_payload:p_payload+2*1], "Forbidden")
-    print("  * Status:", status)
-    p_payload = p_payload + 2*1
-    return p_payload
+@handler
+def NCI_PROPRIETARY_ACT_CMD(r):
+    print("  * Status:", NFC_table.tbl_status_codes.get(r.hex(), "Forbidden"))
 
 
-def NCI_PROPRIETARY_ACT_RSP(rawdata):
-    p_payload = 0
-
-    status = NFC_table.tbl_status_codes.get(rawdata[p_payload:p_payload+2*1], "Forbidden")
-    print("  * Status:", status)
-    p_payload = p_payload + 2*1
-
-    print("  * FW_Build_Nb:", rawdata[p_payload:p_payload+2*4])
-    p_payload = p_payload + 2*4
-    return p_payload
+@handler
+def NCI_PROPRIETARY_ACT_RSP(r):
+    print("  * Status:", NFC_table.tbl_status_codes.get(r.hex(), "Forbidden"))
+    r.show("  * FW_Build_Nb", 4)
