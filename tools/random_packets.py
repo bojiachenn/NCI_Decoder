@@ -2,8 +2,8 @@
 
 compare_trees.py changes one byte of a known packet at a time; this varies all of them, with
 values that select branches more often than chance would, for every command of a vendor.
-Nested lengths rarely fit by chance, so the two notifications that carry RF technology
-specific and activation parameters are also built field by field, for every combination of
+Nested lengths rarely fit by chance, so routing entries and the two notifications that carry
+RF technology specific and activation parameters are also built field by field, for every combination of
 RF Interface and RF Technology and Mode. For NXP there are also register values of every
 length, HDLL frames, and packets whose meaning depends on the packet before them.
 
@@ -20,7 +20,7 @@ import tempfile
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VENDORS = ("Nxp", "None", "St")
+VENDORS = ("Nxp", "None", "St", "2.3")      # "2.3" has no dispatcher: its handlers are called directly
 MT = {"CMD": "2", "RSP": "4", "NTF": "6"}
 MODES = ("00", "01", "02", "03", "06", "70", "80", "81", "82", "83", "90")
 LIKELY = ("00", "01", "02", "03", "04", "05", "06", "08", "10", "11", "20", "21", "22", "23", "24", "80", "81", "82", "83", "A0", "FF")
@@ -36,6 +36,11 @@ def sized(rnd, longest):
 
 
 def nested(rnd, rounds):
+    for header in ("2101", "6102"):         # listen mode routing entries
+        for _ in range(rounds * 8):
+            entries = [f"{rnd.randrange(8):X}{rnd.randrange(6):X}{n:02X}{octets(rnd, n)}"
+                       for n in (rnd.choice((0, 1, 2, 3, 4, 5, 6, 8, 18)) for _ in range(rnd.randrange(1, 4)))]
+            yield header, f"{rnd.choice(('00', '01'))}{len(entries):02X}{''.join(entries)}"
     for mode in MODES:
         for _ in range(rounds):
             yield "6103", f"01{rnd.choice(LIKELY)}{mode}{sized(rnd, 12)}{rnd.choice(LIKELY)}"
@@ -97,7 +102,11 @@ def cases(tree, rounds, seed):
     for vendor in VENDORS:
         for header, body in nested(rnd, rounds // 8):
             yield vendor, (), f"{header}{len(body) // 2:02X}{body}"
-        ctrl = importlib.import_module(tree.main.vendor_registry.resolve(vendor).ctrl_module).tbl_nci_ctrl
+        package = "nfc_forum_2_3_pkg" if vendor == "2.3" else tree.main.vendor_registry.resolve(vendor).pkg_dir
+        ctrl = importlib.import_module(package + ".__ctrl__").tbl_nci_ctrl
+        for tag in importlib.import_module(package + ".__table__").tbl_cfg_para:
+            for _ in range(rounds // 8 if len(tag) == 2 else 0):
+                yield vendor, (), config(tag, octets(rnd, rnd.choice((1, 1, 2, 3, 10, 18))))
         if vendor == "Nxp":
             for before, raw in nxp(rnd, rounds, ctrl):
                 yield vendor, before, raw
@@ -117,8 +126,8 @@ def worker(root, rounds, seed):
     tree = Tree(root)
     sys.stdout.reconfigure(newline="\n")
     for vendor, before, raw in cases(tree, rounds, seed):
-        out = tree.decode(raw, vendor, before)
-        print(vendor, raw, ",".join(before) or "-", zlib.crc32(out.encode()), int("too short" in out))
+        out = tree.run("2.3" if vendor == "2.3" else "decode", vendor, raw, before) or ""
+        print(vendor, raw, ",".join(before) or "-", zlib.crc32(out.encode()), int("too short" in out or "TooShort" in out))
     # Nothing in the decoder sets AST_LOOP, so no packet reaches these branches: set it by hand.
     proprietary, rnd = importlib.import_module("Nxp_pkg.Proprietary"), random.Random(seed)
     for loop in ("01", "02"):
@@ -154,7 +163,8 @@ def main():
             print("DIFF", vendor, raw, "after", before)
             if vendor != "AST_LOOP":
                 prev = [] if before == "-" else before.split(",")
-                print("--- old\n" + show(tmp, "decode", vendor, raw, prev) + "--- new\n" + show(REPO, "decode", vendor, raw, prev))
+                kind = "2.3" if vendor == "2.3" else "decode"
+                print("--- old\n" + show(tmp, kind, vendor, raw, prev) + "--- new\n" + show(REPO, kind, vendor, raw, prev))
     whole = sum(line.endswith(" 0") for line in old)
     print(f"{len(old)} random packets ({whole} decoded without running out of bytes), {len(bad)} different")
     return 1 if bad else 0
