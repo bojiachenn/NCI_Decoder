@@ -139,19 +139,20 @@ export function mountLog(root, app) {
       return;
     }
     const packets = r.entries.filter((e) => e.type === 'packet');
+    const damaged = r.entries.filter((e) => e.role === 'damaged').length;   // ST packets with a broken log line
     const info = h('div', { class: 'log-info' },
       `Keyword：${r.decodeKey}　Vendor：${VENDORS[r.vendor].label}`,
       r.detect ? `　（自動偵測：${r.detect.reason}）` : '');
-    const warn = packets.length ? null : h('div', { class: 'log-warn' },
+    const warn = packets.length || damaged ? null : h('div', { class: 'log-warn' },
       '這個檔案中沒有找到任何 NCI 封包。',
       h('br'),
       r.detect && !r.detect.key
         ? '自動偵測也認不出格式。請確認 log 有開啟 NCI log（NXP：NXPLOG_NCIX/NCIR_LOGLEVEL；ST：StNfcHal debug log），或在 Decode keyword 手動填入 log 中 "<keyword>NciX" 的 keyword。'
         : `目前用的 keyword 是「${r.decodeKey}」：NXP log 要填 "<keyword>NciX / <keyword>NciR" 的前綴（通常是 Nxp），ST log 要填 St，或填 auto 讓工具自動偵測。`);
     const counts = {};
-    let errors = 0;
+    let errors = damaged;
     for (const p of packets) {
-      const k = p.result?.mt || '?';
+      const k = p.result?.mt || '無法辨識';
       counts[k] = (counts[k] || 0) + 1;
       if (isErrorResult(p.result)) errors++;
     }
@@ -170,7 +171,8 @@ export function mountLog(root, app) {
 
     function match(e) {
       if (e.type !== 'packet') {
-        if (!filters.showLines || filters.onlyErrors) return false;
+        // a damaged ST packet is a note, not a packet entry, but it is an error too
+        if (e.role !== 'damaged' && (!filters.showLines || filters.onlyErrors)) return false;
         return !filters.q || e.text.toLowerCase().includes(filters.q);
       }
       const res = e.result;
