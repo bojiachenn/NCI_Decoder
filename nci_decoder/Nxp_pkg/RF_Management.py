@@ -13,8 +13,7 @@ def RF_DISCOVER_MAP_CMD(raw):
 	﹂	Mode: 							﹂	1 Octet
 	﹂	RF Interface: 					﹂	1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_MAP_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_MAP_CMD(raw, "nxp")
 
 # 41 00
 def RF_DISCOVER_MAP_RSP(raw):
@@ -22,8 +21,7 @@ def RF_DISCOVER_MAP_RSP(raw):
 		[RF_DISCOVER_MAP_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_MAP_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_MAP_RSP(raw, "nxp")
 
 
 	
@@ -40,8 +38,7 @@ def RF_DISCOVER_MAP_RSP(raw):
 
 # 21 01
 def RF_SET_LISTEN_MODE_ROUTING_CMD(raw):
-	p_payload = Origin.RF_SET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_SET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")
 
 # 41 01
 def RF_SET_LISTEN_MODE_ROUTING_RSP(raw):
@@ -49,8 +46,7 @@ def RF_SET_LISTEN_MODE_ROUTING_RSP(raw):
 		[RF_SET_LISTEN_MODE_ROUTING_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_SET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_SET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")
 
 # 21 02
 def RF_GET_LISTEN_MODE_ROUTING_CMD(raw):
@@ -58,8 +54,7 @@ def RF_GET_LISTEN_MODE_ROUTING_CMD(raw):
 		[RF_GET_LISTEN_MODE_ROUTING_CMD]
     (Empty)
 	"""""""""""""""
-	p_payload = Origin.RF_GET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_GET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")
 
 # 41 02
 def RF_GET_LISTEN_MODE_ROUTING_RSP(raw):
@@ -67,13 +62,11 @@ def RF_GET_LISTEN_MODE_ROUTING_RSP(raw):
 		[RF_SET_LISTEN_MODE_ROUTING_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_GET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_GET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")
 
 # 61 02
 def RF_GET_LISTEN_MODE_ROUTING_NTF(raw):
-	p_payload = Origin.RF_GET_LISTEN_MODE_ROUTING_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_GET_LISTEN_MODE_ROUTING_NTF(raw, "nxp")
 
 # 21 03
 def RF_DISCOVER_CMD(raw):
@@ -84,8 +77,7 @@ def RF_DISCOVER_CMD(raw):
 	﹂	RF Technology and Mode:		﹂	1 Octet
 	﹂	Discovery Frequency: 		﹂	1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_CMD(raw, "nxp")
 
 # 41 03
 def RF_DISCOVER_RSP(raw):
@@ -93,8 +85,7 @@ def RF_DISCOVER_RSP(raw):
 		[RF_DISCOVER_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_RSP(raw, "nxp")
 
 		
 
@@ -131,8 +122,7 @@ def RF_DISCOVER_NTF(raw):
     RF Technology Specific Parameters: 				0-n Octet(s)
     Notification Type: 								1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_NTF(raw, "nxp")
 
 # 21 04
 def RF_DISCOVER_SELECT_CMD(raw):
@@ -142,8 +132,7 @@ def RF_DISCOVER_SELECT_CMD(raw):
     RF Protocol: 		1 Octet
     RF Interface:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_SELECT_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_SELECT_CMD(raw, "nxp")
 
 # 41 04
 def RF_DISCOVER_SELECT_RSP(raw):
@@ -151,8 +140,7 @@ def RF_DISCOVER_SELECT_RSP(raw):
 		[RF_DISCOVER_SELECT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DISCOVER_SELECT_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_DISCOVER_SELECT_RSP(raw, "nxp")
 		
 # 61 05
 def RF_INTF_ACTIVATED_NTF(raw):
@@ -172,8 +160,7 @@ def RF_INTF_ACTIVATED_NTF(raw):
 	Length of Activation Parameters:				1 Octet
 	Activation Parameters:							0-n Octet(s)
 	"""""""""""""""
-	p_payload = Origin.RF_INTF_ACTIVATED_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_INTF_ACTIVATED_NTF(raw, "nxp")
 
 # 21 06
 def RF_DEACTIVATE_CMD(raw):
@@ -181,8 +168,7 @@ def RF_DEACTIVATE_CMD(raw):
 		[RF_DEACTIVATE_CMD]
     Deactivation Type:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DEACTIVATE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_DEACTIVATE_CMD(raw, "nxp")
 	
 # 41 06
 def RF_DEACTIVATE_RSP(raw):
@@ -190,8 +176,7 @@ def RF_DEACTIVATE_RSP(raw):
 		[RF_DEACTIVATE_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DEACTIVATE_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_DEACTIVATE_RSP(raw, "nxp")
 
 # 61 06
 def RF_DEACTIVATE_NTF(raw):
@@ -200,8 +185,7 @@ def RF_DEACTIVATE_NTF(raw):
     Deactivation Type:		1 Octet
     Deactivation Reason:	1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_DEACTIVATE_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_DEACTIVATE_NTF(raw, "nxp")
 	
 # 61 07
 def RF_FIELD_INFO_NTF(raw):
@@ -209,8 +193,7 @@ def RF_FIELD_INFO_NTF(raw):
 		[RF_FIELD_INFO_NTF]
     RF Field Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_FIELD_INFO_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_FIELD_INFO_NTF(raw, "nxp")
 	
 # 21 08
 def RF_T3T_POLLING_CMD(raw):
@@ -218,8 +201,7 @@ def RF_T3T_POLLING_CMD(raw):
 		[RF_T3T_POLLING_CMD]
     SENSF_REQ_PARAMS:		4 Octets
 	"""""""""""""""
-	p_payload = Origin.RF_T3T_POLLING_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_T3T_POLLING_CMD(raw, "nxp")
 
 # 41 08
 def RF_T3T_POLLING_RSP(raw):
@@ -227,8 +209,7 @@ def RF_T3T_POLLING_RSP(raw):
 		[RF_T3T_POLLING_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_T3T_POLLING_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_T3T_POLLING_RSP(raw, "nxp")
 
 # 61 08
 def RF_T3T_POLLING_NTF(raw):
@@ -240,8 +221,7 @@ def RF_T3T_POLLING_NTF(raw):
 	﹂	Length:				﹂	1 Octet (m)
 	﹂	SENSF_RES: 			﹂	m Octet(s)
 	"""""""""""""""
-	p_payload = Origin.RF_T3T_POLLING_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_T3T_POLLING_NTF(raw, "nxp")
 
 # 61 09
 def RF_NFCEE_ACTION_NTF(raw):
@@ -252,8 +232,7 @@ def RF_NFCEE_ACTION_NTF(raw):
 	Supporting Data Length:		1 Octet
 	Supporting Data:			n Octet(s)
 	"""""""""""""""
-	p_payload = Origin.RF_NFCEE_ACTION_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_NFCEE_ACTION_NTF(raw, "nxp")
 
 # 61 0A
 def RF_NFCEE_DISCOVERY_REQ_NTF(raw):
@@ -265,8 +244,7 @@ def RF_NFCEE_DISCOVERY_REQ_NTF(raw):
 	﹂	Length:							﹂	1 Octet (x)
 	﹂	Value: 							﹂	x Octet(s)
 	"""""""""""""""
-	p_payload = Origin.RF_NFCEE_DISCOVERY_REQ_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_NFCEE_DISCOVERY_REQ_NTF(raw, "nxp")
 
 # 21 0B
 def RF_PARAMETER_UPDATE_CMD(raw):
@@ -279,8 +257,7 @@ def RF_PARAMETER_UPDATE_CMD(raw):
 	﹂	Length:								﹂	1 Octet (x)
 	﹂	Value: 								﹂	x Octet(s)
 	"""""""""""""""
-	p_payload = Origin.RF_PARAMETER_UPDATE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_PARAMETER_UPDATE_CMD(raw, "nxp")
 
 # 41 0B
 def RF_PARAMETER_UPDATE_RSP(raw):
@@ -290,8 +267,7 @@ def RF_PARAMETER_UPDATE_RSP(raw):
 	Number of Parameters:					1 Octet (n)
 	RF Communication Parameters [1..n]:		1 Octets
 	"""""""""""""""
-	p_payload = Origin.RF_PARAMETER_UPDATE_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_PARAMETER_UPDATE_RSP(raw, "nxp")
 
 # 21 0C
 def RF_INTF_EXT_START_CMD(raw):
@@ -383,8 +359,7 @@ def RF_ISO_DEP_NAK_PRESENCE_CMD(raw):
 		[RF_ISO_DEP_NAK_PRESENCE_CMD]
     (Empty)
 	"""""""""""""""
-	p_payload = Origin.RF_ISO_DEP_NAK_PRESENCE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.RF_ISO_DEP_NAK_PRESENCE_CMD(raw, "nxp")
 
 # 41 10
 def RF_ISO_DEP_NAK_PRESENCE_RSP(raw):
@@ -392,8 +367,7 @@ def RF_ISO_DEP_NAK_PRESENCE_RSP(raw):
 		[RF_ISO_DEP_NAK_PRESENCE_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_ISO_DEP_NAK_PRESENCE_RSP(raw, "nxp")
-	return p_payload
+	return Origin.RF_ISO_DEP_NAK_PRESENCE_RSP(raw, "nxp")
 	
 # 61 10
 def RF_ISO_DEP_NAK_PRESENCE_NTF(raw):
@@ -401,8 +375,7 @@ def RF_ISO_DEP_NAK_PRESENCE_NTF(raw):
 		[RF_ISO_DEP_NAK_PRESENCE_NTF]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.RF_ISO_DEP_NAK_PRESENCE_NTF(raw, "nxp")
-	return p_payload
+	return Origin.RF_ISO_DEP_NAK_PRESENCE_NTF(raw, "nxp")
 	
 # 21 11
 def RF_SET_FORCED_NFCEE_ROUTING_CMD(raw):

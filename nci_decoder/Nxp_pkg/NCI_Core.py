@@ -18,8 +18,7 @@ def CORE_RESET_CMD(raw):
 		[CORE_RESET_CMD]
 	Reset Type: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_RESET_CMD(raw, "nxp")
-	return p_payload
+	return Origin.CORE_RESET_CMD(raw, "nxp")
 
 # 40 00
 def CORE_RESET_RSP(raw):
@@ -27,8 +26,7 @@ def CORE_RESET_RSP(raw):
 		[CORE_RESET_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_RESET_RSP(raw, "nxp")
-	return p_payload
+	return Origin.CORE_RESET_RSP(raw, "nxp")
 
 # 60 00
 def CORE_RESET_NTF(raw):
@@ -101,8 +99,7 @@ def CORE_INIT_CMD(raw):
 		[CORE_INIT_CMD]
 	Feature Enable: 2 Octets
 	"""""""""""""""
-	p_payload = Origin.CORE_INIT_CMD(raw, "nxp")
-	return p_payload
+	return Origin.CORE_INIT_CMD(raw, "nxp")
 
 # 40 01
 def CORE_INIT_RSP(raw):
@@ -122,8 +119,7 @@ def CORE_INIT_RSP(raw):
 	﹂	Number of Extensions: 									﹂	1 Octet (x)
 	﹂	Extension List [0..x]:									﹂	x Octet(s)
 	"""""""""""""""
-	p_payload = Origin.CORE_INIT_RSP(raw, "nxp")
-	return p_payload
+	return Origin.CORE_INIT_RSP(raw, "nxp")
 
 # 20 02
 def CORE_SET_CONFIG_CMD(raw):
@@ -287,8 +283,7 @@ def CORE_CONN_CREATE_CMD(raw):
 	﹂	Len: 									﹂	1 Octet (m)
 	﹂	Val:									﹂	m Octet(s)
 	"""""""""""""""
-	p_payload = Origin.CORE_CONN_CREATE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.CORE_CONN_CREATE_CMD(raw, "nxp")
 
 # 40 04
 def CORE_CONN_CREATE_RSP(raw):
@@ -328,8 +323,7 @@ def CORE_CONN_CLOSE_CMD(raw):
 		[CORE_CONN_CLOSE_CMD]
 	Conn ID:	1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_CONN_CLOSE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.CORE_CONN_CLOSE_CMD(raw, "nxp")
 
 # 40 05
 def CORE_CONN_CLOSE_RSP(raw):
@@ -337,8 +331,7 @@ def CORE_CONN_CLOSE_RSP(raw):
 		[CORE_CONN_CLOSE_RSP]
 	Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_CONN_CLOSE_RSP(raw, "nxp")
-	return p_payload
+	return Origin.CORE_CONN_CLOSE_RSP(raw, "nxp")
 
 # 60 06
 def CORE_CONN_CREDITS_NTF(raw):
@@ -349,8 +342,7 @@ def CORE_CONN_CREDITS_NTF(raw):
 	﹂	Conn ID:		﹂	1 Octet
 	﹂	Credits: 		﹂	1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_CONN_CREDITS_NTF(raw, "nxp")
-	return p_payload
+	return Origin.CORE_CONN_CREDITS_NTF(raw, "nxp")
 
 # 60 07
 def CORE_GENERIC_ERROR_NTF(raw):
@@ -358,8 +350,7 @@ def CORE_GENERIC_ERROR_NTF(raw):
 		[CORE_GENERIC_ERROR_NTF]
 	Status:		1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_GENERIC_ERROR_NTF(raw, "nxp")
-	return p_payload
+	return Origin.CORE_GENERIC_ERROR_NTF(raw, "nxp")
 
 # 60 08
 def CORE_INTERFACE_ERROR_NTF(raw):
@@ -368,8 +359,7 @@ def CORE_INTERFACE_ERROR_NTF(raw):
 	Status:		1 Octet
 	Conn ID:	1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_INTERFACE_ERROR_NTF(raw, "nxp")
-	return p_payload
+	return Origin.CORE_INTERFACE_ERROR_NTF(raw, "nxp")
 
 # 20 09
 def CORE_SET_POWER_SUB_STATE_CMD(raw):
@@ -377,8 +367,7 @@ def CORE_SET_POWER_SUB_STATE_CMD(raw):
 		[CORE_SET_POWER_SUB_STATE_CMD]
 	Power State:	1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_SET_POWER_SUB_STATE_CMD(raw, "nxp")
-	return p_payload
+	return Origin.CORE_SET_POWER_SUB_STATE_CMD(raw, "nxp")
 
 # 40 09
 def CORE_SET_POWER_SUB_STATE_RSP(raw):
@@ -386,8 +375,7 @@ def CORE_SET_POWER_SUB_STATE_RSP(raw):
 		[CORE_SET_POWER_SUB_STATE_RSP]
     Status: 1 Octet
 	"""""""""""""""
-	p_payload = Origin.CORE_SET_POWER_SUB_STATE_RSP(raw, "nxp")
-	return p_payload
+	return Origin.CORE_SET_POWER_SUB_STATE_RSP(raw, "nxp")
 
 # 1-octet bit-field parameters: decoded from the first octet only if Len > 1
 CFG_BITFIELD_1OCT = ('02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '62', '82', '85')
