@@ -1,7 +1,7 @@
 # NCI_Decoder 精簡與效能優化計畫
 
 - 基準：commit `4fd0fb8`
-- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 完成（tag `opt/pr0`），PR P 已合併並 push，PR 1 完成且寫法已同意，PR 2 到 PR 6 完成（2026-12-24，tag `opt/pr2` 到 `opt/pr6`）。只剩合併到 `main`、push 與移除工作區，各需使用者同意**
+- 狀態：**第 1 輪對抗式審查裁定「要求修改」，已依裁定改寫（2026-12-23）。全部決定，PR 0 完成（tag `opt/pr0`），PR P 已合併並 push，PR 1 完成且寫法已同意，PR 2 到 PR 6 完成（2026-12-24，tag `opt/pr2` 到 `opt/pr6`）。已合併到 `main`（2026-12-24），計畫完成**
 - 審查紀錄：`.claude/reviews/2026-12-23_optimization_plan.md`
 
 ## 1. 結論
