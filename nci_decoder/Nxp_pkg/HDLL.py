@@ -24,118 +24,70 @@ def crc16_ccitt_false(hex_str):
 # CMD
 
 # F0
-def DL_RESET(len, raw, pre_op):
-    p_payload = 0
+@handler
+def DL_RESET(r, len, pre_op):
     print("  * HDLL CMD: DL_RESET")
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+    r.skip(3) # empty
 
 # F1
-def DL_GET_VERSION(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
+@handler
+def DL_GET_VERSION(r, len, pre_op):
     print("  * HDLL CMD: DL_GET_VERSION")
-    return p_payload
+    r.skip(3) # empty
 
 # F2
-def DL_GET_SESSION_STATE(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
+@handler
+def DL_GET_SESSION_STATE(r, len, pre_op):
     print("  * HDLL CMD: DL_GET_SESSION_STATE")
-    return p_payload
+    r.skip(3) # empty
 
 # F4
-def DL_GET_DIE_ID(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
+@handler
+def DL_GET_DIE_ID(r, len, pre_op):
     print("  * HDLL CMD: DL_GET_DIE_ID")
-    return p_payload
+    r.skip(3) # empty
 
 # E0
-def DL_CHECK_INTEGRITY(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
+@handler
+def DL_CHECK_INTEGRITY(r, len, pre_op):
     print("  * HDLL CMD: DL_CHECK_INTEGRITY")
-    return p_payload
+    r.skip(3) # empty
 
 # C0
-def DL_SEC_WRITE(len, raw, pre_op):
-    p_payload = 0
+@handler
+def DL_SEC_WRITE(r, len, pre_op):
     print("  * HDLL CMD: DL_SEC_WRITE")
 
     if(len == 502): # first
-        p_payload = p_payload + 2*1
-
-        print("  * FW version:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
-
-        print("  * NONCE:", raw[p_payload:(p_payload+2*16)])
-        p_payload = p_payload + 2*16
-
-        print("  * DIEID:", raw[p_payload:(p_payload+2*16)])
-        p_payload = p_payload + 2*16
-
-        print("  * CHIPMASK:", raw[p_payload:(p_payload+2*2)])
-        p_payload = p_payload + 2*2
-
-        print("  * MASKEDKEY:", raw[p_payload:(p_payload+2*16)])
-        p_payload = p_payload + 2*16
-
-        print("  * UDFSEED:", raw[p_payload:(p_payload+2*32)])
-        p_payload = p_payload + 2*32
-
-        print("  * HASH:", raw[p_payload:(p_payload+2*32)])
-        p_payload = p_payload + 2*32
-
-        print("  * SIGN:", raw[p_payload:(p_payload+2*384)])
-        p_payload = p_payload + 2*384
+        r.skip(1)
+        r.show("  * FW version", 2)
+        r.show("  * NONCE", 16)
+        r.show("  * DIEID", 16)
+        r.show("  * CHIPMASK", 2)
+        r.show("  * MASKEDKEY", 16)
+        r.show("  * UDFSEED", 32)
+        r.show("  * HASH", 32)
+        r.show("  * SIGN", 384)
 
     else: # Middle & Last
-        data_size = int(raw[p_payload:(p_payload+2*2)], 16)
-        p_payload = p_payload + 2*2
-        
-        print("  * ADDR:", raw[p_payload:(p_payload+2*3)])
-        p_payload = p_payload + 2*3
-        
-        print("  * DATA:", raw[p_payload:(p_payload+2*data_size)])
-        p_payload = p_payload + 2*data_size
-
-        if((len-1) * 2 > p_payload): # Middle
-            print("  * HASH:", raw[p_payload:(p_payload+2*32)])
-            p_payload = p_payload + 2*32
-
-    return p_payload
+        data_size = int(r.hex(2), 16)
+        r.show("  * ADDR", 3)
+        r.show("  * DATA", data_size)
+        if((len-1) * 2 > r.p): # Middle
+            r.show("  * HASH", 32)
 
 # C1
-def DL_CERT_FRAME(len, raw, pre_op):
-    p_payload = 0
+@handler
+def DL_CERT_FRAME(r, len, pre_op):
     print("  * HDLL CMD: DL_CERT_FRAME")
-    
-    p_payload = p_payload + 2*1
-    
-    print("  * Chip version:", raw[p_payload:(p_payload+2*2)])
-    p_payload = p_payload + 2*2
-    print("  * Chip Life Cycle:", raw[p_payload:(p_payload+2*2)])
-    p_payload = p_payload + 2*2
-    print("  * Certificate version:", raw[p_payload:(p_payload+2*2)])
-    p_payload = p_payload + 2*2
-    
-    print("  * PK_MOD:", raw[p_payload:(p_payload+2*384)])
-    p_payload = p_payload + 2*384
-    print("  * PK_EXP:", raw[p_payload:(p_payload+2*8)])
-    p_payload = p_payload + 2*8
-    print("  * PK_CRC:", raw[p_payload:(p_payload+2*4)])
-    p_payload = p_payload + 2*4
-    
-    print("  * SIGN:", raw[p_payload:(p_payload+2*384)])    
-    p_payload = p_payload + 2*384
-
-    return p_payload
+    r.skip(1)
+    r.show("  * Chip version", 2)
+    r.show("  * Chip Life Cycle", 2)
+    r.show("  * Certificate version", 2)
+    r.show("  * PK_MOD", 384)
+    r.show("  * PK_EXP", 8)
+    r.show("  * PK_CRC", 4)
+    r.show("  * SIGN", 384)
 
 # RSP
 
@@ -191,93 +143,67 @@ def DL_OK(r, len, pre_op):
         # empty
 
 # 01
-def EDL_INVALID_ADDR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_INVALID_ADDR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 02
-def EDL_GENERIC_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_GENERIC_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 0B
-def EDL_UNKNOW_CMD(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_UNKNOW_CMD(r, len, pre_op):
+    r.skip(3) # empty
 
 # 0C
-def EDL_ABORTED_CMD(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_ABORTED_CMD(r, len, pre_op):
+    r.skip(3) # empty
 
 # 1E
-def EDL_ADDR_RANGE_OFL_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_ADDR_RANGE_OFL_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 1F
-def EDL_BUFFER_OFL_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_BUFFER_OFL_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 20
-def EDL_MEM_BSY(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_MEM_BSY(r, len, pre_op):
+    r.skip(3) # empty
 
 # 21
-def EDL_SIGNATURE_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_SIGNATURE_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 24
-def EDL_FIRMWARE_VERSION_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_FIRMWARE_VERSION_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 28
-def EDL_PROTOCOL_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def EDL_PROTOCOL_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
 # 2D
-def PH_STATUS_DL_FIRST_CHUNK(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def PH_STATUS_DL_FIRST_CHUNK(r, len, pre_op):
+    r.skip(3) # empty
 
 # 2E
-def PH_STATUS_DL_NEXT_CHUNK(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def PH_STATUS_DL_NEXT_CHUNK(r, len, pre_op):
+    r.skip(3) # empty
 
 # 31
-def PH_STATUS_EDL_CERT_ERROR(len, raw, pre_op):
-    p_payload = 0
-    p_payload = p_payload + 2*3
-    # empty
-    return p_payload
+@handler
+def PH_STATUS_EDL_CERT_ERROR(r, len, pre_op):
+    r.skip(3) # empty
 
