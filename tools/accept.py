@@ -2,7 +2,7 @@
 
     python tools/accept.py [--kept REF] [--quick]
 
---quick skips the 2-million-packet comparison and fuzz_parity (use it between commits).
+--quick skips the comparisons of old and new Python and fuzz_parity (use it between commits).
 vitest reads stored JSON and never runs Python: what protects the Python code is that the
 four generators, rerun here, reproduce the committed files exactly.
 Independent checks run at the same time; compare_trees runs alone, it uses every core.
@@ -72,6 +72,7 @@ def main():
     if args.kept:
         checks.append(check("functions, docstrings, comments kept", py + ["tools/code_stats.py", "--kept", args.kept]))
     if not args.quick:
+        checks.append(check("old vs new Python, random packets", py + ["tools/random_packets.py"]))
         checks.append(check("fuzz_parity", py + ["Web_ver/scripts/fuzz_parity.py"], check=fuzz_problem))
     together(*checks)
     if not args.quick:
