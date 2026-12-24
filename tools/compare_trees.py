@@ -8,7 +8,7 @@ parameters of every length, and the NCI 2.3 handlers, which are not dispatchable
 
 golden and fuzz_parity.py compare Python with JS; this compares old Python with new.
 
-Usage: python tools/compare_trees.py [base commit, default 68a22b8] [--tree DIR]
+Usage: python tools/compare_trees.py [base commit, default 7543a51] [--tree DIR]
 """
 import argparse
 import glob
@@ -82,7 +82,7 @@ def show(root, kind, vendor, raw, prev):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("base", nargs="?", default="68a22b8")
+    ap.add_argument("base", nargs="?", default="7543a51")
     ap.add_argument("--tree", default=REPO)
     args = ap.parse_args()
     started = time.time()

@@ -19,7 +19,7 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, "Web_ver")
 GENERATORS = ["export_tables", "gen_ctrl_spec", "gen_golden", "gen_log_golden"]
-FUZZ_CASES = 15620      # 2026-12-24; fewer means cases were lost
+FUZZ_CASES = 15693      # 2026-12-24; fewer means cases were lost
 NPX = shutil.which("npx")
 
 
