@@ -5,6 +5,12 @@
   "2": "AID-based routing entry",
   "3": "System Code-based routing entry",
   "4": "APDU Pattern-based routing entry",
+  "A": "For proprietary use",
+  "B": "For proprietary use",
+  "C": "For proprietary use",
+  "D": "For proprietary use",
+  "E": "For proprietary use",
+  "F": "For proprietary use",
   "name": "Table 53: Listen Mode Routing Entry Types:"
  },
  "tbl_bit_rates": {
@@ -22,6 +28,7 @@
  "tbl_cfg_para": {
   "00": "TOTAL_DURATION",
   "02": "CON_DISCOVERY_PARAM",
+  "03": "POWER_STATE",
   "08": "PA_BAIL_OUT",
   "09": "PA_DEVICES_LIMIT",
   "10": "PB_AFI",
@@ -204,6 +211,7 @@
  "tbl_d_spec_type": {
   "00": "RF Discovery ID + RF Protocol",
   "01": "NFCEE ID + NFCEE Interface Protocol",
+  "A0-FF": "For proprietary use",
   "name": "Table 16: Destination-specific Parameters:"
  },
  "tbl_deactivate_reason": {
@@ -227,6 +235,7 @@
   "01": "NFCC Loopback",
   "02": "Remote NFC Endpoint",
   "03": "NFCEE",
+  "C1-FE": "For proprietary use",
   "name": "Table 13: Destination Types:"
  },
  "tbl_general_status": {
@@ -329,7 +338,7 @@
   "01": "Protocol-based Route Selection Process (ref to Table 133)",
   "02": "Technology-based Route Selection Process (ref to Table 130)",
   "03": "System Code-based Route Selection Process",
-  "04": "TAPDU Pattern-based Route Selection Process (as defined in Table 58)",
+  "04": "APDU Pattern-based Route Selection Process (as defined in Table 58)",
   "05": "Forced NFCEE Routing is used (See Table 130)",
   "06-0F": "RFU",
   "10-7F": "Application specific",
@@ -345,6 +354,11 @@
   "80-FE": "For proprietary use",
   "FF": "RFU",
   "name": "Table 136: NFCEE Protocols / Interfaces:"
+ },
+ "tbl_nfcee_pwr_supply": {
+  "00": "NFCC control power supply for any NFCEE_UICCx",
+  "01": "NFCC control power supply for NFCEE_eSE and NFCEE_NDEF",
+  "name": "Table 117: NFCEE_DISCOVER_NTF NFCEE Power Supply:"
  },
  "tbl_nfcee_status": {
   "00": "Unrecoverable error",
@@ -421,6 +435,7 @@
  "tbl_rf_if_exten": {
   "00": "Frame Aggregated RF Interface Extension",
   "01": "LLCP Symmetry RF Interface Extension",
+  "80-FE": "For proprietary use",
   "name": "Table 135: RF Interface Extensions:"
  },
  "tbl_rf_proto": {
@@ -440,6 +455,7 @@
   "01": "NFC_RF_TECHNOLOGY_B",
   "02": "NFC_RF_TECHNOLOGY_F",
   "03": "NFC_RF_TECHNOLOGY_V",
+  "80-FE": "For proprietary use",
   "name": "Table 130: RF Technologies:"
  },
  "tbl_rf_tech_mode": {
@@ -525,6 +541,7 @@
   "01": "NFCC was powered on",
   "02": "CORE_RESET_CMD",
   "A0": "An assert has triggered SN2x0 NFCC reset/reboot",
+  "A0-FF": "For proprietary use",
   "A1": "An over temperature has triggered the reset of SN2x0 NFCC",
   "A3": "The watchdog has triggered SN2x0 NFCC reset/reboot",
   "A4": "External Clock Input has been lost and triggered a protection",
@@ -561,6 +578,7 @@
   "C1": "NFCEE_TRANSMISSION_ERROR",
   "C2": "NFCEE_PROTOCOL_ERROR",
   "C3": "NFCEE_TIMEOUT_ERROR",
+  "E0-FF": "For proprietary use",
   "E3": "STATUS_PMU_TXLDO_OVERCURRENT",
   "E4": "STATUS_EMVCO_PCD_COLLISION",
   "E5": "STATUS_MININV_AUTOLOAD_FAIL",

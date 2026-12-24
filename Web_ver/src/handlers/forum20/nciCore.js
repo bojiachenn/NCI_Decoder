@@ -11,7 +11,7 @@
 //     RF Discovery ID resolves the "01-FF" range key, unknown Type no longer prints
 //     "Val:" twice and the range notes are indented and only the matching one shown.
 //   * CORE_SET_POWER_SUB_STATE_CMD: 03 (Sub-State 3) = Screen Off / Device Locked.
-//   * VALUE_OF_CFG_PARA: LB_FWI_ADC_FO shows b3 (was b2); LN_WT is a WT exponent,
+//   * VALUE_OF_CFG_PARA: LN_WT is a WT exponent,
 //     not milliseconds; undefined bit-rate values are RFU (only 80-FE proprietary).
 import { DecodeError, reverseBytes } from '../../core/reader.js';
 import { lookup } from '../../core/lookup.js';
@@ -209,8 +209,8 @@ function VALUE_OF_CFG_PARA_BODY(out, ctx, id, val, meta) {
     const b = bin8(val);
     p(`    * Val: ${b} (${val})`);
     p(`     ~ Frame Waiting time Integer: ${parseInt(b.slice(0, 4), 2)} (${b.slice(0, 4)})`);
-    // fix: b3 is val_b[4] (Python printed val_b[5], i.e. b2)
-    p(`     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (${b[4]})`);
+    // [DIGITAL] counts bits from 1: its b3 is b2 of Table 37
+    p(`     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (${b[5]})`);
     p(`     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (${b[7]})`);
   } else if (idN >= 0x40 && idN <= 0x4f) { // LF_T3T_IDENTIFIERS_1..16
     p(`    * Val: ${val}`);

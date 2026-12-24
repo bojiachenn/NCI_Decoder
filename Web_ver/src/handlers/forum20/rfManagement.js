@@ -562,7 +562,7 @@ const handlers = {
           row('Minimum TR1', b.slice(2, 4));
           row('Suppression of EoS', b.slice(4, 5));
           row('Suppression of SoS', b.slice(5, 6));
-          row('Minimum TR3', b.slice(6, 8));
+          row('Minimum TR2', b.slice(6, 8));
         }
       });
     }

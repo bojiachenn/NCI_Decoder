@@ -17,11 +17,6 @@ const NFCEE_PWR_LINK_CFG = {
   '03': 'NFCEE Power supply and NFCC to NFCEE communication link are always on.',
 };
 
-const NFCEE_PWR_SUPPLY = {
-  '00': 'NFCC control power supply for any NFCEE_UICCx',
-  '01': 'NFCC control power supply for NFCEE_eSE and NFCEE_NDEF',
-};
-
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /** "  * NFCEE ID: <hex> <exact name> <range name>" (Python prints both, one is usually '') */
@@ -144,7 +139,7 @@ const handlers = {
     }
     out.blank();
 
-    fixedField(r, out, 'NFCEE Power Supply', NFCEE_PWR_SUPPLY);
+    fixedField(r, out, 'NFCEE Power Supply', ctx.t('tbl_nfcee_pwr_supply'));
   },
 
   // 22 01

@@ -1428,7 +1428,7 @@ Handler 收到的是 3-byte header 之後的 payload hex 字串，用 `fields.Re
 ```text
   << RF_NFCEE_ACTION_NTF >>  
   * NFCEE ID: 02  (Static IDs)
-  * Trigger: TAPDU Pattern-based Route Selection Process (as defined in Table 58) (04)
+  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)
   * Supporting Data Len: 4
   * Supporting Data: 
     * Reference data: 00A4
@@ -1564,7 +1564,7 @@ Handler 收到的是 3-byte header 之後的 payload hex 字串，用 `fields.Re
 | b5–b4 | Minimum TR1 |
 | b3 | Suppression of EoS |
 | b2 | Suppression of SoS |
-| b1–b0 | Minimum TR3 |
+| b1–b0 | Minimum TR2 |
 
 ### 範例
 - Raw：`21 0B 0D 04 00 01 00 01 01 02 02 01 02 03 01 E5`
@@ -1600,7 +1600,7 @@ Handler 收到的是 3-byte header 之後的 payload hex 字串，用 `fields.Re
      ~ Minimum TR1:      10
      ~ Suppression of EoS: 0
      ~ Suppression of SoS: 1
-     ~ Minimum TR3:      01
+     ~ Minimum TR2:      01
 #end
 ```
 

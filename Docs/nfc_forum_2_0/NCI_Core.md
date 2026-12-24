@@ -483,7 +483,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 - ✅ 已修正（2026-10）：NFCEE ID 改用 `lookup(tbl_nfcee_id, ...)` 查表（含範圍 key）。
 - ✅ 已修正（2026-10）：RF Discovery ID 改用 `lookup`，`01`–`FE` 命中 `'01-FF'` 範圍 key 顯示 `Dynamically assigned by the NFCC`，`FF` 仍為 `RFU`。
 - ✅ 已修正（2026-10）：未知 Type 時 `Val:` 只印一次，另附一行 `~ Type <xx>: For proprietary use / RFU`。
-- `tbl_dest_type` 無 `00` 項，0x00 及 0x04 以上顯示 `RFU`。
+- `tbl_dest_type`：`C1`–`FE` 顯示 `For proprietary use`；`00`、`04`–`C0`、`FF` 顯示 `RFU`。
 - 已知問題（未修正）：Destination-specific Parameter 的 Value 比預期短時不會報錯，缺少的欄位印成空白（例：`20 04 05 00 01 00 01 01` 印 `RF Protocol: RFU ()`；Len 0 時兩個欄位都是空的）。網頁版行為相同。
 
 ---
@@ -758,7 +758,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | `39` | LB_NFCID0 | 印 raw + 固定說明 |
 | `3A` | LB_APPLICATION_DATA | 印 raw + 固定說明（SENSB_RES Bytes 6-9） |
 | `3B` | LB_SFGI | 印 raw + 固定說明 |
-| `3C` | LB_FWI_ADC_FO | 印 8-bit 二進位；FWI = b7–b4（十進位 + 二進位）；ADC b3 欄位印 b3 的值；DID 印 b0 的值 |
+| `3C` | LB_FWI_ADC_FO | 印 8-bit 二進位；FWI = b7–b4（十進位 + 二進位）；ADC 欄位印 b2 的值（Table 37；[DIGITAL] 從 1 起算，稱為 b3）；DID 印 b0 的值 |
 | `40`–`4F` | LF_T3T_IDENTIFIERS_1..16 | 印 raw；`val[0:4]` = System Code（2 octets），`val[4:20]` = NFCID2（8 octets），`val[20:36]` = PAD0/PAD1/MRTI_check/MRTI_update/PAD2（8 octets；只有 Value 超過 10 octets 時才印，NCI 1.x 的 10-octet Value 沒有這個欄位） |
 | `50` | LF_PROTOCOL_TYPE | 印 8-bit 二進位；b1 → NFC-DEP Protocol Supported/Not supported |
 | `52` | LF_T3T_MAX | 值 ≤ 16 印十進位，否則 `RFU (raw)` |
@@ -978,7 +978,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
     * Len: 1
     * Val: 01110101 (75)
      ~ Frame Waiting time Integer: 7 (0111)
-     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (0)
+     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (1)
      ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (1)
 
    ~ [Param_32] ~  
@@ -1104,7 +1104,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 ```
 
 ### 實作備註
-- ✅ 已修正（2026-10）：`LB_FWI_ADC_FO`（3C）的 `b3 of ADC Coding field` 改取 `val_b[4:5]`，即 b3。
+- ✅ 已修正（2026-12）：`LB_FWI_ADC_FO`（3C）的 `b3 of ADC Coding field` 取 `val_b[5]`，即 Table 37 的 b2。（2026-10 曾誤改為 `val_b[4]`。）
 - ✅ 已修正（2026-10）：`LN_WT`（60）視為 WT 指數，印 `<n> (raw)` 並依 `RWT = 256*16/fc * 2^WT` 換算毫秒（WT > 14 顯示 RFU）。
 - ✅ 已修正（2026-12）：`PB_AFI`（10）的 `Val:` 後不再多一個空白。
 - ✅ 已修正（2026-10）：1-octet bit-field 參數（`CFG_BITFIELD_1OCT`）若 Len > 1，只解析第 1 octet 並加印 `* Warning: Len <m>, expected 1 (raw <val>)`。（`TOTAL_DURATION` 仍只取前 2 octets，多餘部分忽略。）

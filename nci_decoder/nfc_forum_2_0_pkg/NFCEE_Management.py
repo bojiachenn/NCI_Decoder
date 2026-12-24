@@ -77,10 +77,7 @@ def NFCEE_DISCOVER_NTF(r):
 			print("      * NDEF-NFCEE characteristics:", "Persistent" if persistent else "Not persistent")
 
 	print()
-	r.choice("  * NFCEE Power Supply", {
-		"00": "NFCC control power supply for any NFCEE_UICCx",
-		"01": "NFCC control power supply for NFCEE_eSE and NFCEE_NDEF",
-	})
+	r.choice("  * NFCEE Power Supply", r.tables.tbl_nfcee_pwr_supply)
 
 # 22 01
 @handler

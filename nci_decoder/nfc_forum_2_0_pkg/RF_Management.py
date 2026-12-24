@@ -541,7 +541,7 @@ def RF_PARAMETER_UPDATE_CMD(r):
 			print("    * NFC-B Data Exchange Config: "+para_val)
 			b = fields.bits(para_val)
 			for name, value in (("Minimum TR0", b[0:2]), ("Minimum TR1", b[2:4]), ("Suppression of EoS", b[4]),
-								("Suppression of SoS", b[5]), ("Minimum TR3", b[6:8])):
+								("Suppression of SoS", b[5]), ("Minimum TR2", b[6:8])):
 				print('{0:<25}{1:>2}'.format("     ~ "+name+":", value))
 
 # 41 0B

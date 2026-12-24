@@ -4,7 +4,7 @@
   "hex": "62 00 0A 86 00 01 00 01 00 02 11 22 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 86  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: APDU (00), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Hardware / Registration Identification (00)\n    * Len: 2\n    * Val: 1122\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 86  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: APDU (00), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Hardware / Registration Identification (00)\n    * Len: 2\n    * Val: 1122\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -12,7 +12,7 @@
   "hex": "62 00 1B 10 00 01 02 01 02 13 01 02 03 04 05 06 07 08 01 12 FC 02 FE 00 01 02 03 04 05 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 19\n    * Val: 01020304050607080112FC02FE000102030405\n      * PMm: 0102030405060708\n      * Number of Entries: 1\n       ~ [Entry_0] ~   \n        * System Code: 12FC\n        * Idm: 02FE000102030405\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 19\n    * Val: 01020304050607080112FC02FE000102030405\n      * PMm: 0102030405060708\n      * Number of Entries: 1\n       ~ [Entry_0] ~   \n        * System Code: 12FC\n        * Idm: 02FE000102030405\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -20,7 +20,7 @@
   "hex": "62 00 0E 10 00 01 03 01 04 06 00 10 00 00 3F 01 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 001000003F01\n      * NDEF max size: 4096 Bytes (00100000)\n      * Power State: 00111111 (3F)\n       ~ Screen Off lock (Sub-State 3):    Apply     \n       ~ Screen On lock (Sub-State 2):     Apply     \n       ~ Screen off unlock (Sub-State 1):  Apply     \n       ~ Battery Off State:                Apply     \n       ~ Switch Off State:                 Apply     \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 001000003F01\n      * NDEF max size: 4096 Bytes (00100000)\n      * Power State: 00111111 (3F)\n       ~ Screen Off lock (Sub-State 3):    Apply     \n       ~ Screen On lock (Sub-State 2):     Apply     \n       ~ Screen off unlock (Sub-State 1):  Apply     \n       ~ Battery Off State:                Apply     \n       ~ Switch Off State:                 Apply     \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -36,7 +36,7 @@
   "hex": "62 00 06 00 00 01 80 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: For proprietary use (80), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: For proprietary use (80), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -60,7 +60,7 @@
   "hex": "62 00 06 FF 03 01 FF 00 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: FF (RFU) \n  * NFCEE Status: RFU (03)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: RFU (FF), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: FF (RFU) \n  * NFCEE Status: RFU (03)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: RFU (FF), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -68,7 +68,7 @@
   "hex": "62 00 07 05 FE 02 04 7F 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 05  (Static IDs)\n  * NFCEE Status: RFU (FE)\n  * Number of Protocol Info Entries: 2\n  * Supported NFCEE Protocols: RFU (04), RFU (7F), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 05  (Static IDs)\n  * NFCEE Status: RFU (FE)\n  * Number of Protocol Info Entries: 2\n  * Supported NFCEE Protocols: RFU (04), RFU (7F), \n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -76,7 +76,7 @@
   "hex": "62 00 0C 20 00 00 01 01 05 3B 8F 80 01 80 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 20  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: ATR Bytes (01)\n    * Len: 5\n    * Val: 3B8F800180\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 20  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: ATR Bytes (01)\n    * Len: 5\n    * Val: 3B8F800180\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -84,7 +84,7 @@
   "hex": "62 00 08 82 00 00 01 03 01 C0 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 82  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Host ID in the HCI Network (03)\n    * Len: 1\n    * Val: C0\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 82  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: Host ID in the HCI Network (03)\n    * Len: 1\n    * Val: C0\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -92,7 +92,7 @@
   "hex": "62 00 07 10 00 00 01 05 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: RFU (05)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: RFU (05)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -100,7 +100,7 @@
   "hex": "62 00 07 10 00 00 01 9F 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: RFU (9F)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: RFU (9F)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -108,7 +108,7 @@
   "hex": "62 00 07 10 00 00 01 FF 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: For proprietary use (FF)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: For proprietary use (FF)\n    * Len: 0\n    * Val: \n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -116,7 +116,7 @@
   "hex": "62 00 0E 10 00 01 03 01 04 06 FF FF 00 00 00 00 00",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: FFFF00000000\n      * NDEF max size: 65535 Bytes (FFFF0000)\n      * Power State: 00000000 (00)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: FFFF00000000\n      * NDEF max size: 65535 Bytes (FFFF0000)\n      * Power State: 00000000 (00)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -124,7 +124,7 @@
   "hex": "62 00 0E 10 00 01 03 01 04 06 00 01 00 00 15 FE 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 0001000015FE\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00010101 (15)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Apply     \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Apply     \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 0001000015FE\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00010101 (15)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Apply     \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Apply     \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -132,7 +132,7 @@
   "hex": "62 00 0E 10 00 01 03 01 04 06 00 01 00 00 2A 03 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 000100002A03\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00101010 (2A)\n       ~ Screen Off lock (Sub-State 3):    Apply     \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Apply     \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Apply     \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 000100002A03\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00101010 (2A)\n       ~ Screen Off lock (Sub-State 3):    Apply     \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Apply     \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Apply     \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -140,7 +140,7 @@
   "hex": "62 00 0E 10 00 01 03 01 04 06 78 56 34 12 C0 02 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 78563412C002\n      * NDEF max size: 305419896 Bytes (78563412)\n      * Power State: 11000000 (C0)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 6\n    * Val: 78563412C002\n      * NDEF max size: 305419896 Bytes (78563412)\n      * Power State: 11000000 (C0)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Not apply \n      * NDEF-NFCEE characteristics: Not persistent\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -148,7 +148,7 @@
   "hex": "62 00 0F 10 00 01 03 01 04 07 00 01 00 00 01 01 AA 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 7\n    * Val: 000100000101AA\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Transparent (03), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: NDEF (04)\n    * Len: 7\n    * Val: 000100000101AA\n      * NDEF max size: 256 Bytes (00010000)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):    Not apply \n       ~ Screen On lock (Sub-State 2):     Not apply \n       ~ Screen off unlock (Sub-State 1):  Not apply \n       ~ Battery Off State:                Not apply \n       ~ Switch Off State:                 Not apply \n       ~ Switch On State:                  Apply     \n      * NDEF-NFCEE characteristics: Persistent\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -156,7 +156,7 @@
   "hex": "62 00 25 10 00 01 02 01 02 1D 01 02 03 04 05 06 07 08 02 12 FC 02 FE 00 01 02 03 04 05 88 B4 02 FE 0A 0B 0C 0D 0E 0F 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 29\n    * Val: 01020304050607080212FC02FE00010203040588B402FE0A0B0C0D0E0F\n      * PMm: 0102030405060708\n      * Number of Entries: 2\n       ~ [Entry_0] ~   \n        * System Code: 12FC\n        * Idm: 02FE000102030405\n       ~ [Entry_1] ~   \n        * System Code: 88B4\n        * Idm: 02FE0A0B0C0D0E0F\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 29\n    * Val: 01020304050607080212FC02FE00010203040588B402FE0A0B0C0D0E0F\n      * PMm: 0102030405060708\n      * Number of Entries: 2\n       ~ [Entry_0] ~   \n        * System Code: 12FC\n        * Idm: 02FE000102030405\n       ~ [Entry_1] ~   \n        * System Code: 88B4\n        * Idm: 02FE0A0B0C0D0E0F\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -164,7 +164,7 @@
   "hex": "62 00 11 10 00 01 02 01 02 09 01 02 03 04 05 06 07 08 00 01",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 9\n    * Val: 010203040506070800\n      * PMm: 0102030405060708\n      * Number of Entries: 0\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 10  (NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 1\n  * Supported NFCEE Protocols: Type 3 Tag Command Set (02), \n  * Number of NFCEE Info TLVs: 1\n  * NFCEE Information:\n\n   ~ [NFCEE Info TLV_0] ~  \n    * Type: T3T Command Set Interface Supplementary Information (02)\n    * Len: 9\n    * Val: 010203040506070800\n      * PMm: 0102030405060708\n      * Number of Entries: 0\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
   "error": null
  },
  {
@@ -516,7 +516,7 @@
   "hex": "62 01 01 E0",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_MODE_SET_NTF >>  \n  * Status: RFU (E0)\n#end\n",
+  "output": "  << NFCEE_MODE_SET_NTF >>  \n  * Status: For proprietary use (E0)\n#end\n",
   "error": null
  },
  {

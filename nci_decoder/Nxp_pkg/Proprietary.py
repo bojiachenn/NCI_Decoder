@@ -18,7 +18,7 @@ def print_status(r, defined=None, other="Forbidden"):
     """Status without its hex value; `defined` lists the codes the command allows, `other` names the rest."""
     status = r.hex()
     if(defined is None or status in defined):
-        print("  * Status:", NFC_table.tbl_status_codes.get(status, "RFU"))
+        print("  * Status:", lookup(NFC_table.tbl_status_codes, status))
     else:
         print("  * Status:", other)
 

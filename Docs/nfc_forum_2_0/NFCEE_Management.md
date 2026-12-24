@@ -115,7 +115,7 @@ Error: Payload error!!
 | ﹂ | Type | 1 | 以 `tbl_tlv_type`（見 [Tables](Tables.md#tbl_tlv_type)）查表（精確 key 優先，再比對範圍 key）；括號內印原始 byte |
 | ﹂ | Length (x) | 1 | 十進位整數 |
 | ﹂ | Value | x | 一律先印原始 hex；Type 為 `02` / `04` 時再進一步解析（見下） |
-| 7 | NFCEE Power Supply | 1 | 硬編碼：`00` → `NFCC control power supply for any NFCEE_UICCx`；`01` → `NFCC control power supply for NFCEE_eSE and NFCEE_NDEF`；其他 → `RFU (xx)` |
+| 7 | NFCEE Power Supply | 1 | `tbl_nfcee_pwr_supply`（見 [Tables](Tables.md#tbl_nfcee_pwr_supply)）；未列出的值印 `RFU (xx)` |
 
 **TLV Type `02`（T3T Command Set Interface Supplementary Information）Value 解析：**
 
@@ -166,7 +166,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
     * Len: 2
     * Val: 1122
 
-  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF
+  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply
 #end
 ```
 
@@ -191,7 +191,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
         * System Code: 12FC
         * Idm: 02FE000102030405
 
-  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx
+  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply
 #end
 ```
 
@@ -220,7 +220,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
        ~ Switch On State:                  Apply     
       * NDEF-NFCEE characteristics: Persistent
 
-  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF
+  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply
 #end
 ```
 
@@ -254,7 +254,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
   * Supported NFCEE Protocols: For proprietary use (80), 
   * Number of NFCEE Info TLVs: 0
 
-  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx
+  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply
 #end
 ```
 
@@ -264,7 +264,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 - NFCEE ID 的輸出格式為 `NFCEE ID: <hex> <精確值> <範圍值>`，因兩者其中之一必為空字串，輸出會出現連續兩個空白（例如 `10  (NFCEE)`）或行尾多一個空白（例如 `00 DH-NFCEE `）。
 - Supported NFCEE Protocols 每個項目後都印 `, `，最後一項也帶逗號。
 - NDEF TLV 的 `NDEF max size` 程式以 byte 反序（little-endian）解讀 4 bytes；NDEF TLV / T3T TLV 的子欄位解析不檢查 Length 是否足夠，Value 過短時會以空字串切片（`int('', 16)` 可能拋例外）。
-- NFCEE Power Supply 的意義字串為硬編碼（未使用 `__table__.py` 對照表）。
+- ✅ 已修正（2026-12）：NFCEE Power Supply 依 Table 117，`00` = NFCC 不控制電源，`01` = NFCC 控制電源。
 
 ---
 
@@ -274,7 +274,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / CMD |
-| Handler | [`NFCEE_Management.py:87`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L87) `NFCEE_MODE_SET_CMD` |
+| Handler | [`NFCEE_Management.py:84`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L84) `NFCEE_MODE_SET_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -318,7 +318,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / RSP |
-| Handler | [`NFCEE_Management.py:98`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L98) `NFCEE_MODE_SET_RSP` |
+| Handler | [`NFCEE_Management.py:95`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L95) `NFCEE_MODE_SET_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -342,7 +342,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / NTF |
-| Handler | [`NFCEE_Management.py:107`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L107) `NFCEE_MODE_SET_NTF` |
+| Handler | [`NFCEE_Management.py:104`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L104) `NFCEE_MODE_SET_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -366,7 +366,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x02 / NTF |
-| Handler | [`NFCEE_Management.py:116`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L116) `NFCEE_STATUS_NTF` |
+| Handler | [`NFCEE_Management.py:113`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L113) `NFCEE_STATUS_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -405,7 +405,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / CMD |
-| Handler | [`NFCEE_Management.py:127`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L127) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
+| Handler | [`NFCEE_Management.py:124`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L124) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -447,7 +447,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / RSP |
-| Handler | [`NFCEE_Management.py:143`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L143) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
+| Handler | [`NFCEE_Management.py:140`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L140) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |

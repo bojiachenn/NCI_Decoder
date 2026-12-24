@@ -68,7 +68,7 @@
   "hex": "61 09 07 80 04 04 A0 A1 FF FF",
   "prev": [],
   "source": "golden_inputs/fixes_r2_forum20_rf.json",
-  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * Trigger: TAPDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: A0A1\n    * Mask: FFFF\n#end\n",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: A0A1\n    * Mask: FFFF\n#end\n",
   "error": null
  },
  {

@@ -39,7 +39,7 @@ tbl_status_codes={
     'C2':   'NFCEE_PROTOCOL_ERROR',
     'C3':   'NFCEE_TIMEOUT_ERROR',
     # Proprietary Status Codes
-    # 0xE0-0xFF
+    'E0-FF':'For proprietary use',
 }
 
 # Table 132: Bit Rates
@@ -109,6 +109,7 @@ tbl_rf_if_exten={
     'name': 'Table 135: RF Interface Extensions:',
     '00':   'Frame Aggregated RF Interface Extension',
     '01':   'LLCP Symmetry RF Interface Extension',
+    '80-FE':'For proprietary use',
 }
 
 ############################
@@ -136,6 +137,7 @@ tbl_rst_trig={
     '00':   'Unrecoverable error occurred in the NFCC',
     '01':   'NFCC was powered on',
     '02':   'CORE_RESET_CMD',
+    'A0-FF':'For proprietary use',
 }
 
 # Table 6: NCI Version
@@ -179,6 +181,7 @@ tbl_dest_type={
     '01':   'NFCC Loopback',
     '02':   'Remote NFC Endpoint',
     '03':   'NFCEE',
+    'C1-FE':'For proprietary use',
 }
 
 # Table 15: Initial Number of Credits
@@ -192,6 +195,7 @@ tbl_d_spec_type={
     'name': 'Table 16: Destination-specific Parameters:',
     '00':   'RF Discovery ID + RF Protocol',
     '01':   'NFCEE ID + NFCEE Interface Protocol',
+    'A0-FF':'For proprietary use',
 }
 
 # Table 138: Configuration Parameter Tags
@@ -348,6 +352,12 @@ tbl_L_mode_routing_entry_type={
     '2':    'AID-based routing entry', # ref to Table 56
     '3':    'System Code-based routing entry', # ref to Table 57
     '4':    'APDU Pattern-based routing entry', # ref to Table 58
+    'A':    'For proprietary use',
+    'B':    'For proprietary use',
+    'C':    'For proprietary use',
+    'D':    'For proprietary use',
+    'E':    'For proprietary use',
+    'F':    'For proprietary use',
 }
 
 # Table 54: Value Field for Technology-based Routing
@@ -531,7 +541,7 @@ tbl_nfcee_ntf_trig={
     '01':   'Protocol-based Route Selection Process (ref to Table 133)',
     '02':   'Technology-based Route Selection Process (ref to Table 130)',
     '03':   'System Code-based Route Selection Process',
-    '04':   'TAPDU Pattern-based Route Selection Process (as defined in Table 58)',
+    '04':   'APDU Pattern-based Route Selection Process (as defined in Table 58)',
     '05':   'Forced NFCEE Routing is used (See Table 130)',
     '06-0F':'RFU',
     '10-7F':'Application specific',
@@ -556,7 +566,7 @@ tbl_rf_tech={
     '01':   'NFC_RF_TECHNOLOGY_B',
     '02':   'NFC_RF_TECHNOLOGY_F',
     '03':   'NFC_RF_TECHNOLOGY_V',
-    # 80 ~ FE For proprietary use,
+    '80-FE':'For proprietary use',
 }
 
 # Table 131: RF Technology and Mode
@@ -614,6 +624,13 @@ tbl_nfcee_disc_status={
     '01':   'Disabled',
     '02':   'Unresponsive',
     '03-FF':'RFU',
+}
+
+# Table 117: NFCEE_DISCOVER_NTF NFCEE Power Supply
+tbl_nfcee_pwr_supply={
+    'name': 'Table 117: NFCEE_DISCOVER_NTF NFCEE Power Supply:',
+    '00':   'NFCC has no control of the NFCEE Power Supply',
+    '01':   'NFCC has control of the NFCEE Power Supply',
 }
 
 # Table 122: NFCEE_STATUS_NTF NFCEE Status (NOT the same field as tbl_nfcee_disc_status / Table 117 above)

@@ -4,7 +4,7 @@
   "hex": "20 02 05 01 3C 02 85 21",
   "prev": [],
   "source": "golden_inputs/fixes_r2_forum20_core.json",
-  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 2\n    * Val: 10000101 (85)\n     ~ Frame Waiting time Integer: 8 (1000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (0)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (1)\n      * Warning: Len 2, expected 1 (raw 8521)\n#end\n",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 2\n    * Val: 10000101 (85)\n     ~ Frame Waiting time Integer: 8 (1000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (1)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (1)\n      * Warning: Len 2, expected 1 (raw 8521)\n#end\n",
   "error": null
  },
  {

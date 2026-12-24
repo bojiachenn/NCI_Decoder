@@ -737,7 +737,6 @@ NXP 只自行處理和 forum 輸出不同的 ID（bit rate 類 `18`/`21`/`3E`/`5
 
 **尚未同步 forum 2026-10 修正的 ID**（NXP 副本仍是舊行為，網頁版照同樣行為輸出；之後再決定是否同步）：
 - `60` LN_WT：仍印 `ms`，不是 WT 指數。
-- `3C` LB_FWI_ADC_FO：ADC 欄位仍取 `val_b[5:6]`（b2），forum 已改為 b3。
 - Bit rate `07` 等未定義值：NXP `tbl_bit_rates` 查不到時印 `For proprietary use`，forum 印 `RFU`（另見 golden coverage 報告的待查事項）。
 
 ---

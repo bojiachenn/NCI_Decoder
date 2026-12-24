@@ -452,7 +452,7 @@
   "hex": "61 09 07 02 04 04 00 A4 FF FF",
   "prev": [],
   "source": "golden_inputs/forum20_rf.json",
-  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 02  (Static IDs)\n  * Trigger: TAPDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 00A4\n    * Mask: FFFF\n#end\n",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 02  (Static IDs)\n  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 00A4\n    * Mask: FFFF\n#end\n",
   "error": null
  },
  {
@@ -460,7 +460,7 @@
   "hex": "61 09 07 81 04 04 00 A4 FF FF",
   "prev": [],
   "source": "golden_inputs/forum20_rf.json",
-  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 81  (HCI-NFCEE)\n  * Trigger: TAPDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 00A4\n    * Mask: FFFF\n#end\n",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 81  (HCI-NFCEE)\n  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 00A4\n    * Mask: FFFF\n#end\n",
   "error": null
  },
  {
@@ -556,7 +556,7 @@
   "hex": "21 0B 04 01 03 01 00",
   "prev": [],
   "source": "golden_inputs/forum20_rf.json",
-  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: NFC-B Data Exchange Configuration (coded as defined in Table 92) (03)\n  * Len: 1\n  * Val: 00\n    * NFC-B Data Exchange Config: 00\n     ~ Minimum TR0:      00\n     ~ Minimum TR1:      00\n     ~ Suppression of EoS: 0\n     ~ Suppression of SoS: 0\n     ~ Minimum TR3:      00\n#end\n",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: NFC-B Data Exchange Configuration (coded as defined in Table 92) (03)\n  * Len: 1\n  * Val: 00\n    * NFC-B Data Exchange Config: 00\n     ~ Minimum TR0:      00\n     ~ Minimum TR1:      00\n     ~ Suppression of EoS: 0\n     ~ Suppression of SoS: 0\n     ~ Minimum TR2:      00\n#end\n",
   "error": null
  },
  {

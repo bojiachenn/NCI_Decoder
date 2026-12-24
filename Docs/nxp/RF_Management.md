@@ -815,7 +815,7 @@ NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 無 range key，�
 | 2 | RF Communication Parameters [1..n] | x+2 each | |
 | ﹂ | ID | 1 | `tbl_rf_commu_para_id`（見 [Tables](Tables.md#tbl_rf_commu_para_id)） |
 | ﹂ | Length | 1 | 數值 x |
-| ﹂ | Value | x | ID `00`：`tbl_rf_tech_mode`；`01`/`02`：Tx/Rx `tbl_bit_rates`（見 [Tables](Tables.md#tbl_bit_rates)）；`03`：NFC-B Data Exchange Config bit field（bit7-6 Min TR0、bit5-4 Min TR1、bit3 Suppression of EoS、bit2 Suppression of SoS、bit1-0 Min TR3） |
+| ﹂ | Value | x | ID `00`：`tbl_rf_tech_mode`；`01`/`02`：Tx/Rx `tbl_bit_rates`（見 [Tables](Tables.md#tbl_bit_rates)）；`03`：NFC-B Data Exchange Config bit field（bit7-6 Min TR0、bit5-4 Min TR1、bit3 Suppression of EoS、bit2 Suppression of SoS、bit1-0 Min TR2） |
 
 NXP 差異：`tbl_rf_tech_mode`/`tbl_bit_rates` 使用 NXP 版。程式註解記載：NXP 不完整支援 RF_PARAMETER_UPDATE_CMD（使用 ISO-DEP RF Interface 時可自動滿足相應情境），但解析邏輯照常執行。
 
@@ -841,7 +841,7 @@ NXP 差異：`tbl_rf_tech_mode`/`tbl_bit_rates` 使用 NXP 版。程式註解記
      ~ Minimum TR1:      00
      ~ Suppression of EoS: 0
      ~ Suppression of SoS: 0
-     ~ Minimum TR3:      00
+     ~ Minimum TR2:      00
 #end
 ```
 

@@ -412,7 +412,7 @@ def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 		print("     ~ Start-Up Frame Guard Time, as defined in [DIGITAL].")
 	elif(id == '3C'): # LB_FWI_ADC_FO
 		print("     ~ Frame Waiting time Integer:", int(val_b[0:4], 2), "("+val_b[0:4]+")")
-		print("     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL]", "("+val_b[4]+")")
+		print("     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL]", "("+val_b[5]+")") # [DIGITAL] counts bits from 1: its b3 is b2 of Table 37
 		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[7]+")")
 	# Listen Mode – T3T Discovery Parameters
 	elif(int(id, 16) >= 64 and int(id, 16) <= 79): # LF_T3T_IDENTIFIERS_1~16 (0x40~0x4F)

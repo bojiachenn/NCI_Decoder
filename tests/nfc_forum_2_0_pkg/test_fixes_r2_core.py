@@ -70,10 +70,12 @@ def test_power_sub_state_3_is_locked():
 	]
 
 
-def test_lb_fwi_adc_fo_shows_b3():
-	# 0x08 = 00001000 -> b4..b1 = 1000, b3 (index 4) = 1
-	lines = decode_lines("40 03 05 00 01 3C 01 08")
-	assert "     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (1)" in lines
+def test_lb_fwi_adc_fo_takes_adc_from_bit_2():
+	# NCI 2.0 Table 37: the ADC bit is b2 of the octet ([DIGITAL] calls it b3, counting from 1)
+	for value, adc in (("04", "1"), ("08", "0")):
+		for vendor in ("None", "Nxp"):
+			lines = decode_lines("40 03 05 00 01 3C 01 " + value, vendor=vendor)
+			assert f"     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] ({adc})" in lines
 
 
 def test_ln_wt_is_exponent():

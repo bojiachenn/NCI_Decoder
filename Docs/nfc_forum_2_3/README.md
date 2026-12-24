@@ -154,7 +154,7 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 | `tbl_nfcee_proto` | Table 136: NFCEE Protocols / Interfaces | Table 147: NFCEE Protocols / Interfaces | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_nfcee_proto) |
 | `tbl_mode` | Table 49: Value Field for Mode | Table 51: Value Field for Mode | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_mode) |
 | `tbl_more` | Table 51: More field values | Table 53: More field values | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_more) |
-| `tbl_L_mode_routing_entry_type` | Table 53: Listen Mode Routing Entry Types | Table 55: Listen Mode Routing Entry Types | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_l_mode_routing_entry_type) |
+| `tbl_L_mode_routing_entry_type` | Table 53: Listen Mode Routing Entry Types | Table 55: Listen Mode Routing Entry Types | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_l_mode_routing_entry_type)（2.0 於 2026-12 加上的 `A`~`F` 未套用到 2.3） |
 | `tbl_deactivate_type` | Table 80: Deactivation Types | Table 82: Deactivation Types | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_deactivate_type) |
 | `tbl_rf_tech` | Table 130: RF Technologies | Table 141: RF Technologies | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_rf_tech) |
 | `tbl_rf_tech_mode` | Table 131: RF Technology and Mode | Table 142: RF Technology and Mode | [2.0 Tables](../nfc_forum_2_0/Tables.md#tbl_rf_tech_mode) |
@@ -678,6 +678,7 @@ Table 146: RF Interface Extensions（2.0 為 Table 135）。使用者：`CORE_IN
 | 01 | LLCP Symmetry RF Interface Extension | |
 | 02 | WLC-P Non-Autonomous RF Interface Extension | 新增 |
 | 03 | WLC-P Semi-Autonomous RF Interface Extension | 新增 |
+| 80-FE | For proprietary use | 沿用 2.0；handler 只查精確 key，仍印 `RFU` |
 
 <a id="tbl_nci_ver"></a>
 ## tbl_nci_ver
@@ -728,6 +729,7 @@ Table 16: Destination-specific Parameters。使用者：`CORE_CONN_CREATE_CMD`�
 |---|---|---|
 | 00 | RF Discovery ID + RF Protocol | |
 | 01 | NFCEE ID + NFCEE Interface / Protocol value | 修改（`NFCEE ID + NFCEE Interface Protocol`） |
+| A0-FF | For proprietary use | 沿用 2.0；handler 只查精確 key，仍印 `RFU` |
 
 <a id="tbl_cfg_para"></a>
 ## tbl_cfg_para

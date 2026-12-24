@@ -1100,7 +1100,7 @@
   "hex": "40 03 05 00 01 03 01 02",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: RFU (03)\n    * Len: 1\n    * Val: 02\n     ~ Current CORE_GET_CONFIG_CMD apply for Switched Off State\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: POWER_STATE (03)\n    * Len: 1\n    * Val: 02\n     ~ Current CORE_GET_CONFIG_CMD apply for Switched Off State\n#end\n",
   "error": null
  },
  {
@@ -1108,7 +1108,7 @@
   "hex": "40 03 05 00 01 03 01 01",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: RFU (03)\n    * Len: 1\n    * Val: 01\n     ~ RFU\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: POWER_STATE (03)\n    * Len: 1\n    * Val: 01\n     ~ RFU\n#end\n",
   "error": null
  },
  {

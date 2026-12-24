@@ -242,7 +242,7 @@ tbl_cfg_para = derive(forum.tbl_cfg_para, {
     'A0A9': 'DLMA_TX'
 }, drop=[
     # '54':   '???'    SN2x0
-    '01', '03', '04-07', '0A-0F', '15-17', '1B-1F', '22-27', '2B-2E', '34-37', '3D', '3F', '51', '54',
+    '01', '04-07', '0A-0F', '15-17', '1B-1F', '22-27', '2B-2E', '34-37', '3D', '3F', '51', '54',
     '56-57', '5D-5F', '63-67', '69-7F', '84', '86-9F'
 ])
 
@@ -453,6 +453,14 @@ tbl_tlv_type = forum.tbl_tlv_type
 
 # Table 117: NFCEE_DISCOVER_NTF NFCEE Status (NOT the same field as tbl_nfcee_status / Table 122 below)
 tbl_nfcee_disc_status = forum.tbl_nfcee_disc_status
+
+# Table 117: NFCEE_DISCOVER_NTF NFCEE Power Supply
+# (SN2x0 wording; NCI 2.0 says '00' = no control, '01' = control - to be checked against the NXP UM)
+tbl_nfcee_pwr_supply={
+    'name': 'Table 117: NFCEE_DISCOVER_NTF NFCEE Power Supply:',
+    '00':   'NFCC control power supply for any NFCEE_UICCx',
+    '01':   'NFCC control power supply for NFCEE_eSE and NFCEE_NDEF',
+}
 
 # Table 122: NFCEE_STATUS_NTF NFCEE Status (NOT the same field as tbl_nfcee_disc_status / Table 117 above)
 tbl_nfcee_status = derive(forum.tbl_nfcee_status, {

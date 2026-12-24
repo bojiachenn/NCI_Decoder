@@ -1,0 +1,546 @@
+[
+ {
+  "vendor": "None",
+  "hex": "40 00 01 E0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: For proprietary use (E0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 00 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: For proprietary use (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 00 01 DF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: RFU (DF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 05 9F 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: RFU (9F)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 05 A0 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (A0)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 05 A2 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (A2)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 05 A5 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (A5)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "60 00 05 FF 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (FF)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 02 C0 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: RFU (C0)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 02 C1 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: For proprietary use (C1)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 02 FE 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: For proprietary use (FE)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 02 FF 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: RFU (FF)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 05 01 01 A0 01 55",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: NFCC Loopback (01)\n  * Number of Destination-specific Params: 1\n\n   ~ [Dest-spec Parameter_0] ~  \n    * Type: For proprietary use (A0)\n    * Len: 1\n    * Val: 55\n      ~ Type A0: For proprietary use\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 04 05 01 01 9F 01 55",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: NFCC Loopback (01)\n  * Number of Destination-specific Params: 1\n\n   ~ [Dest-spec Parameter_0] ~  \n    * Type: RFU (9F)\n    * Len: 1\n    * Val: 55\n      ~ Type 9F: RFU\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0C 02 80 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n  * RF Interface Extension: For proprietary use (80)\n  * Start Param Len: 0\n  * Start Param: \n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0C 02 7F 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n  * RF Interface Extension: RFU (7F)\n  * Start Param Len: 0\n  * Start Param: \n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0C 02 FE 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n  * RF Interface Extension: For proprietary use (FE)\n  * Start Param Len: 0\n  * Start Param: \n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0C 02 FF 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n  * RF Interface Extension: RFU (FF)\n  * Start Param Len: 0\n  * Start Param: \n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 01 0A 00 02 0A 02 00 01 09 02 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 2 (02)\n\n   ~ [Routing Entry_0] ~  \n    * Type: For proprietary use (0A)\n    * Len: 2\n    * Val: 0001\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n\n   ~ [Routing Entry_1] ~  \n    * Type: RFU (09)\n    * Len: 2\n    * Val: 0001\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 01 07 00 01 00 03 00 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 1 (01)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Technology-based routing entry (00)\n    * Len: 3\n    * Val: 000180\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n      * Technology: For proprietary use (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 01 07 00 01 00 03 00 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 1 (01)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Technology-based routing entry (00)\n    * Len: 3\n    * Val: 0001FF\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n      * Technology: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "61 09 04 00 02 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * Trigger: Technology-based Route Selection Process (ref to Table 130) (02)\n  * Supporting Data Len: 1\n  * Supporting Data: \n    * RF Technology: For proprietary use (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "61 09 07 00 04 04 01 02 FF FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 0102\n    * Mask: FFFF\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0B 04 01 03 01 1B",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: NFC-B Data Exchange Configuration (coded as defined in Table 92) (03)\n  * Len: 1\n  * Val: 1B\n    * NFC-B Data Exchange Config: 1B\n     ~ Minimum TR0:      00\n     ~ Minimum TR1:      01\n     ~ Suppression of EoS: 1\n     ~ Suppression of SoS: 0\n     ~ Minimum TR2:      11\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "62 00 05 80 00 00 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC has no control of the NFCEE Power Supply\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "62 00 05 80 00 00 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC has control of the NFCEE Power Supply\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "62 00 05 80 00 00 00 02",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: RFU (02)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 03 01 02",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: POWER_STATE (03)\n    * Len: 1\n    * Val: 02\n     ~ Current CORE_GET_CONFIG_CMD apply for Switched Off State\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 03 02 01 03",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_CMD >>  \n  * Number of Params: 1\n  * Get Param ID:\n    * ID 0: POWER_STATE (03)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 02 03 01 01 03",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_REJECTED (01)\n  * Number of Params: 1\n  * Set Param ID:\n    * ID 0: POWER_STATE (03)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 03 05 00 01 3C 01 04",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 1\n    * Val: 00000100 (04)\n     ~ Frame Waiting time Integer: 0 (0000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (1)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "40 03 05 00 01 3C 01 08",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 1\n    * Val: 00001000 (08)\n     ~ Frame Waiting time Integer: 0 (0000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (0)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 00 01 E0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: For proprietary use (E0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 00 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: For proprietary use (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 00 01 DF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_RSP >>  \n  * Status: RFU (DF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 05 9F 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: RFU (9F)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 05 A0 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: An assert has triggered SN2x0 NFCC reset/reboot (A0)\n  * Config Status: Reset Config (01)\nError: Payload too short: need 4 byte(s), 3 left\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 05 A2 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (A2)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 05 A5 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: RFU (A5)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "60 00 05 FF 01 20 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_RESET_NTF >>  \n  * Reset Trigger: For proprietary use (FF)\n  * Config Status: Reset Config (01)\n  * NCI Version: 2.0 (20)\n  * Manufacturer ID: Info is not available.\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 02 C0 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: RFU (C0)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 02 C1 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: For proprietary use (C1)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 02 FE 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: For proprietary use (FE)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 02 FF 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: RFU (FF)\n  * Number of Destination-specific Params: 0\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 05 01 01 A0 01 55",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: NFCC Loopback (01)\n  * Number of Destination-specific Params: 1\n\n   ~ [Dest-spec Parameter_0] ~  \n    * Type: For proprietary use (A0)\n    * Len: 1\n    * Val: 55\n      ~ Type A0: For proprietary use\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 04 05 01 01 9F 01 55",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_CONN_CREATE_CMD >>  \n  * Destination Type: NFCC Loopback (01)\n  * Number of Destination-specific Params: 1\n\n   ~ [Dest-spec Parameter_0] ~  \n    * Type: RFU (9F)\n    * Len: 1\n    * Val: 55\n      ~ Type 9F: RFU\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0C 02 80 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n[NCI] control message No Support\nError: Payload error!!\n  Packet Len: 5 Octet(s)\n  Payload Len: 2 Octet(s)\n  Check Len: 0.0 Octet(s)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0C 02 7F 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n[NCI] control message No Support\nError: Payload error!!\n  Packet Len: 5 Octet(s)\n  Payload Len: 2 Octet(s)\n  Check Len: 0.0 Octet(s)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0C 02 FE 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n[NCI] control message No Support\nError: Payload error!!\n  Packet Len: 5 Octet(s)\n  Payload Len: 2 Octet(s)\n  Check Len: 0.0 Octet(s)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0C 02 FF 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_INTF_EXT_START_CMD >>  \n[NCI] control message No Support\nError: Payload error!!\n  Packet Len: 5 Octet(s)\n  Payload Len: 2 Octet(s)\n  Check Len: 0.0 Octet(s)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 01 0A 00 02 0A 02 00 01 09 02 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 2 (02)\n\n   ~ [Routing Entry_0] ~  \n    * Type: For proprietary use (0A)\n    * Len: 2\n    * Val: 0001\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n\n   ~ [Routing Entry_1] ~  \n    * Type: RFU (09)\n    * Len: 2\n    * Val: 0001\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 01 07 00 01 00 03 00 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 1 (01)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Technology-based routing entry (00)\n    * Len: 3\n    * Val: 000180\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n      * Technology: For proprietary use (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 01 07 00 01 00 03 00 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_SET_LISTEN_MODE_ROUTING_CMD >>  \n  * More: Last Message (00)\n  * Number of Routing Entries: 1 (01)\n\n   ~ [Routing Entry_0] ~  \n    * Type: Technology-based routing entry (00)\n    * Len: 3\n    * Val: 0001FF\n      * Route: DH-NFCEE  (00)\n      * Power State: 00000001 (01)\n       ~ Screen Off lock (Sub-State 3):     Not apply\n       ~ Screen On lock (Sub-State 2):      Not apply\n       ~ Screen off unlock (Sub-State 1):   Not apply\n       ~ Battery Off State:                 Not apply\n       ~ Switch Off State:                  Not apply\n       ~ Switch On State:                       Apply\n      * Technology: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "61 09 04 00 02 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * Trigger: Technology-based Route Selection Process (ref to Table 130) (02)\n  * Supporting Data Len: 1\n  * Supporting Data: \n    * RF Technology: For proprietary use (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "61 09 07 00 04 04 01 02 FF FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_NFCEE_ACTION_NTF >>  \n  * NFCEE ID: 00 DH-NFCEE \n  * Trigger: APDU Pattern-based Route Selection Process (as defined in Table 58) (04)\n  * Supporting Data Len: 4\n  * Supporting Data: \n    * Reference data: 0102\n    * Mask: FFFF\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0B 04 01 03 01 1B",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: NFC-B Data Exchange Configuration (coded as defined in Table 92) (03)\n  * Len: 1\n  * Val: 1B\n    * NFC-B Data Exchange Config: 1B\n     ~ Minimum TR0:      00\n     ~ Minimum TR1:      01\n     ~ Suppression of EoS: 1\n     ~ Suppression of SoS: 0\n     ~ Minimum TR2:      11\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "62 00 05 80 00 00 00 00",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80 NFCEE_UICC1 (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC control power supply for any NFCEE_UICCx\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "62 00 05 80 00 00 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80 NFCEE_UICC1 (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: NFCC control power supply for NFCEE_eSE and NFCEE_NDEF\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "62 00 05 80 00 00 00 02",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_DISCOVER_NTF >>  \n  * NFCEE ID: 80 NFCEE_UICC1 (HCI-NFCEE)\n  * NFCEE Status: Enabled (00)\n  * Number of Protocol Info Entries: 0\n\n  * Number of NFCEE Info TLVs: 0\n\n  * NFCEE Power Supply: RFU (02)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 03 01 02",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: POWER_STATE (03)\n    * Len: 1\n    * Val: 02\n     ~ Current CORE_GET_CONFIG_CMD apply for Switched Off State\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 03 02 01 03",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_CMD >>  \n  * Number of Params: 1\n  * Get Param ID:\n    * ID 0: POWER_STATE (03)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 02 03 01 01 03",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_RSP >>  \n  * Status: STATUS_REJECTED (01)\n  * Number of Params: 1\n  * Set Param ID:\n    * ID 0: POWER_STATE (03)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 05 00 01 3C 01 04",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 1\n    * Val: 00000100 (04)\n     ~ Frame Waiting time Integer: 0 (0000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (1)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "40 03 05 00 01 3C 01 08",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LB_FWI_ADC_FO (3C)\n    * Len: 1\n    * Val: 00001000 (08)\n     ~ Frame Waiting time Integer: 0 (0000)\n     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL] (0)\n     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used. (0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 00 01 E0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_POWER_MODE_RSP >>  \n  * Status: For proprietary use\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 00 01 E3",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_POWER_MODE_RSP >>  \n  * Status: STATUS_PMU_TXLDO_OVERCURRENT\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 00 01 DF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_POWER_MODE_RSP >>  \n  * Status: RFU\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "4F 30 01 E0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << TEST_PRBS_RSP >>  \n  * Status: RFU\n#end\n",
+  "error": null
+ }
+]
