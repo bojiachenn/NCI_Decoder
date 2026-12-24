@@ -12,7 +12,7 @@
 |---|---|
 | Decode | 貼上 hex（一行一個封包，依序解碼，可解析 HDLL CMD → DL_OK 這類前後相依的封包）。可切換結構 / 文字檢視；滑過欄位會標示對應的 bytes；點指令名或表名開啟文件 |
 | Log | 拖放 / 選擇 / 貼上 logcat。Decode keyword 預設 `auto`，會自動偵測 NXP（`NxpNciX/NciR`）或 ST（`StNfcHal: (#N) Tx/Rx`）格式，NXP log 也會自動改用 NXP vendor。可依類型、錯誤、關鍵字篩選，並下載與 CLI 相同格式的 `<檔名>_d.txt` |
-| Reference | 瀏覽 repo 根目錄 `Docs/` 的全部文件（build 時內嵌）；可用指令名、header hex（如 `61 05`）、表名搜尋 |
+| Reference | 瀏覽 repo 根目錄 `Docs/` 的全部文件（build 時內嵌）；可用指令名、header hex（如 `61 05`）、表名搜尋。標題的位置名稱和 GitHub 相同，所以文件內的 `#標題` 連結兩邊都能用；`tests/docs.test.js` 檢查所有站內連結都有目標 |
 
 右上角的 Vendor 對應 CLI `config.json` 的 `vendor`：`NFC Forum NCI 2.0`（預設）或 `NXP`。
 

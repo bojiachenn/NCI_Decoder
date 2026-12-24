@@ -909,7 +909,6 @@ NXP 只自行處理和 forum 輸出不同的 ID（bit rate 類 `18`/`21`/`3E`/`5
 | `A0AB` | RSSI_GAIN | [838](../../nci_decoder/Nxp_pkg/NCI_Core.py#L838) | 跳過 byte0–1；64 筆 × 2B LE（HFatt code 0–63） |
 | `A0A9` | DLMA_TX | [844](../../nci_decoder/Nxp_pkg/NCI_Core.py#L844) | 每 3B 一筆（筆數 = Len/3），與前一筆完全相同則略過不印。byte0 b5–0 ID、b6 Mode 3、b7 → DriNum = 2 − b7；byte1 VDDPA = 1.5 + 0.05·x V；byte2 TxScaling；Equiv TX (Vpp) = VDDPA × TxScaling/255 × DriNum × (1 + Mode3) |
 
-<a id="value_of_register"></a><a id="VALUE_OF_REGISTER"></a>
 ### VALUE_OF_REGISTER 實作備註
 
 以下皆經實際執行驗證：

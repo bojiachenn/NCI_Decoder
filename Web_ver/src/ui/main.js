@@ -5,7 +5,7 @@ import { VENDORS, resolveVendor } from '../core/registry.js';
 import { mountDecode } from './decodePage.js';
 import { mountLog } from './logPage.js';
 import { mountReference } from './referencePage.js';
-import { docKey, renderDoc, scrollToAnchor, refRoute } from './docs.js';
+import { docKey, parseRef, renderDoc, scrollToAnchor, refRoute } from './docs.js';
 
 const appEl = document.getElementById('app');
 const vendorSel = document.getElementById('vendor');
@@ -56,21 +56,6 @@ drawerBody.addEventListener('click', (e) => {
   const [dir, file] = r.key.includes('/') ? r.key.split('/') : ['', r.key];
   app.openDoc({ dir, file, anchor: r.anchor });
 });
-
-function parseRef(hash) {
-  const parts = hash.replace(/^#\/ref\/?/, '').split('?')[0].split('/').filter(Boolean);
-  // keys are "README" or "<dir>/<file>"; anything after is the anchor
-  let key;
-  let rest;
-  if (parts[0] === 'README' || parts.length === 1) {
-    key = parts[0];
-    rest = parts.slice(1);
-  } else {
-    key = parts.slice(0, 2).join('/');
-    rest = parts.slice(2);
-  }
-  return { key, anchor: rest.length ? decodeURIComponent(rest.join('/')) : null };
-}
 
 function route() {
   const hash = location.hash || '#/decode';
