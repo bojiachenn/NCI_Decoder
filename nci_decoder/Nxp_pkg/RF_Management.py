@@ -1,5 +1,9 @@
 import Nxp_pkg.__table__ as NFC_table
 from nfc_forum_2_0_pkg import RF_Management as Origin
+import fields
+from fields import bits
+
+handler = fields.handler(lambda vendor, model: NFC_table)
 
 #       Nxp SN2X0       #
 
@@ -270,88 +274,80 @@ def RF_PARAMETER_UPDATE_RSP(raw):
 	return Origin.RF_PARAMETER_UPDATE_RSP(raw, "nxp")
 
 # 21 0C
-def RF_INTF_EXT_START_CMD(raw):
+@handler
+def RF_INTF_EXT_START_CMD(r):
 	"""""""""""""""
 		[RF_INTF_EXT_START_CMD]
 	RF Interface Extension:		1 Octet
 	Start Parameter Length:		1 Octet (x)
 	Start Parameter: 			x Octet(s)
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 41 0C
-def RF_INTF_EXT_START_RSP(raw):
+@handler
+def RF_INTF_EXT_START_RSP(r):
 	"""""""""""""""
 		[RF_INTF_EXT_START_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 21 0D
-def RF_INTF_EXT_STOP_CMD(raw):
+@handler
+def RF_INTF_EXT_STOP_CMD(r):
 	"""""""""""""""
 		[RF_INTF_EXT_STOP_CMD]
     RF Interface Extension:		1 Octet
     Stop Parameter Length::		1 Octet (x)
     Stop Parameter:				x Octet(s)
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 41 0D
-def RF_INTF_EXT_STOP_RSP(raw):
+@handler
+def RF_INTF_EXT_STOP_RSP(r):
 	"""""""""""""""
 		[RF_INTF_EXT_STOP_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 21 0E
-def RF_EXT_AGG_ABORT_CMD(raw):
+@handler
+def RF_EXT_AGG_ABORT_CMD(r):
 	"""""""""""""""
 		[RF_EXT_AGG_ABORT_CMD]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 41 0E
-def RF_EXT_AGG_ABORT_RSP(raw):
+@handler
+def RF_EXT_AGG_ABORT_RSP(r):
 	"""""""""""""""
 		[RF_EXT_AGG_ABORT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 21 0F
-def RF_NDEF_ABORT_CMD(raw):
+@handler
+def RF_NDEF_ABORT_CMD(r):
 	"""""""""""""""
 		[RF_NDEF_ABORT_CMD]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 	
 # 41 0F
-def RF_NDEF_ABORT_RSP(raw):
+@handler
+def RF_NDEF_ABORT_RSP(r):
 	"""""""""""""""
 		[RF_NDEF_ABORT_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 21 10
 def RF_ISO_DEP_NAK_PRESENCE_CMD(raw):
@@ -378,7 +374,8 @@ def RF_ISO_DEP_NAK_PRESENCE_NTF(raw):
 	return Origin.RF_ISO_DEP_NAK_PRESENCE_NTF(raw, "nxp")
 	
 # 21 11
-def RF_SET_FORCED_NFCEE_ROUTING_CMD(raw):
+@handler
+def RF_SET_FORCED_NFCEE_ROUTING_CMD(r):
 	"""""""""""""""
 		[RF_SET_FORCED_NFCEE_ROUTING_CMD]
     Forced NFCEE Routing State:		1 Octet
@@ -386,122 +383,98 @@ def RF_SET_FORCED_NFCEE_ROUTING_CMD(raw):
 	﹂	Forced NFCEE				﹂	1 Octet
 	﹂	Forced Power State			﹂	1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 	
 # 41 11
-def RF_SET_FORCED_NFCEE_ROUTING_RSP(raw):
+@handler
+def RF_SET_FORCED_NFCEE_ROUTING_RSP(r):
 	"""""""""""""""
 		[RF_SET_FORCED_NFCEE_ROUTING_RSP]
     Status:		1 Octet
 	"""""""""""""""
-	p_payload = 0
 	print("[NCI] control message No Support")
-	return p_payload
 
 # 61 18
-def IOT_RETRY_NTF(raw):
+@handler
+def IOT_RETRY_NTF(r):
 	"""""""""""""""
 		[IOT_RETRY_NTF]
 	WupCounter:		1 Octet		Counter incremented each time a response to WupA is sent
 	"""""""""""""""
-	p_payload = 0
-	counter = raw[p_payload:(p_payload+2*1)]
-	print("  * WupCounter:", int(counter, 16))
-	p_payload = p_payload + 2*1
-	return p_payload
+	r.count("  * WupCounter")
 
 # 61 20
-def FIELD_DETECT_NTF(raw):
+@handler
+def FIELD_DETECT_NTF(r):
 	"""""""""""""""
 		[FIELD_DETECT_NTF]
     Detection:		1 Octet
     RFU Field:		1 Octet
     System Code:	2 Octets
 	"""""""""""""""
-	p_payload = 0
-	detect = raw[p_payload:(p_payload+2*1)]
-	detect_b = bin(int(detect, 16))[2::].zfill(8)
-	print("  * Detection:", detect_b, "("+detect+")")
+	detect = r.hex()
+	print("  * Detection:", bits(detect), "("+detect+")")
 	print("   ~ Bit0 = RFU")
 	print("   ~ Bit1 = WupA/ReqA detected")
 	print("   ~ Bit2 = WupB/ReqB detected")
 	print("   ~ Bit3 = PollReq (typeF) detected")
 	print("   ~ Bit6 = RFU")
 	print("   ~ Bit7 = RX error detected")
-	p_payload = p_payload + 2*1
 	# RFU: read (bounds-checked) and discarded, like JS r.skip(1, 'RFU')
-	raw[p_payload:(p_payload+2*1)]
-	p_payload = p_payload + 2*1
-
-	sys_code = raw[p_payload:(p_payload+2*2)]
+	r.hex()
 	# Bit3 (0x08) = PollReq (typeF) detected; detect_b is MSB-first so test the int
-	if(int(detect, 16) & 0x08):
-		print("  * POLL_REQ SC0-SC1:", sys_code)
-	else:
-		print("  * System Code:", sys_code)
-	p_payload = p_payload + 2*2
-	return p_payload
+	r.show("  * POLL_REQ SC0-SC1" if int(detect, 16) & 0x08 else "  * System Code", 2)
 
 # 61 21
-def PLL_UNLOCKED_NTF(raw):
+@handler
+def PLL_UNLOCKED_NTF(r):
 	"""""""""""""""
 		[PLL_UNLOCKED_NTF]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	return p_payload
 
 # 61 23
-def TxLDO_ERROR_NTF(raw):
+@handler
+def TxLDO_ERROR_NTF(r):
 	"""""""""""""""
 		[TxLDO_ERROR_NTF]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	return p_payload
 
 # 61 28
-def PLL_LOSTLOCK_NTF(raw):
+@handler
+def PLL_LOSTLOCK_NTF(r):
 	"""""""""""""""
 		[PLL_LOSTLOCK_NTF]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	return p_payload
 
 # 61 29
-def SETTINGS_CHANGE_NTF(raw):
+@handler
+def SETTINGS_CHANGE_NTF(r):
 	"""""""""""""""
 		[SETTINGS_CHANGE_NTF]
 	Index:		1 Octet		Index of the current settings change table
 	"""""""""""""""
-	p_payload = 0
-	index = raw[p_payload:(p_payload+2*1)]
-	print("  * Index:", index)
-	p_payload = p_payload + 2*1
-	return p_payload
+	r.show("  * Index")
 
 # 61 2A
-def RF_FREQ_ERROR_NTF(raw):
+@handler
+def RF_FREQ_ERROR_NTF(r):
 	"""""""""""""""
 		[RF_FREQ_ERROR_NTF]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	return p_payload
 
 # 61 2B
-def LPDET_ERROR_NTF(raw):
+@handler
+def LPDET_ERROR_NTF(r):
 	"""""""""""""""
 		[LPDET_ERROR_NTF]
     (Empty)
 	"""""""""""""""
-	p_payload = 0
 	print('{0:^25}'.format("(Empty)"))
-	return p_payload
