@@ -105,6 +105,17 @@ def comments_inside_tables(src):
     return found
 
 
+def delegated_comments(before, now):
+    """Comments of the NXP copy of the standard configuration parameters, which now calls the
+    2.0 function: they may live on there."""
+    old = before["nci_decoder/Nxp_pkg/NCI_Core.py"]
+    copy = old[old.index("# 1-octet bit-field parameters"):old.index("def _le_int")]
+    base = {squeeze(t.string) for t in tokens(now["nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py"])
+            if t.type == tokenize.COMMENT}
+    found = collections.Counter(squeeze(t.string) for t in tokens(copy) if t.type == tokenize.COMMENT)
+    return {("Nxp_pkg", "comment", text): n for text, n in found.items() if text in base}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kept", metavar="REF")
@@ -116,15 +127,15 @@ def main():
         missing = kept_items(before) - kept_items(now)
         # A derived table no longer repeats the comments inside the 2.0 table.
         inherited = comments_inside_tables(now["nci_decoder/nfc_forum_2_0_pkg/__table__.py"])
-        moved = {}
+        moved = collections.Counter(delegated_comments(before, now))
         for path, src in before.items():
             if path.endswith("/__table__.py"):
                 for text, n in comments_inside_tables(src).items():
-                    key = (group(path), "comment", text)
-                    if text in inherited and missing[key] <= n:
-                        moved[key] = missing[key]
-        missing -= collections.Counter(moved)
-        print(f"{sum(moved.values())} table comments now only in the 2.0 table")
+                    if text in inherited:
+                        moved[group(path), "comment", text] += n
+        total = sum(missing.values())
+        missing -= moved
+        print(f"{total - sum(missing.values())} comments now only in the 2.0 table or function that NXP uses")
         for (pkg, kind, text), n in sorted(missing.items()):
             print(f"MISSING {pkg} {kind} x{n}: {text[:160]}")
         print(f"{sum(missing.values())} missing since {args.kept}")

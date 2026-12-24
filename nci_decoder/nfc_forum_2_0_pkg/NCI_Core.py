@@ -338,13 +338,14 @@ CFG_BITFIELD_1OCT = ('02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C',
 # Parameters that print their "* Val:" line themselves; it is the plain hex value for all others
 CFG_WITH_OWN_VAL_LINE = ('00', '10', '18', '21', '3E', '52', '53', '55', '5B', '60', '68', '80', '81', '83')
 
-def VALUE_OF_CFG_PARA(id, val, NFC_table):
+def VALUE_OF_CFG_PARA(id, val, NFC_table, body=None):
+	"""body: a vendor's own VALUE_OF_CFG_PARA_BODY (it can hand the parameters it does not change back to this one)."""
 	len_warning = None
 	if(id in CFG_BITFIELD_1OCT and len(val) > 2):
 		len_warning = "      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")"
 		val = val[0:2]
 	try:
-		VALUE_OF_CFG_PARA_BODY(id, strict_val(val), NFC_table)
+		(body or VALUE_OF_CFG_PARA_BODY)(id, strict_val(val), NFC_table)
 	except ValTooShort as e:
 		print(val_too_short_line(e, val))
 	if(len_warning is not None):

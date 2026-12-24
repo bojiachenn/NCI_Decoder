@@ -89,7 +89,7 @@ class Reader:
 	def count(self, label, show_hex=False, n=1):
 		"""label: 10, or label: 10 (0A); n octets, least significant first"""
 		value = self.hex(n, label)
-		number = le(value, 0, n)
+		number = int(value, 16) if n == 1 else le(value, 0, n)
 		print(f"{label}: {number} ({value})" if show_hex else f"{label}: {number}")
 		return number
 
@@ -126,6 +126,17 @@ class SubReader(Reader):
 		return super().hex(n)
 
 
+class ValueReader(Reader):
+	"""Cursor over a configuration parameter value (strict_hex.strict_val). A number is read
+	octet by octet, so "need at least n" names the first octet that is missing."""
+
+	def le(self, n):
+		number = 0
+		for shift in range(0, 8*n, 8):
+			number += int(self.hex(), 16) << shift
+		return number
+
+
 def handler(find_tables):
 	"""Make a module's @handler; find_tables(vendor, model) returns its table module."""
 	def decorate(fn):
@@ -147,7 +158,10 @@ def bits(octets):
 
 def le(val, p, n):
 	"""n octets at p, least significant first, read one by one (a too-short value reports the first missing one)."""
-	return sum(int(val[p + 2*i:p + 2*i + 2], 16) << 8*i for i in range(n))
+	number = 0
+	for i in range(n):
+		number += int(val[p + 2*i:p + 2*i + 2], 16) << 8*i
+	return number
 
 
 def flags(b, labels, table, width=0, indent="      "):

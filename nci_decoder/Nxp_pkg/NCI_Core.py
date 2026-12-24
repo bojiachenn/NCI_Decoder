@@ -1,13 +1,17 @@
 import Nxp_pkg.__table__ as NFC_table
 from Nxp_pkg import Proprietary
 from nfc_forum_2_0_pkg import NCI_Core as Origin
-from fields import bits, flags, le
+import fields
+from fields import ValueReader, bits, flags, le, signed16
 from range_lookup import lookup
 from strict_hex import ValTooShort, peek, strict_val, val_too_short_line
+
+handler = fields.handler(lambda vendor, model: NFC_table)
 
 #       Nxp SN2X0       #
 
 STATUS = NFC_table.tbl_general_status   # by octet: '00' Disabled, '01' Enabled
+STATUS_N = NFC_table.tbl_general_status_n   # the other way round
 
 RSTN_CFG = '0'
 ULPDET_CFG = '00'
@@ -29,7 +33,8 @@ def CORE_RESET_RSP(raw):
 	return Origin.CORE_RESET_RSP(raw, "nxp")
 
 # 60 00
-def CORE_RESET_NTF(raw):
+@handler
+def CORE_RESET_NTF(r):
 	"""""""""""""""
 		[CORE_RESET_NTF]
     Reset Trigger: 								1 Octet
@@ -43,55 +48,27 @@ def CORE_RESET_NTF(raw):
 	﹂	ROM Code Ver nb: 						﹂	1 Octet
 	﹂	FLASH Ver: 								﹂	2 Octet
 	"""""""""""""""
-	p_payload = 0
-
-	rst_trig = raw[p_payload:(p_payload+2*1)]
-	print("  * Reset Trigger:", lookup(NFC_table.tbl_rst_trig, rst_trig), "("+rst_trig+")")
-	p_payload = p_payload + 2*1
-
-	cfg_status = raw[p_payload:(p_payload+2*1)]
-	print("  * Config Status:", lookup(NFC_table.tbl_cfg_status, cfg_status), "("+cfg_status+")")
-	p_payload = p_payload + 2*1
-
+	rst_trig = r.enum("  * Reset Trigger", "tbl_rst_trig")
+	r.enum("  * Config Status", "tbl_cfg_status")
 	if(rst_trig == 'A0'):
-		program_counter = raw[p_payload:(p_payload+2*4)]
-		print("  * dw Assertion Program Counter: "+program_counter)
-		p_payload = p_payload + 2*4
+		r.show("  * dw Assertion Program Counter", 4)
 	else:
-		nci_ver = raw[p_payload:(p_payload+2*1)]
-		print("  * NCI Version:", lookup(NFC_table.tbl_nci_ver, nci_ver), "("+nci_ver+")")
-		p_payload = p_payload + 2*1
-
-		mfg_id = raw[p_payload:(p_payload+2*1)]
-		if(mfg_id == "00"):
-			print("  * Manufacturer ID: Info is not available.")
-		else:
-			print("  * Manufacturer ID:", mfg_id)
-		p_payload = p_payload + 2*1
+		r.enum("  * NCI Version", "tbl_nci_ver")
+		mfg_id = r.hex()
+		print("  * Manufacturer ID:", "Info is not available." if mfg_id == "00" else mfg_id)
 
 		# NCI 2.0 makes this Length mandatory; NXP NFCCs may omit it, so it is tolerated here
 		# (same as JS `r.done ? 0 : ...`). The forum package keeps it mandatory.
-		if p_payload >= len(raw):
-			n = 0
-		else:
-			n = int(raw[p_payload:(p_payload+2*1)], 16)
-			p_payload = p_payload + 2*1
+		n = int(r.hex(), 16) if r.left() else 0
 		if(n >= 5):
-			print("  * Model ID: "+raw[p_payload:(p_payload+2*1)])
-			p_payload = p_payload + 2*1
-			print("  * Hw Ver nb: "+raw[p_payload:(p_payload+2*1)])
-			p_payload = p_payload + 2*1
-			print("  * ROM Code Ver nb: "+raw[p_payload:(p_payload+2*1)])
-			p_payload = p_payload + 2*1
-			print("  * FLASH Ver: "+raw[p_payload:(p_payload+2*2)])
-			p_payload = p_payload + 2*2
+			r.show("  * Model ID")
+			r.show("  * Hw Ver nb")
+			r.show("  * ROM Code Ver nb")
+			r.show("  * FLASH Ver", 2)
 			if(n > 5):
-				print("  * Manufacturer Specific Info (extra): "+raw[p_payload:(p_payload+2*(n-5))])
-				p_payload = p_payload + 2*(n-5)
+				r.show("  * Manufacturer Specific Info (extra)", n-5)
 		elif(n > 0):
-			print("  * Manufacturer Specific Info: "+raw[p_payload:(p_payload+2*n)])
-			p_payload = p_payload + 2*n
-	return p_payload
+			r.show("  * Manufacturer Specific Info", n)
 
 # 20 01
 def CORE_INIT_CMD(raw):
@@ -122,7 +99,8 @@ def CORE_INIT_RSP(raw):
 	return Origin.CORE_INIT_RSP(raw, "nxp")
 
 # 20 02
-def CORE_SET_CONFIG_CMD(raw):
+@handler
+def CORE_SET_CONFIG_CMD(r):
 	"""""""""""""""
 		[CORE_SET_CONFIG_CMD]
 	Number of Parameters: 	1 Octet (n)
@@ -131,42 +109,11 @@ def CORE_SET_CONFIG_CMD(raw):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	p_payload = 0
-
-	num_of_parameter = raw[p_payload:(p_payload+2*1)]
-	n = int(num_of_parameter, 16)
-	print("  * Number of Params:", n)
-	p_payload = p_payload + 2*1
-	
-	for i in range(n):
-		print()
-		print("   ~ [Param_"+str(i)+"] ~  ")
-		para_id = raw[p_payload:(p_payload+2*1)]
-		if(para_id == 'A0' or para_id == 'A1'):
-			reg = raw[p_payload:(p_payload+2*2)]
-			print("    * Register:", lookup(NFC_table.tbl_cfg_para, reg), "("+reg+")")
-			p_payload = p_payload + 2*2
-		else:
-			print("    * ID:", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
-			p_payload = p_payload + 2*1
-		
-		para_len = raw[p_payload:(p_payload+2*1)]
-		m = int(para_len, 16)
-		print("    * Len:", m)
-		p_payload = p_payload + 2*1
-		
-		if (m != 0):
-			para_val = raw[p_payload:(p_payload+2*m)]
-			if(para_id == 'A0' or para_id == 'A1'):
-				VALUE_OF_REGISTER(reg, para_val, m)
-			else:
-				VALUE_OF_CFG_PARA(para_id, para_val)
-			p_payload = p_payload + 2*m
-		
-	return p_payload
+	CONFIG_PARAMS(r)
 
 # 40 02
-def CORE_SET_CONFIG_RSP(raw):
+@handler
+def CORE_SET_CONFIG_RSP(r):
 	"""""""""""""""
 		[CORE_SET_CONFIG_RSP]
 	Status: 				1 Octet
@@ -174,56 +121,32 @@ def CORE_SET_CONFIG_RSP(raw):
 	Parameter ID [0..n]: 	1 Octet
 	"""""""""""""""
 	# NXP extended IDs (A0xx / A1xx) are 2 octets; the forum handler read every ID as 1 octet.
-	p_payload = 0
-
-	status = raw[p_payload:(p_payload+2*1)]
-	print("  * Status:", lookup(NFC_table.tbl_status_codes, status), "("+status+")")
-	p_payload = p_payload + 2*1
-
-	num_of_parameter = raw[p_payload:(p_payload+2*1)]
-	n = int(num_of_parameter, 16)
-	print("  * Number of Params:", n)
-	p_payload = p_payload + 2*1
-
+	r.enum("  * Status", "tbl_status_codes")
+	n = r.count("  * Number of Params")
 	if(n != 0):
 		print("  * Set Param ID:")
-		for i in range(n):
-			para_id = raw[p_payload:(p_payload+2*1)]
-			if(para_id == 'A0' or para_id == 'A1'):
-				para_id = raw[p_payload:(p_payload+2*2)]
-			print("    * ID "+str(i)+":", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
-			p_payload = p_payload + len(para_id)
-	return p_payload
+	for i in range(n):
+		para_id = CONFIG_ID(r)
+		print("    * ID "+str(i)+":", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
 
 # 20 03
-def CORE_GET_CONFIG_CMD(raw):
+@handler
+def CORE_GET_CONFIG_CMD(r):
 	"""""""""""""""
 		[CORE_GET_CONFIG_CMD]
 	Number of Parameters: 	1 Octet (n)
 	Parameter ID [0..n]: 	1 Octet		(﹂	Register:	        ﹂	2 Octets) # Nxp Prop
 	"""""""""""""""
-	p_payload = 0
-
-	num_of_parameter = raw[p_payload:(p_payload+2*1)]
-	n = int(num_of_parameter, 16)
-	print("  * Number of Params:", n)
-	p_payload = p_payload + 2*1
-	
+	n = r.count("  * Number of Params")
 	print("  * Get Param ID:")
 	for i in range(n):
-		para_id = raw[p_payload:(p_payload+2*1)]
-		if(para_id == 'A0' or para_id == 'A1'):
-			para_id = raw[p_payload:(p_payload+2*2)]
-			print("    * Register:", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
-			p_payload = p_payload + 2*2
-		else:
-			print("    * ID "+str(i)+":", end=" ")
-			print(lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
-			p_payload = p_payload + 2*1
-	return p_payload
+		para_id = CONFIG_ID(r)
+		label = "    * Register:" if len(para_id) == 4 else "    * ID "+str(i)+":"
+		print(label, lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
 
 # 40 03
-def CORE_GET_CONFIG_RSP(raw):
+@handler
+def CORE_GET_CONFIG_RSP(r):
 	"""""""""""""""
 		[CORE_GET_CONFIG_RSP]
 	Status: 				1 Octet
@@ -233,44 +156,8 @@ def CORE_GET_CONFIG_RSP(raw):
 	﹂	Len: 				﹂	1 Octet (m)
 	﹂	Val:				﹂	m Octet(s)
 	"""""""""""""""
-	p_payload = 0
-	
-	status = raw[p_payload:(p_payload+2*1)]	
-	print("  * Status:", NFC_table.tbl_status_codes.get(status,"RFU"), "("+status+")")
-	p_payload = p_payload + 2*1
-	
-	num_of_parameter = raw[p_payload:(p_payload+2*1)]
-	n = int(num_of_parameter, 16)
-	print("  * Number of Params:", n)
-	p_payload = p_payload + 2*1
-	
-	for i in range(n):
-		print()
-		print("   ~ [Param_"+str(i)+"] ~  ")
-		para_id = raw[p_payload:(p_payload+2*1)]
-		
-		if(para_id == 'A0' or para_id == 'A1'):
-			reg = raw[p_payload:(p_payload+2*2)]
-			print("    * Register:", lookup(NFC_table.tbl_cfg_para, reg), "("+reg+")")
-			p_payload = p_payload + 2*2
-		else:
-			print("    * ID:", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
-			p_payload = p_payload + 2*1
-
-		id_len = raw[p_payload:(p_payload+2*1)]
-		m = int(id_len, 16)
-		print("    * Len:", m)
-		p_payload = p_payload + 2*1
-		
-		if (m != 0):
-			para_val = raw[p_payload:(p_payload+2*m)]
-			if(para_id == 'A0' or para_id == 'A1'):
-				VALUE_OF_REGISTER(reg, para_val, m)
-			else:
-				VALUE_OF_CFG_PARA(para_id, para_val)
-			p_payload = p_payload + 2*m
-		
-	return p_payload
+	r.enum("  * Status", "tbl_status_codes")
+	CONFIG_PARAMS(r)
 
 # 20 04
 def CORE_CONN_CREATE_CMD(raw):
@@ -286,7 +173,8 @@ def CORE_CONN_CREATE_CMD(raw):
 	return Origin.CORE_CONN_CREATE_CMD(raw, "nxp")
 
 # 40 04
-def CORE_CONN_CREATE_RSP(raw):
+@handler
+def CORE_CONN_CREATE_RSP(r):
 	"""""""""""""""
 		[CORE_CONN_CREATE_RSP]
 	Status: 						1 Octet
@@ -294,28 +182,12 @@ def CORE_CONN_CREATE_RSP(raw):
 	Initial Number of Credits:		1 Octet
 	Conn ID:						1 Octet
 	"""""""""""""""
-	p_payload = 0
-	
-	status = raw[p_payload:(p_payload+2*1)]	
-	print("  * Status:", NFC_table.tbl_status_codes.get(status,"RFU"), "("+status+")")
-	p_payload = p_payload + 2*1
-	
+	status = r.enum("  * Status", "tbl_status_codes")
 	if(status == '00'):
-		max_data_size = raw[p_payload:(p_payload+2*1)]	
-		print("  * Max Data Packet Payload Size:", int(max_data_size, 16))
-		p_payload = p_payload + 2*1
-
-		num_credits = raw[p_payload:(p_payload+2*1)]
-		if(num_credits in NFC_table.tbl_init_credits):
-			print("  * Initial Number of Credits: "+NFC_table.tbl_init_credits[num_credits])
-		else:
-			print("  * Initial Number of Credits:", int(num_credits, 16))
-		p_payload = p_payload + 2*1
-
-		conn_id = raw[p_payload:(p_payload+2*1)]
-		print("  * Conn ID: "+Origin.CONN_ID_TEXT(conn_id, NFC_table))
-		p_payload = p_payload + 2*1
-	return p_payload
+		r.count("  * Max Data Packet Payload Size")
+		num_credits = r.hex()
+		print("  * Initial Number of Credits:", NFC_table.tbl_init_credits.get(num_credits, int(num_credits, 16)))
+		print("  * Conn ID:", Origin.CONN_ID_TEXT(r.hex(), NFC_table))
 
 # 20 05
 def CORE_CONN_CLOSE_CMD(raw):
@@ -377,262 +249,64 @@ def CORE_SET_POWER_SUB_STATE_RSP(raw):
 	"""""""""""""""
 	return Origin.CORE_SET_POWER_SUB_STATE_RSP(raw, "nxp")
 
-# 1-octet bit-field parameters: decoded from the first octet only if Len > 1
-CFG_BITFIELD_1OCT = ('02', '13', '2A', '30', '31', '32', '38', '3C', '50', '5C', '62', '82', '85')
+def CONFIG_ID(r):
+	"""Parameter ID: 1 octet, or 2 octets for an NXP register (A0xx / A1xx)."""
+	return r.hex(2 if r.peek() in ('A0', 'A1') else 1)
+
+def CONFIG_PARAMS(r):
+	"""Shared by CORE_SET_CONFIG_CMD and CORE_GET_CONFIG_RSP: Number of Parameters, then ID, Len and Val of each."""
+	for _ in r.items(r.count("  * Number of Params"), "Param"):
+		para_id = CONFIG_ID(r)
+		is_register = len(para_id) == 4
+		print("    * Register:" if is_register else "    * ID:", lookup(NFC_table.tbl_cfg_para, para_id), "("+para_id+")")
+		m = r.count("    * Len")
+		if (m == 0):
+			continue
+		if(is_register):
+			VALUE_OF_REGISTER(para_id, r.hex(m), m)
+		else:
+			VALUE_OF_CFG_PARA(para_id, r.hex(m))
 
 def VALUE_OF_CFG_PARA(id, val):
-	len_warning = None
-	if(id in CFG_BITFIELD_1OCT and len(val) > 2):
-		len_warning = "      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")"
-		val = val[0:2]
-	try:
-		VALUE_OF_CFG_PARA_BODY(id, strict_val(val))
-	except ValTooShort as e:
-		print(val_too_short_line(e, val))
-	if(len_warning is not None):
-		print(len_warning)
+	Origin.VALUE_OF_CFG_PARA(id, val, NFC_table, VALUE_OF_CFG_PARA_BODY)
 
-def VALUE_OF_CFG_PARA_BODY(id, val):
-	# Common Discovery Parameters
-	if(id == '00'): # TOTAL_DURATION
-		print("    * Val:", int(val[2:4]+val[0:2], 16), "ms", "("+val+")")
-	elif(id == '02'): # CON_DISCOVERY_PARAM
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		print('{0:<20}'.format("     ~ Polling Mode:"), end=" ")
-		if(val_b[7:8] == '1'):
-			print("Enabled")
-		else:
-			print("Disabled")
-		print('{0:<20}'.format("     ~ DH-NFCEE:"), end=" ")
-		if(val_b[6:7] == '1'):
-			print("Disabled")
-		else:
-			print("Enabled")
-	elif(id == '03'): # POWER_STATE
-		print("    * Val:", val)
-		if(val == '02'):
-			print("     ~ Current CORE_GET_CONFIG_CMD apply for Switched Off State")
-		else:
-			print("     ~ RFU")
-	# Poll Mode – Discovery Parameters (NFC-A, NFC-B, NFC-F, ISO-DEP, NFC-V)
-	elif(id == '08' or id == '11' or id == '19'): # PA_BAIL_OUT, PB_BAIL_OUT, PF_BAIL_OUT
-		print("    * Val: "+val)
-		tbl_tech = {'08': 'NFC-A', '11': 'NFC-B', '19': 'NFC-F', }
-		if(val == '00'):
-			print("     ~ Bail out when {} Technology has been detected:".format(tbl_tech.get(id)), "Not apply")
-		elif(val == '01'):
-			print("     ~ Bail out when {} Technology has been detected:".format(tbl_tech.get(id)), "Apply")
-		else:
-			print("     ~ Bail out when {} Technology has been detected:".format(tbl_tech.get(id)), "RFU")
-	elif(id == '09' or id == '14' or id == '1A' or id == '2F'): # PA_DEVICES_LIMIT, PB_DEVICES_LIMIT, PF_DEVICES_LIMIT, PV_DEVICES_LIMIT
-		print("    * Val:", val)
-		print("     ~ As defined in [ACTIVITY] for the Collision Resolution Activity.")
-	elif(id == '10'): # PB_AFI
-		print("    * Val: ", val)
-		print("     ~ Application family identifier (as defined in [DIGITAL]).")
-	elif(id == '12'): # PB_ATTRIB_PARAM1
-		print("    * Val:", val)
-		print("     ~ The values and coding of this parameter SHALL be as defined in [DIGITAL] for Param 1 of the ATTRIB command.")
-	elif(id == '13'): # PB_SENSB_REQ_PARAM
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		if(val_b[3:4] == '1'):
-			print("     ~ Extended SENSB_RES: Support")
-		else:
-			print("     ~ Extended SENSB_RES: Not support")
-	elif(id == '18' or id == '21' or id == '3E' or id == '5B' or id == '68'): # PF_BIT_RATE, PI_BIT_RATE, LB_BIT_RATE, LI_A_BIT_RATE, PACM_BIT_RATE
+def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
+	# Only what NXP prints differently; the forum handler prints everything else
+	if(id == '18' or id == '21' or id == '3E' or id == '5B' or id == '68'): # PF_BIT_RATE, PI_BIT_RATE, LB_BIT_RATE, LI_A_BIT_RATE, PACM_BIT_RATE
 		print("    * Val:", NFC_table.tbl_bit_rates.get(val, "For proprietary use"), "("+val+")")
-	elif(id == '20'): # PI_B_H_INFO
-		print("    * Val:", val)
-		print("     ~ Higher layer INF field of the ATTRIB Command (as defined in [DIGITAL]).")
-	# Poll Mode – NFC-DEP Discovery Parameters
-	elif(id == '28'): # PN_NFC_DEP_PSL
-		print("    * Val:", val)
-		if(val == '00'):
-			print("     ~ Bit Rates and Length Reduction:", "Highest available")
-		elif(val == '01'):
-			print("     ~ Bit Rates and Length Reduction:", "Maintain")
-		else: 
-			print("     ~ Bit Rates and Length Reduction:", "RFU")
-	elif(id == '29'): # PN_ATR_REQ_GEN_BYTES
-		print("    * Val:", val)
-		print("     ~ General Bytes for ATR_REQ.")
-	elif(id == '2A' or id == '62'): # PN_ATR_REQ_CONFIG, LN_ATR_RES_CONFIG
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		print("     ~ NOTE: Needs to be always set to 0x30 for LLCP")
-		print("     ~ Value for LR:", val_b[2:4])
-	# Listen Mode – NFC-A Discovery Parameters
-	elif(id == '30'): # LA_BIT_FRAME_SDD
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		print("     ~ Bit Frame SDD value to be sent in Byte 1 of SENS_RES. This is a 5-bit value.")
-	elif(id == '31'): # LA_PLATFORM_CONFIG
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		print("     ~ Platform Configuration value to be sent in Byte 2 of SENS_RES. This is a 4-bit value.")
-	elif(id == '32'): # LA_SEL_INFO
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		if(val_b[1:2] == '1'):
-			print("     ~ NFC-DEP Protocol: Supported")
-		else:
-			print("     ~ NFC-DEP Protocol: Not supported")
-		if(val_b[2:3] == '1'):
-			print("     ~ ISO-DEP Protocol: Supported")
-		else:
-			print("     ~ ISO-DEP Protocol: Not supported")
-	elif(id == '33'): # LA_NFCID1
-		print("    * Val:", val)
-		print("     ~ NFCID1 as defined in [DIGITAL].")
-	# Listen Mode – NFC-B Discovery Parameters
-	elif(id == '38'): # LB_SENSB_INFO
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		if(val_b[7:8] == '1'):
-			print("     ~ ISO-DEP Protocol: Supported")
-		else:
-			print("     ~ ISO-DEP Protocol: Not supported")
-	elif(id == '39'): # LB_NFCID0
-		print("    * Val:", val)
-		print("     ~ NFCID0 as defined in [DIGITAL].")
-	elif(id == '3A'): # LB_APPLICATION_DATA
-		print("    * Val:", val)
-		print("     ~ Application Data (Bytes 6-9) of SENSB_RES (as defined in [DIGITAL]).")
-	elif(id == '3B'): # LB_SFGI
-		print("    * Val:", val)
-		print("     ~ Start-Up Frame Guard Time, as defined in [DIGITAL].")
 	elif(id == '3C'): # LB_FWI_ADC_FO
-		val_b = bin(int(val, 16))[2::].zfill(8)
+		val_b = bits(val)
 		print("    * Val:", val_b, "("+val+")")
 		print("     ~ Frame Waiting time Integer:", int(val_b[0:4], 2), "("+val_b[0:4]+")")
-		print("     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL]", "("+val_b[5:6]+")")
-		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[7:8]+")")
-	# Listen Mode – T3T Discovery Parameters
-	elif(int(id, 16) >= 64 and int(id, 16) <= 79): # LF_T3T_IDENTIFIERS_1~16 (0x40~0x4F)
-		print("    * Val:", val)
-		print("     ~ System Code of T3T Emulation:", val[0:4])
-		print("     ~ NFCID2 for the T3T Platform:", val[4:20])
-		if(len(val) > 20): # NCI 1.x: 10 octets, no PAD field
-			print("     ~ PAD0, PAD1, MRTI_check, MRTI_update and PAD2 of SENSF_RES:", val[20:36])
-	elif(id == '52'): # LF_T3T_MAX
-		if(int(val, 16) <= 16):
-			print("    * Val:", int(val, 16))
-		else:
-			print("    * Val:", "RFU", "("+val+")")
-	elif(id == '53'): # LF_T3T_FLAGS
-		val_oct0_b = bin(int(val[0:2], 16))[2::].zfill(8)
-		val_oct0_b_r = val_oct0_b[8::-1]
-		val_oct1_b = bin(int(val[2:4], 16))[2::].zfill(8)
-		val_oct1_b_r = val_oct1_b[8::-1]
-		val_b_r = val_oct0_b_r + val_oct1_b_r
-		print("    * Val:", val_oct0_b, val_oct1_b, "("+val+")")
-		for i in range (1, 17):
-			print('{0:<30}'.format("     ~ LF_T3T_IDENTIFIERS_"+str(i)+":"), end=" ")
-			if(val_b_r[i-1] == '1'):
-				print("Enabled")
-			else:
-				print("Disabled")
-	elif(id == '55'): # LF_T3T_RD_ALLOWED
-		if(val == '00'):
-			print("    * Val:", val)
-			print("     ~ The NFCC SHALL NOT include RD bytes in its SENSF_RES if it receives a SENSF_REQ with RC set to 0x02.")
-		elif(val == '01'):
-			print("    * Val:", val)
-			print("     ~ The NFCC MAY include RD bytes in its SENSF_RES if it receives a SENSF_REQ with RC set to 0x02.")
-		else:
-			print("    * Val:", "RFU", "("+val+")")
-	# Listen Mode – NFC-F Discovery Parameters
-	elif(id == '50'): # LF_PROTOCOL_TYPE
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		if(val_b[6:7] == '1'):
-			print("     ~ NFC-DEP Protocol: Supported")
-		else:
-			print("     ~ NFC-DEP Protocol: Not supported")
-	# Listen Mode – ISO-DEP Discovery Parameters
-	elif(id == '58'): # LI_A_RATS_TB1
-		print("    * Val:", val)
-		print("     ~ RATS Response Interface Byte TB(1) (defined in [DIGITAL]).")
-	elif(id == '59'): # LI_A_HIST_BY
-		print("    * Val:", val)
-		print("     ~ Historical Bytes (only applicable for Type 4A Tag) (defined in [DIGITAL]).")
-	elif(id == '5A'): # LI_B_H_INFO_RESP
-		print("    * Val:", val)
-		print("     ~ Higher Layer – Response field of the ATTRIB response (defined in [DIGITAL]).")
-	elif(id == '5C'): # LI_A_RATS_TC1
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[6:7]+")")
+		print("     ~ b3 of ADC Coding field of SENSB_RES (Byte 12) as defined in [DIGITAL]", "("+val_b[5]+")")
+		print("     ~ If set to 1b DID MAY be used. Otherwise it SHALL NOT be used.", "("+val_b[7]+")")
 	elif(id == '60'): # LN_WT
 		print("    * Val:", int(val, 16), "ms ("+val+")")
 		print("     ~ Waiting Time defined in [DIGITAL].")
-	elif(id == '61'): # LN_ATR_RES_GEN_BYTES
-		print("    * Val:", val)
-		print("     ~ General Bytes in ATR_RES (defined in [DIGITAL]).")
-	# Other Parameters
-	elif(id == '80'): # RF_FIELD_INFO
-		if(val == '00'):
-			print("    * Val:", val)
-			print("     ~ RF_FIELD_INFO_NTF:", "Disabled")
-		elif(val == '01'):
-			print("    * Val:", val)
-			print("     ~ RF_FIELD_INFO_NTF:", "Enabled")
-		else:
-			print("    * Val:", "RFU", "("+val+")")
-	elif(id == '81'): # RF_NFCEE_ACTION
-		if(val == '00'):
-			print("    * Val:", val)
-			print("     ~ RF_NFCEE_ACTION_NTF:", "Disabled")
-		elif(val == '01'):
-			print("    * Val:", val)
-			print("     ~ RF_NFCEE_ACTION_NTF:", "Enabled")
-		else:
-			print("    * Val:", "RFU", "("+val+")")
 	elif(id == '82'): # NFCDEP_OP
-		val_b = bin(int(val, 16))[2::].zfill(8)
+		val_b = bits(val)
 		print("    * Val:", val_b, "("+val+")")
-		if(val_b[3:4] == '1'):
-			print("     ~ Waiting Time:", "<= 10")
-		else:
-			print("     ~ Waiting Time:", "<= WT_(NFCDEP,MAX)")
-		if(val_b[4:5] == '1'):
-			print("     ~ PDUs chaining (MI bit set) with max Transport Data Bytes:", "Apply")
-		else:
-			print("     ~ PDUs chaining (MI bit set) with max Transport Data Bytes:", "Not apply")
-		if(val_b[5:6] == '1'):
-			print("     ~ PDU with no Transport Data Bytes SHALL NOT be sent:", "Apply")
-		else:
-			print("     ~ PDU with no Transport Data Bytes SHALL NOT be sent:", "Not apply")
-		if(val_b[6:7] == '1'):
-			print("     ~ Initiator SHALL use ATTENTION CMD only as error recovery procedure:", "Apply")
-		else:
-			print("     ~ Initiator SHALL use ATTENTION CMD only as error recovery procedure:", "Not apply")
-		if(val_b[7:8] == '1'):
-			print("     ~ NFC-DEP Target SHALL NOT send RTOX requests:", "Apply")
-		else:
-			print("     ~ NFC-DEP Target SHALL NOT send RTOX requests:", "Not apply")
-	elif(id == '83'): # LLCP_VERSION
-		major = int(val[0:1], 16)
-		minor = int(val[1:2], 16)
-		print("    * Val:", str(major)+"."+str(minor), "("+val+")")
-	elif(id == '85'): # NFCC_CONFIG_CONTROL
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("    * Val:", val_b, "("+val+")")
-		if(val_b[7:8] == '0'):
-			print("     ~ NFCC is not allowed to manage RF config.")
-		elif(val_b[7:8] == '1'):
-			print("     ~ NFCC is allowed to manage RF config.")
+		print("     ~ Waiting Time:", "<= 10" if val_b[3] == '1' else "<= WT_(NFCDEP,MAX)")
+		for i, rule in ((4, "PDUs chaining (MI bit set) with max Transport Data Bytes"),
+						(5, "PDU with no Transport Data Bytes SHALL NOT be sent"),
+						(6, "Initiator SHALL use ATTENTION CMD only as error recovery procedure"),
+						(7, "NFC-DEP Target SHALL NOT send RTOX requests")):
+			print("     ~ "+rule+":", "Apply" if val_b[i] == '1' else "Not apply")
 	else:
-		print("    * Val: "+val)
+		Origin.VALUE_OF_CFG_PARA_BODY(id, val, NFC_table)
 
 def _le_int(val):
 	"""Little-endian hex string (any length) -> int."""
 	return int("".join(val[i:i+2] for i in range(len(val) - 2, -1, -2)), 16)
 
 # registers whose branch prints something else (or something first) instead of the plain value
-REGISTERS_WITH_OWN_VAL_LINE = ('A015', 'A00A', 'A010', 'A007', 'A044', 'A10F', 'A017')
+REGISTERS_WITH_OWN_VAL_LINE = ('A015', 'A00A', 'A010', 'A044', 'A10F', 'A017')
+
+def RSSI_THRESHOLDS(entries):
+	"""24 entries of 4 octets; the first 2 are the threshold, least significant first."""
+	for i in range(24):
+		rssi = entries[i*8:i*8+4]
+		print("        * No.{0:>2}: {1:>5} ({2})".format(i, le(rssi, 0, 2), rssi))
 
 def VALUE_OF_REGISTER(tag, val, val_len):
 	try:
@@ -643,7 +317,7 @@ def VALUE_OF_REGISTER(tag, val, val_len):
 def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 	global ULPDET_CFG
 	global RSTN_CFG
-	val_payload = 0
+	v = ValueReader(val, NFC_table)
 	if(tag not in REGISTERS_WITH_OWN_VAL_LINE):
 		print("    * Val:", val)
 
@@ -654,17 +328,9 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		elif(val == '02'):
 			print("    * Val:", "Autonomous Mode")
 		elif(val == '03'):
-			print("    * Val:", "Autonomous Mode", end="")
-			if(ULPDET_CFG == '01'):
-				print(" + ULPDET")
-			else:
-				print()
+			print("    * Val:", "Autonomous Mode"+(" + ULPDET" if ULPDET_CFG == '01' else ""))
 		elif(val == '05'):
-			print("    * Val:", "Autonomous Mode", end="")
-			if(ULPDET_CFG == '01'):
-				print(" + ULPDET With Notification")
-			else:
-				print()
+			print("    * Val:", "Autonomous Mode"+(" + ULPDET With Notification" if ULPDET_CFG == '01' else ""))
 		else:
 			print("    * Val:", "RFU", "("+val+")")
 
@@ -674,63 +340,46 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Guard Time:", wait_for_stable, "μs")
 
 	elif(tag == 'A010'): # CLKGEN
-		XtalConfig_b = bin(int(val[2:4], 16))[2::].zfill(8) # 文件 p.87
+		XtalConfig_b = bits(val[2:4]) # 文件 p.87
 		print("    * Val:", val)
-		print("      * Calibration Restart on Wake-up:", NFC_table.tbl_general_status.get('0'+XtalConfig_b[7:8]))
-		if(XtalConfig_b[7:8] == '1'):
+		print("      * Calibration Restart on Wake-up:", STATUS.get('0'+XtalConfig_b[7]))
+		if(XtalConfig_b[7] == '1'):
 			tbl_cap_val = {0: 'no internal cap (2 pF parasitic cap) (default)', 1: '4 pF', 2: '5 pF', 3: '6 pF', 4: '7 pF', 5: '8 pF', 6: '9 pF', 7: '10 pF'}
 			print("      * Internal Cap Val:", tbl_cap_val.get(int(XtalConfig_b[4:7], 2)))
 
 	elif(tag == 'A011'): # RF_CLOCK_CFG
-		print("      * Input clock freq:", NFC_table.tbl_in_clk_freq.get(val[0:2], "RFU"), "("+val[0:2]+")")
-		if(bin(int(val[2:4], 16))[2::].zfill(8)[0:1] == '1' and val[0:2] == '09'):
+		freq = v.enum("      * Input clock freq", "tbl_in_clk_freq")
+		cfg_b = bits(v.hex())
+		if(cfg_b[0] == '1' and freq == '09'):
 			print("      * Reader mode: disable , * Card mode: Clock-less mode")
-		elif(bin(int(val[2:4], 16))[2::].zfill(8)[0:1] == '1'):
+		elif(cfg_b[0] == '1'):
 			print("      * Reader mode: NFC_CLK_XTAL1 / NFC_XTAL2 , * Card mode: Clock-less mode")
 		else:
 			print("      * Reader mode: NFC_CLK_XTAL1 / NFC_XTAL2 , * Card mode: NFC_CLK_XTAL1 / NFC_XTAL2")
-		if(bin(int(val[2:4], 16))[2::].zfill(8)[2:3] == '1'):
+		if(cfg_b[2] == '1'):
 			print("       ~ Phone off:", "Force XTAL")
-		print("      * Initial delay before check of PLL lock:", int(val[4:6], 16), "μs")
-		print("      * Delay between check of successive check of lock bit:", int(val[6:8], 16), "μs")
-		print("      * Number of successive checks:", int(val[8:10], 16))
+		print("      * Initial delay before check of PLL lock:", v.le(1), "μs")
+		print("      * Delay between check of successive check of lock bit:", v.le(1), "μs")
+		v.count("      * Number of successive checks")
 
 	elif(tag == 'A00E'): # PMU_CFG 文件 p.88 
-		print("      * IRQ Enable:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
-		print("      * Power Cfg:", val[val_payload:val_payload+2*3])
-		val_payload = val_payload + 2*3
-		print("      * DCDC Cfg:", val[val_payload:val_payload+2*5])
-		val_payload = val_payload + 2*5
-		print("      * TxLdo Cfg:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
-		print("      * TxLdo Cfg2:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
-		print("      * TxLdo Vddpa Cfg:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
-		print("      * TxLdo delay:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
-		print("      * Startup Wait:", val[val_payload:val_payload+2*4])
-		val_payload = val_payload + 2*4
+		v.show("      * IRQ Enable", 4)
+		v.show("      * Power Cfg", 3)
+		v.show("      * DCDC Cfg", 5)
+		v.show("      * TxLdo Cfg", 4)
+		v.show("      * TxLdo Cfg2", 4)
+		v.show("      * TxLdo Vddpa Cfg", 4)
+		v.show("      * TxLdo delay", 4)
+		v.show("      * Startup Wait", 4)
 
 	elif(tag == 'A007'): # RSTN_CFG
-		RSTN_CFG = bin(int(val, 16))[2::].zfill(8)[7:8]
-		print("    * Val:", val)
-		if(RSTN_CFG == '1'):
-			print("    * RSTN_internal:", "Disabled")
-		else:
-			print("    * RSTN_internal:", "Enabled")
+		RSTN_CFG = bits(val)[7:8]
+		print("    * RSTN_internal:", "Disabled" if RSTN_CFG == '1' else "Enabled")
 
 	elif(tag == 'A08E'): # PHONE_OFF_ALLOWED
-		if(val == '01'):
-			# print("     ~ If A007 = 0x01 ~")
-			if(RSTN_CFG == '1'):
-				print("      * Card Emulation in phone off:", "Enabled")
-			# print("     ~ If A007 = 0x00 ~")
-			else:
-				print("      * Card Emulation in phone off:", "Disabled")
-		else:
-			print("      * Card Emulation in phone off:", "Disabled")
+		# print("     ~ If A007 = 0x01 ~")
+		# print("     ~ If A007 = 0x00 ~")
+		print("      * Card Emulation in phone off:", "Enabled" if val == '01' and RSTN_CFG == '1' else "Disabled")
 
 	elif(tag == 'A009'): # TO_BEFORE_STDBY_CFG
 		print("      * Time:", _le_int(val)/1000, "s")
@@ -859,148 +508,92 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * Req SWP baud rate:", tbl_swp_baud.get(val, 'RFU'), "kb/s")
 
 	elif(tag == 'A0CB' or tag == 'A0D3'): # SWP_TS1_HIGHV_UICC1 SWP_TS1_HIGHV_UICC2 Val 顛倒 (little endian)
-		timeout = (int(val[0:2], 16) + int(val[2:4], 16)*256 + int(val[4:6], 16)*65536 + int(val[6:8], 16)*16777216)
-		print("      * Time-out between SIMVCC HIGH and NFC_SIM_SWIO1 HIGH:", timeout / 45 / 1000, "ms")
-		
+		print("      * Time-out between SIMVCC HIGH and NFC_SIM_SWIO1 HIGH:", v.le(4) / 45 / 1000, "ms")
+
 	elif(tag == 'A0EC' or tag == 'A0D4'): # SWP_UICC1_IF_EN_CFG SWP_UICC2_IF_EN_CFG
-		tbl_uicc_nb = {'A0EC': '1', 'A0D4': '2'}
-		print("      * UICC{} IF:".format(tbl_uicc_nb.get(tag)), NFC_table.tbl_general_status.get(val, 'RFU'))
+		print("      * UICC"+{'A0EC': '1', 'A0D4': '2'}[tag]+" IF:", STATUS.get(val, 'RFU'))
 
 	elif(tag == 'A0F1' or tag == 'A0F8'): # SWP_UICC1_SPECIAL_PWR_MODE_CFG SWP_UICC2_SPECIAL_PWR_MODE_CFG
-		tbl_uicc_nb = {'A0F1': '1', 'A0F8': '2'}
-		tbl_uicc_pwr_mode = {'00': 'Low', '01': 'Full'}
-		print("      * UICC{} Power Mode:".format(tbl_uicc_nb.get(tag)), tbl_uicc_pwr_mode.get(val, 'RFU'))
+		print("      * UICC"+{'A0F1': '1', 'A0F8': '2'}[tag]+" Power Mode:", {'00': 'Low', '01': 'Full'}.get(val, 'RFU'))
 
 	elif(tag == 'A0C5'): # SWP_UICC1_ACT_RSET_WAIT
 		print("      * Delay before RSET frame:", int(val, 16) * 128, "μs")
 
 	elif(tag == 'A11C'): # SWP_EXT_RESUME
-		val_b = bin(int(val, 16))[2::].zfill(8)
+		val_b = bits(val)
 		tbl_ext_resume = {'0': 'Extended resume not used.', '1': 'Extended resume may be used, if also supported by UICC.'}
-		print("      * UICC1:", tbl_ext_resume.get(val_b[7:8]))		
-		print("      * UICC2:", tbl_ext_resume.get(val_b[6:7]))		
+		print("      * UICC1:", tbl_ext_resume.get(val_b[7:8]))
+		print("      * UICC2:", tbl_ext_resume.get(val_b[6:7]))
 
 	# Table 101. Mailbox configuration parameters
 	elif(tag == 'A0B8'): # SE_APDU_LOGGING_EN_CFG
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("      * APDU Logging:                  ", NFC_table.tbl_general_status.get('0'+val_b[7:8]))
-		print("      * APDU Logging during Mifare CLT:", NFC_table.tbl_general_status_n.get('0'+val_b[5:6]))
+		flags(bits(val), {7: "APDU Logging"}, STATUS, 33)
+		flags(bits(val), {5: "APDU Logging during Mifare CLT"}, STATUS_N, 33)
 
 	elif(tag == 'A0ED'): # NFCEE_eSE_IF_EN_CFG
-		tbl_ese_if = {'00': 'Disabled', '01': 'NFCEE_eSE', '02': 'NFCEE_eUICC', '03': 'NFCEE_eSE and NFCEE_eUICC'}
+		tbl_ese_if = {'01': 'NFCEE_eSE', '02': 'NFCEE_eUICC', '03': 'NFCEE_eSE and NFCEE_eUICC'}
 		if(val == '00'):
 			print("      * NFCEE_eSE IF:", "Disabled")
 		else:
 			print("      * "+tbl_ese_if.get(val, 'RFU')+" IF:", "Enabled")
 
 	elif(tag == 'A0F9'): # SE_COLD_RESET_NTF
-		print("      * eSE cold reset NTF through NFC_GPIO0 pin:", NFC_table.tbl_general_status.get(val))
+		print("      * eSE cold reset NTF through NFC_GPIO0 pin:", STATUS.get(val))
 
 	elif(tag == 'A08A'): # SE_POWER_ON_TO_WAKE_UP_GUARD_TIME
-		print("      * Delay before waking-up the eSE:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
-		
+		print("      * Delay before waking-up the eSE:", v.le(2), "µs")
+
 	elif(tag == 'A08C'): # SE_POWER_OFF_TO_SW_RESET_DELAY_TIME
-		print("      * Delay before resetting the mailbox:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
-		
+		print("      * Delay before resetting the mailbox:", v.le(2), "µs")
+
 	elif(tag == 'A08D'): # WAKE_UP_SE_TO_ACT_FRAME_DELAY_TIME
-		print("      * Delay before sensing an ACT frame:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "µs")
+		print("      * Delay before sensing an ACT frame:", v.le(2), "µs")
 
 	elif(tag == 'A089'): # ACT_RESPONSE_GUARD_TIME
-		print("      * Max time to send ACK:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "ms")
+		print("      * Max time to send ACK:", v.le(2), "ms")
 
 	elif(tag == 'A08B' or tag == 'A082'): # CLT_F_TIMEOUT CLT_A_TIMEOUT
-		print("      * Time-out to abort:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "ms")
+		print("      * Time-out to abort:", v.le(2), "ms")
 
 	elif(tag == 'A094'): # SE_TEMP_ERROR_DELAY_TIME
 		# NXP UM: 1 octet; Bit[0:3] timeout value, Bit[7] = 1 -> value in seconds, Bit[4:6] RFU
-		b = int(val[0:2], 16)
-		print("      * Delay after TEMP_ERROR:", b & 0x0F, end="")
-		if(b & 0x80):
-			print(" s")
-		else:
-			print(" (No unit defined)")
+		b = v.le(1)
+		print("      * Delay after TEMP_ERROR:", b & 0x0F, "s" if b & 0x80 else "(No unit defined)")
 		if(len(val) != 2):
 			print("      * Warning: Len "+str(len(val)//2)+", expected 1 (raw "+val+")")
-	
+
 	elif(tag == 'A084'): # VBAT_THRESHOLD_PHONE_OFF
-		print("      * VBAT threshold:", int(val[0:2], 16) + int(val[2:4], 16) * 256, "mV")
+		print("      * VBAT threshold:", v.le(2), "mV")
 
 	# Table 102. HCI configuration parameters
 	elif(tag == 'A0EF' or tag == 'A0E8' or tag == 'A0F0'): # RF_PARAM_CE_UICC1 RF_PARAM_CE_UICC2 RF_PARAM_CE_eSE
 		tbl_pip_status = {'00': 'Not created', '01': 'Created & Closed', '02': 'Open'}
-		
+
 		# Type A
 		print("     ~ Card Emulation for Type A ~")
-		print("      * Pipe Status:", tbl_pip_status.get(val[val_payload:(val_payload+2*1)]))
-		val_payload = val_payload + 2*1
-
-		print("      * MODE parameter:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		nid_size = int(val[val_payload:(val_payload+2*1)], 16)
-		val_payload = val_payload + 2*1
-
-		print("      * UID:", val[val_payload:(val_payload+2*nid_size)])
-		val_payload = val_payload + 2*nid_size
-
-		print("      * SAK:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		print("      * ATQA:", val[val_payload:(val_payload+2*2)])
-		val_payload = val_payload + 2*2
-
-		app_data_size = int(val[val_payload:(val_payload+2*1)], 16)
-		val_payload = val_payload + 2*1
-
-		print("      * App. Data:", val[val_payload:(val_payload+2*app_data_size)])
-		val_payload = val_payload + 2*app_data_size
-
-		print("      * FWI_SFGI:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		print("      * CID support:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		print("      * CLT support:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		print("      * Data Rate Max:", val[val_payload:(val_payload+2*3)])
-		val_payload = val_payload + 2*3
+		print("      * Pipe Status:", tbl_pip_status.get(v.hex()))
+		v.show("      * MODE parameter")
+		v.show("      * UID", v.le(1))
+		v.show("      * SAK")
+		v.show("      * ATQA", 2)
+		v.show("      * App. Data", v.le(1))
+		v.show("      * FWI_SFGI")
+		v.show("      * CID support")
+		v.show("      * CLT support")
+		v.show("      * Data Rate Max", 3)
 
 		# Type B
 		print("     ~ Card Emulation for Type B ~")
-		print("      * Pipe Status:", tbl_pip_status.get(val[val_payload:(val_payload+2*1)]))
-		val_payload = val_payload + 2*1
-
-		print("      * MODE parameter:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		pupi_size = int(val[val_payload:(val_payload+2*1)], 16)
-		val_payload = val_payload + 2*1
-
-		print("      * PUPI:", val[val_payload:(val_payload+2*pupi_size)])
-		val_payload = val_payload + 2*pupi_size
-
-		print("      * AFI:", val[val_payload:(val_payload+2*1)])
-		val_payload = val_payload + 2*1
-
-		print("      * ATQB:", val[val_payload:(val_payload+2*4)])
-		val_payload = val_payload + 2*4
-
-		hl_rsp_size = int(val[val_payload:(val_payload+2*1)], 16)
-		val_payload = val_payload + 2*1
-
-		print("      * Higher Layer RSP:", val[val_payload:(val_payload+2*hl_rsp_size)])
-		val_payload = val_payload + 2*hl_rsp_size
-
-		print("      * Data Rate Max:", val[val_payload:(val_payload+2*3)])
-		val_payload = val_payload + 2*3
+		print("      * Pipe Status:", tbl_pip_status.get(v.hex()))
+		v.show("      * MODE parameter")
+		v.show("      * PUPI", v.le(1))
+		v.show("      * AFI")
+		v.show("      * ATQB", 4)
+		v.show("      * Higher Layer RSP", v.le(1))
+		v.show("      * Data Rate Max", 3)
 
 	elif(tag == 'A11A'): # PHONEOFF_TECH_CONFIG
-		val_b = bin(int(val, 16))[2::].zfill(8)
-		print("      * CE A: ", NFC_table.tbl_general_status_n.get('0'+val_b[7:8]))
-		print("      * CE B: ", NFC_table.tbl_general_status_n.get('0'+val_b[6:7]))
-		print("      * CE F: ", NFC_table.tbl_general_status_n.get('0'+val_b[5:6]))
+		flags(bits(val), {7: "CE A", 6: "CE B", 5: "CE F"}, STATUS_N, 8)
 
 	elif(tag == 'A022' or tag == 'A023' or tag == 'A024' or tag == 'A025' or tag == 'A0E9' or tag == 'A012'): 
 		# HCI pipe status of Connectivity gate for NFCEE_eSE
@@ -1020,54 +613,32 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print(tbl_pipe.get(tag), tbl_pipe_status.get(val, 'RFU'))
 
 	# Table 103. Mechanism to configure the RF transitions:
+
 	elif(tag == 'A017'): # RF_CUST_PHASE_COMPENSATION
-		val = int(val[2:4] + val[0:2], 16)
-		if(val & 0x8000):
-			val = -((val ^ 0xFFFF) + 1)
-		
-		degrees = val * 0.25
-		print("    * Phase:", degrees, "°")
+		print("    * Phase:", signed16(v.le(2)) * 0.25, "°")
 
 	elif(tag == 'A068'): # RF_LPCD_CFG
-		val_payload = val_payload + 2*9
+		v.skip(9)
 
 		# tbl_lpcd_cfg = {'8224': 'Enable LPCD', '0224': 'Disable LPCD', '8234': 'Enable Advanced LPCD', 'AA24': 'Enable LPCD with retry poll'}
-		mode = val[val_payload:(val_payload+2*2)]
-		lpcd = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8) # bit 7
-		val_payload = val_payload + 2*1
-		if(lpcd[0:1] == '1'): # LPCD on
-			print("      * LPCD:", "Enabled", end = " ")
-			if(lpcd[2:3] == '1' and lpcd[4:5] == '1'): # retry poll
-				print("with retry poll", "("+mode+")")
-			else:
-				print("("+mode+")")
-			
-			advanced = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8) # bit 4
-			val_payload = val_payload + 2*1
-			hybrid = val[val_payload:(val_payload+2*1)]
-			val_payload = val_payload + 2*1
+		mode = v.hex(2)
+		lpcd = bits(mode[0:2]) # bit 7
+		if(lpcd[0] == '1'): # LPCD on
+			retry = lpcd[2] == '1' and lpcd[4] == '1' # retry poll
+			print("      * LPCD:", "Enabled", ("with retry poll " if retry else "")+"("+mode+")")
+
+			advanced = bits(mode[2:4])[3] == '1' # bit 4
 			# read both octets before printing, so a too-short value never leaves half a line
-			print("      * Mode: " + ("Advanced " if advanced[3:4] == '1' else ""), end = "") # Adv on
-			if(hybrid == '00'):
-				print("LPCD")
-			else:
-				print("Hybrid LPCD")
+			hybrid = v.hex()
+			print("      * Mode: "+("Advanced " if advanced else "")+("LPCD" if hybrid == '00' else "Hybrid LPCD")) # Adv on
+			if(hybrid != '00'):
 				print("      * Fall-back Counter:", int(hybrid, 16), "("+hybrid+")")
 
-			print("      * Threshold coarse:", int(val[(val_payload+2*1):(val_payload+2*2)] + val[val_payload:(val_payload+2*1)], 16), "("+val[val_payload:(val_payload+2*2)]+")")
-			val_payload = val_payload + 2*2
-
-			val_payload = val_payload + 2*2
-
-			val_payload = val_payload + 2*20
-
-			print("      * LPCD Period:", "{:.2f}".format((int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256) * 2.63), "ms")
-			val_payload = val_payload + 2*2
-
-			val_payload = val_payload + 2*4
+			v.count("      * Threshold coarse", show_hex=True, n=2)
+			v.skip(2+20)
+			print("      * LPCD Period:", "{:.2f}".format(v.le(2) * 2.63), "ms")
 		else:
 			print("      * LPCD:", "Disabled", "("+mode+")")
-			val_payload = val_payload + 2*32
 
 	elif(tag == 'A034'): # RF_DLMA_CFG
 		rssi_thres_ab = val[12:204]
@@ -1075,49 +646,39 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		print("      * APC_ID_REF_AB:", int(val[8:10], 16))
 		print("      * NB_ENTRIES_AB:", int(val[10:12], 16))
 		print("      * Type A & B RSSI threshold:") # 96 bytes
-		for i in range(24):
-			rssi_entry = rssi_thres_ab[i*8:i*8+8]
-			print("        * No.{0:>2}:".format(i), "{0:>5}".format(int(rssi_entry[0:2], 16) + int(rssi_entry[2:4], 16) * 256), "("+rssi_entry[0:4]+")")
+		RSSI_THRESHOLDS(rssi_thres_ab)
 		print("      * APC_ID_REF_F:", int(val[204:206], 16))
 		print("      * NB_ENTRIES_F:", int(val[206:208], 16))
 		print("      * Type F RSSI threshold:") # 96 bytes
-		for i in range(24):
-			rssi_entry = rssi_thres_f[i*8:i*8+8]
-			print("        * No.{0:>2}:".format(i), "{0:>5}".format(int(rssi_entry[0:2], 16) + int(rssi_entry[2:4], 16) * 256), "("+rssi_entry[0:4]+")")
+		RSSI_THRESHOLDS(rssi_thres_f)
 		# print("[AN13076] for more details.")
-  
+
 	elif(tag == 'A10A'): # RF_DLMA_CLOCK_LESS_CEF_CFG
 		rssi_thres_f = 	val[4:196]
-		print("      * APC_ID_REF_F:", int(val[0:2], 16))
-		print("      * NB_ENTRIES_F:", int(val[2:4], 16))
+		v.count("      * APC_ID_REF_F")
+		v.count("      * NB_ENTRIES_F")
 		print("      * Type F RSSI threshold:") # 96 bytes
-		for i in range(24):
-			rssi_entry = rssi_thres_f[i*8:i*8+8]
-			print("        * No.{0:>2}:".format(i), "{0:>5}".format(int(rssi_entry[0:2], 16) + int(rssi_entry[2:4], 16) * 256), "("+rssi_entry[0:4]+")")
+		RSSI_THRESHOLDS(rssi_thres_f)
 
 	elif(tag == 'A00B'): # RF_DPC_CFG
-		b_cfg = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8)
+		b_cfg = bits(v.hex())
 		print("      * bConfig:", b_cfg)
-		print("        "+"{0:<29}".format("* DPC in Reader:"), 				NFC_table.tbl_general_status.get('0'+b_cfg[7:8]))
-		print("        "+"{0:<29}".format("* Overcurrent prevention:"), 	NFC_table.tbl_general_status_n.get('0'+b_cfg[4:5]))
-		print("        "+"{0:<29}".format("* GPADC threshold detection:"), 	NFC_table.tbl_general_status.get('0'+b_cfg[3:4]))
-		print("        "+"{0:<29}".format("* Periodic Timer:"), 			NFC_table.tbl_general_status.get('0'+b_cfg[2:3]))
-		val_payload = val_payload + 2*1
-		
-		print("      * Target Current:", int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256, "mA")
-		val_payload = val_payload + 2*2
+		flags(b_cfg, {7: "DPC in Reader"}, STATUS, 29, "        ")
+		flags(b_cfg, {4: "Overcurrent prevention"}, STATUS_N, 29, "        ")
+		flags(b_cfg, {3: "GPADC threshold detection", 2: "Periodic Timer"}, STATUS, 29, "        ")
+		print("      * Target Current:", v.le(2), "mA")
+		print("      * Hysteresis:", v.le(1), "mA")
+		v.skip(2)
 
-		print("      * Hysteresis:", int(val[val_payload:(val_payload+2*1)], 16), "mA")
-		val_payload = val_payload + 2*1
-		
-		val_payload = val_payload + 2*2
-		
+		def nibble(entry, i): # signed number (2's complement)
+			return (int(entry[i], 16) ^ 0x8) - 0x8
 		print("     ~  #  ~  VDDPA  ~  Target I reduct  ~  MAL change  ~  ASK100 rise/fall  ~  ASK10 rise/fall  ~")
 		for i in range(37):
-			dpc_entry = val[val_payload:(val_payload+2*4)]
-			print("      {0:^5} {1:>6.2f} V  {2:>10} mA       {3:^14} {4:^20} {5:^19}".format(i, i * 0.05 + 1.5, int(dpc_entry[0:2], 16), (int(dpc_entry[2:4], 16) ^ 0x80) - 0x80, 
-																	  str((int(dpc_entry[4:5], 16) ^ 0x8) - 0x8)+" / "+str((int(dpc_entry[5:6], 16) ^ 0x8) - 0x8), 
-																	  str((int(dpc_entry[6:7], 16) ^ 0x8) - 0x8)+" / "+str((int(dpc_entry[7:8], 16) ^ 0x8) - 0x8)))
+			dpc_entry = v.hex(4)
+			ask100 = "{} / {}".format(nibble(dpc_entry, 4), nibble(dpc_entry, 5))
+			ask10 = "{} / {}".format(nibble(dpc_entry, 6), nibble(dpc_entry, 7))
+			print("      {0:^5} {1:>6.2f} V  {2:>10} mA       {3:^14} {4:^20} {5:^19}".format(
+				i, i * 0.05 + 1.5, int(dpc_entry[0:2], 16), (int(dpc_entry[2:4], 16) ^ 0x80) - 0x80, ask100, ask10))
 			# print("")
 			# print("     ~ DPC Entry {} ~".format(i))
 			# # byte 0
@@ -1130,7 +691,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			# # byte 3 (MSB)
 			# print("      * ASK 10, Relative change of rising edge time const:", "{0:<2}".format((int(dpc_entry[6:7], 16) ^ 0x8) - 0x8), end="") # signed number (2's complement)
 			# print("      * falling edge time const:", (int(dpc_entry[7:8], 16) ^ 0x8) - 0x8) # signed number (2's complement)
-			val_payload = val_payload + 2*4
 
 	elif(tag == 'A00D'): # RF_TRANSITION_CFG # 之後擴充~~
 		trans_id = val[0:2]
@@ -1141,7 +701,6 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		regi_bytes = [regi_val[i:i+2] for i in range(0, len(regi_val) - 1, 2)]
 		b_regi_val = "".join(bin(int(b, 16))[2::].zfill(8) for b in reversed(regi_bytes))
 		b32 = b_regi_val.zfill(32)[-32:]
-
 		print("      * Transition ID:", 		NFC_table.tbl_rf_trans_id.get(trans_id, "RFU"), "("+trans_id+")")
 		print("      * CLIF register offset:", 	NFC_table.tbl_register.get(regi_addr, "RFU"), "("+regi_addr+")")
 		print("      * Register Val:", regi_val, "( "+ b_regi_val +" )")
@@ -1155,12 +714,12 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 			print("        * GSP_RM_TX1:", 		b32[27:32])
 
 		elif(regi_addr == '4E' or regi_addr == '4F'): # 6
-			tbl_symbol = {'4E': 'TX1', '4F': 'TX2'}
-			print("        * GSN_DEFAULT_"+tbl_symbol.get(regi_addr)+":", 	b32[7:12])
-			print("        * GSN_MOD_CM_"+tbl_symbol.get(regi_addr)+":", 	b32[12:17])
-			print("        * GSN_CW_CM_"+tbl_symbol.get(regi_addr)+":", 	b32[17:22])
-			print("        * GSN_MOD_RM_"+tbl_symbol.get(regi_addr)+":", 	b32[22:27])
-			print("        * GSN_CW_RM_"+tbl_symbol.get(regi_addr)+":", 	b32[27:32])
+			tx = {'4E': 'TX1', '4F': 'TX2'}[regi_addr]
+			print("        * GSN_DEFAULT_"+tx+":", 	b32[7:12])
+			print("        * GSN_MOD_CM_"+tx+":", 	b32[12:17])
+			print("        * GSN_CW_CM_"+tx+":", 	b32[17:22])
+			print("        * GSN_MOD_RM_"+tx+":", 	b32[22:27])
+			print("        * GSN_CW_RM_"+tx+":", 	b32[27:32])
 
 		elif(regi_addr == 'AB'): # 6
 			regi_b0 = regi_bytes[0] if len(regi_bytes) > 0 else '00'
@@ -1177,177 +736,124 @@ def VALUE_OF_REGISTER_BODY(tag, val, val_len):
 		elif(regi_addr == '40'): # 6
 			print("        * DGRM_RSSI_TARGET:", 				b32[15:25])
 			print("        * DGRM_SIGNAL_DETECT_TH_OVR_VAL:", 	b32[25:32])
-
-
 	elif(tag == 'A09E'): # RX_CTRL_CFG
-		b_cfg = bin(int(val[val_payload:(val_payload+2*1)], 16))[2::].zfill(8)
+		b_cfg = bits(v.hex())
 		print("      * Config:", b_cfg)
-		print("        * Rx improvements for GreenCar:", NFC_table.tbl_general_status.get('0'+b_cfg[5:6]))
-		print("        * Clock-less CeB field strength RSSI conversion:", NFC_table.tbl_general_status.get('0'+b_cfg[4:5]))
-		val_payload = val_payload + 2*1
+		flags(b_cfg, {5: "Rx improvements for GreenCar", 4: "Clock-less CeB field strength RSSI conversion"}, STATUS, indent="        ")
 
 		# print("      * Ref Interpolated RSSI measured at 8 A/m:", "{0:.2f}".format(int(val[val_payload:(val_payload+2*2)], 16) / 2048), "mV (Big Endian)")
-		print("      * Ref Interpolated RSSI measured at 8 A/m:", "{0:.2f}".format((int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256) / 2048), "mV")
-		val_payload = val_payload + 2*2
-		
+		print("      * Ref Interpolated RSSI measured at 8 A/m:", "{0:.2f}".format(v.le(2) / 2048), "mV")
 		# print("      * LPDET level:", int(val[val_payload:(val_payload+2*2)], 16), "mA (Big Endian)")
-		print("      * LPDET:", int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256, "mA/m")
-		val_payload = val_payload + 2*2
-		
+		print("      * LPDET:", v.le(2), "mA/m")
 		# print("      * NFCLD level:", int(val[val_payload:(val_payload+2*2)], 16), "mA (Big Endian)")
-		print("      * NFCLD ON:", int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256, "mA/m")
-		val_payload = val_payload + 2*2
-		
-		print("      * NFCLD ON/OFF ratio:", int(val[val_payload:(val_payload+2*1)], 16), "%")
-		val_payload = val_payload + 2*1
-		
-		print("      * Green Car threshold:", int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256, "mA/m")
-		val_payload = val_payload + 2*2
-		
-		print("      * Clock-less CeB:", int(val[val_payload:(val_payload+2*1)], 16) + int(val[(val_payload+2*1):(val_payload+2*2)], 16) * 256, "mA/m")
-		val_payload = val_payload + 2*2
-	
+		print("      * NFCLD ON:", v.le(2), "mA/m")
+		print("      * NFCLD ON/OFF ratio:", v.le(1), "%")
+		print("      * Green Car threshold:", v.le(2), "mA/m")
+		print("      * Clock-less CeB:", v.le(2), "mA/m")
+
 	elif(tag == 'A17E'): # ADVANCED_HYBRID_LPCD_CFG
-		b_cfg = bin(int(val[0:2], 16))[2::].zfill(8) + bin(int(val[2:4], 16))[2::].zfill(8)
+		b_cfg = bits(v.hex()) + bits(v.hex())
 		print("      * Config:", b_cfg)
-		print("        * POLL_TYPE_A:          ", NFC_table.tbl_general_status.get('0'+b_cfg[15:16]))
-		print("        * POLL_TYPE_B:          ", NFC_table.tbl_general_status.get('0'+b_cfg[14:15]))
-		print("        * POLL_TYPE_F:          ", NFC_table.tbl_general_status.get('0'+b_cfg[13:14]))
-		print("        * POLL_TYPE_V:          ", NFC_table.tbl_general_status.get('0'+b_cfg[12:13]))
-		print("        * Advanced Hybrid LPCD: ", NFC_table.tbl_general_status.get('0'+b_cfg[0:1]))
+		flags(b_cfg, {15: "POLL_TYPE_A", 14: "POLL_TYPE_B", 13: "POLL_TYPE_F", 12: "POLL_TYPE_V",
+					  0: "Advanced Hybrid LPCD"}, STATUS, 24, "        ")
 
 	elif(tag == 'A12E'): # FDT_CONFIG
-		print("      * Tx BitPhase Ext Clock:  ", val[0:2])
-		print("      * Tx BitPhase Clock-less: ", val[2:4])
-		print("      * Tx BitPhase Bpsk Delay: ", val[4:6])
+		print("      * Tx BitPhase Ext Clock:  ", v.hex())
+		print("      * Tx BitPhase Clock-less: ", v.hex())
+		print("      * Tx BitPhase Bpsk Delay: ", v.hex())
 		print("       ~ A variation of +1 in the register means a shift of +1/13.56Mhz s on the FDT time")
 
 # --------------------------------------------------------------------------------
 
 	elif(tag == 'A06A'): # RF_CLK_PLL_DPLL3
-		sys_xtal = val[0:2*8]
-		clk_less = val[2*8:2*16]
-		print("     ~ Sys / Xtal clk:")
-		sxc_rf_on = (int(sys_xtal[0:2], 16) + int(sys_xtal[2:4], 16) * 256) / 4
-		sxc_a = (int(sys_xtal[4:6], 16) + int(sys_xtal[6:8], 16) * 256) / 4
-		sxc_b = (int(sys_xtal[8:10], 16) + int(sys_xtal[10:12], 16) * 256) / 4
-		sxc_f = (int(sys_xtal[12:14], 16) + int(sys_xtal[14:16], 16) * 256) / 4
-		print("      * RF ON:", "{0:.2f} °".format(sxc_rf_on), " * A:", "{0:.2f} °".format(sxc_a), " * B:", "{0:.2f} °".format(sxc_b), " * F:", "{0:.2f} °".format(sxc_f))
-		print("     ~ Clock-less:")
-		cl_rf_on = (int(clk_less[0:2], 16) + int(clk_less[2:4], 16) * 256) / 4
-		cl_a = (int(clk_less[4:6], 16) + int(clk_less[6:8], 16) * 256) / 4
-		cl_b = (int(clk_less[8:10], 16) + int(clk_less[10:12], 16) * 256) / 4
-		cl_f = (int(clk_less[12:14], 16) + int(clk_less[14:16], 16) * 256) / 4
-		print("      * RF ON:", "{0:.2f} °".format(cl_rf_on), " * A:", "{0:.2f} °".format(cl_a), " * B:", "{0:.2f} °".format(cl_b), " * F:", "{0:.2f} °".format(cl_f))
+		for clock, phases in (("Sys / Xtal clk", v.hex(8)), ("Clock-less", v.hex(8))):
+			rf_on, a, b, f = ("{0:.2f} °".format(le(phases, p, 2) / 4) for p in (0, 4, 8, 12))
+			print("     ~ "+clock+":")
+			print("      * RF ON:", rf_on, " * A:", a, " * B:", b, " * F:", f)
 
 	elif(tag == 'A0A4'): # HFatt. Phase Correction
-		val_payload = val_payload + 2*5
+		v.skip(5)
 		print("     ~  HFatt_code  ~  Val  ~  Hex  ~")
 		for i in range(64):
-			val_hex = val[(val_payload+2*1):(val_payload+2*2)] + val[val_payload:(val_payload+2*1)]
+			octets = v.hex(2)
+			val_hex = octets[2:4] + octets[0:2]
 			print("         {0:^9}  {1:6.3f}  {2:^8}".format(i, int(val_hex, 16) * 0.125, val_hex))
-			val_payload = val_payload + 2*2
 
 	elif(tag == 'A0AF'): # 2.7 Card Mode Cfg
 		cfg_ab = val[0:2]
 		ref_vddpa_ab = val[6:8]
 		cfg_f = val[8:10]
 		ref_vddpa_f = peek(val, 14) # optional: only AB when the value has < 8 octets
-		b_cfg_ab = bin(int(cfg_ab, 16))[2::].zfill(8)
-		b_cfg_f = bin(int(cfg_f, 16))[2::].zfill(8)
+		b_cfg_ab, b_cfg_f = bits(cfg_ab), bits(cfg_f)
 		if(cfg_ab[1:2] == '0' and cfg_f[1:2] == '0'):
 			print("      * DLMA:", "Disabled")
+			refs = ["      * Ref. VDDPA AB:           ", 1.5 + int(ref_vddpa_ab, 16) * 0.05, "V"]
 			if(ref_vddpa_f):
-				print("      * Ref. VDDPA AB:           ", 1.5 + int(ref_vddpa_ab, 16) * 0.05, "V", "      * Ref. VDDPA F:           ", 1.5 + int(ref_vddpa_f, 16) * 0.05, "V", )
-			else:
-				print("      * Ref. VDDPA AB:           ", 1.5 + int(ref_vddpa_ab, 16) * 0.05, "V")
+				refs += ["      * Ref. VDDPA F:           ", 1.5 + int(ref_vddpa_f, 16) * 0.05, "V"]
+			print(*refs)
 		else:
 			print("      * DLMA:", "Enable")
-			print("      * APC TX AB:               ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_ab[7:8])), "* APC TX F:               ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_f[7:8])))
-			print("      * BPSK AB (m3):            ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_ab[6:7])), "* BPSK F (m3):            ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_f[6:7])))
-			print("      * Single Driver AB (m1):   ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_ab[5:6])), "* Single Driver F (m1):   ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_f[5:6])))
-			print("      * APC Arbitrary Phase AB:  ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_ab[4:5])), "* APC Arbitrary Phase F:  ", "{0:<11}".format(NFC_table.tbl_general_status.get('0'+b_cfg_f[4:5])))
+			for i, name, mode in ((7, "APC TX", ""), (6, "BPSK", " (m3)"), (5, "Single Driver", " (m1)"), (4, "APC Arbitrary Phase", "")):
+				print("      * {0:<25} {1:<11} * {2:<24} {3:<11}".format(
+					name+" AB"+mode+":", STATUS.get('0'+b_cfg_ab[i]), name+" F"+mode+":", STATUS.get('0'+b_cfg_f[i])))
 
 			# print("      "+"{0:<40}".format("* APC TX F: "+NFC_table.tbl_general_status.get(b_cfg_f[7:8])))
 			# print("      "+"{0:<40}".format("* BPSK F: "+NFC_table.tbl_general_status.get(b_cfg_f[6:7])))
 			# print("      "+"{0:<40}".format("* Single Driver F: "+NFC_table.tbl_general_status.get(b_cfg_f[5:6])))
 			# print("      "+"{0:<40}".format("* APC Arbitrary Phase F: "+NFC_table.tbl_general_status.get(b_cfg_f[4:5])))
 		tbl_rssi = {'0': 'Raw', '1': 'Interpolated'}
-		print("      "+"{0:<20}".format("* APC AB uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_ab[3:4]))+"{0:<19}".format("* APC F uses RSSI:")+"{0:^20}".format(tbl_rssi.get(b_cfg_f[3:4])))
-	
+		print("      {0:<20}{1:^20}{2:<19}{3:^20}".format("* APC AB uses RSSI:", tbl_rssi.get(b_cfg_ab[3]), "* APC F uses RSSI:", tbl_rssi.get(b_cfg_f[3])))
+
 	elif(tag == 'A0A7'):
-		print("      * GSN_MOD_RM:", bin(int(val[8:10], 16))[2::].zfill(8)[3:])
-		print("      * GSN_CW_RM:", bin(int(val[10:12], 16))[2::].zfill(8)[3:])
-		print("      * GSP_RM:", bin(int(val[12:14], 16))[2::].zfill(8)[3:])
+		print("      * GSN_MOD_RM:", bits(val[8:10])[3:])
+		print("      * GSN_CW_RM:", bits(val[10:12])[3:])
+		print("      * GSP_RM:", bits(val[12:14])[3:])
 		print("      * TX_SS_TARGET_SCALE:", int(val[16:18], 16))
 		print("      * TX_PH_SHIFT_DIV10:", "{0:d} °".format(int(val[18:20], 16) * 9))
 		print("      * TX_PH_SHIFT_MOD10:", "{0:.1f} °".format(int(val[20:22], 16) * 0.9))
 
 	elif(tag == 'A0A8'):
-		val_type_a = val[0:32]
-		val_type_b = val[32:64]
-		val_type_f = val[64:80]
-		val_type_v = val[80:128]
-		print("     ~ Type A ~")
-		print("      * A106, Time const cfg of falling / rising edge:", val_type_a[4:6])
-		print("      * A212, Time const cfg of falling / rising edge:", val_type_a[12:14])
-		print("      * A424, Time const cfg of falling / rising edge:", val_type_a[20:22])
-		print("      * A848, Time const cfg of falling / rising edge:", val_type_a[28:30])
-		print("     ~ Type B ~")
-		print("      * B106, Time const cfg of falling / rising edge:", val_type_b[4:6], end = "")
-		print("      * B106, RESIDUAL carrier:", val_type_b[0:2])
-		print("      * B212, Time const cfg of falling / rising edge:", val_type_b[12:14], end = "")
-		print("      * B212, RESIDUAL carrier:", val_type_b[8:10])
-		print("      * B424, Time const cfg of falling / rising edge:", val_type_b[20:22], end = "")
-		print("      * B424, RESIDUAL carrier:", val_type_b[16:18])
-		print("      * B848, Time const cfg of falling / rising edge:", val_type_b[28:30], end = "")
-		print("      * B848, RESIDUAL carrier:", val_type_b[24:26])
-		print("     ~ Type F ~")
-		print("      * F212, Time const cfg of falling / rising edge:", val_type_f[4:6], end = "")
-		print("      * F212, RESIDUAL carrier:", val_type_f[0:2])
-		print("      * F424, Time const cfg of falling / rising edge:", val_type_f[12:14], end = "")
-		print("      * F424, RESIDUAL carrier:", val_type_f[8:10])
-		print("     ~ Type V ~")
-		print("      * V100_26, Time const cfg of falling / rising edge:", val_type_v[4:6])
-		print("      * V10_26, Time const cfg of falling / rising edge:", val_type_v[12:14], end = "")
-		print("      * V10_26, RESIDUAL carrier:", val_type_v[8:10])
-		print("      * V100_53, Time const cfg of falling / rising edge:", val_type_v[20:22])
-		print("      * V10_53, Time const cfg of falling / rising edge:", val_type_v[28:30], end = "")
-		print("      * V10_53, RESIDUAL carrier:", val_type_v[24:26])
-		print("      * V100_106, Time const cfg of falling / rising edge:", val_type_v[36:38])
-		print("      * V100_212, Time const cfg of falling / rising edge:", val_type_v[44:46])
+		# per bit rate 4 octets: residual carrier, -, time constant, -
+		for tech, octets, rates, has_residual in (
+				("A", val[0:32], ("A106", "A212", "A424", "A848"), ()),
+				("B", val[32:64], ("B106", "B212", "B424", "B848"), ("B106", "B212", "B424", "B848")),
+				("F", val[64:80], ("F212", "F424"), ("F212", "F424")),
+				("V", val[80:128], ("V100_26", "V10_26", "V100_53", "V10_53", "V100_106", "V100_212"), ("V10_26", "V10_53"))):
+			print("     ~ Type "+tech+" ~")
+			for i, rate in enumerate(rates):
+				line = "      * "+rate+", Time const cfg of falling / rising edge: "+octets[8*i+4:8*i+6]
+				if(rate in has_residual):
+					line += "      * "+rate+", RESIDUAL carrier: "+octets[8*i:8*i+2]
+				print(line)
 
 	elif(tag == 'A098'):
-		print("      * Measured LMA phone ON:", int(val[0:2], 16), "mV")
-		print("      * Measured RSSI:", int(val[2:4], 16) + int(val[4:6], 16) * 256)
-		print("      * Ref. field strength:", int(val[6:7], 16), "A/m") # NXP UM: byte3 Bit[4:7]
-		print("      * Ref. VDDPA DLMA OFF:", 1.5 + int(val[8:10], 16) * 0.05, "V")
-		print("      * Measured LMA Type A clock-less mode:",int(val[10:12], 16), "mV")
-		print("      * Measured LMA Type B clock-less mode:",int(val[12:14], 16), "mV")
-		print("      * Measured LMA Type F clock-less mode:",int(val[14:16], 16), "mV")
+		print("      * Measured LMA phone ON:", v.le(1), "mV")
+		print("      * Measured RSSI:", v.le(2))
+		print("      * Ref. field strength:", int(v.hex()[0], 16), "A/m") # NXP UM: byte3 Bit[4:7]
+		print("      * Ref. VDDPA DLMA OFF:", 1.5 + v.le(1) * 0.05, "V")
+		print("      * Measured LMA Type A clock-less mode:", v.le(1), "mV")
+		print("      * Measured LMA Type B clock-less mode:", v.le(1), "mV")
+		print("      * Measured LMA Type F clock-less mode:", v.le(1), "mV")
 
 	elif(tag == 'A0AB'):
-		for i in range(1, 65):
-			val_set = val[i*4:i*4+4]
-			print("      * HFatt code {0:>2}:".format(i-1), "{0:>5}".format(int(val_set[0:2], 16) + int(val_set[2:4], 16) * 256), "set", "("+val_set+")")
+		v.skip(2)
+		for i in range(64):
+			val_set = v.hex(2)
+			print("      * HFatt code {0:>2}:".format(i), "{0:>5}".format(le(val_set, 0, 2)), "set", "("+val_set+")")
 
 	elif(tag == 'A0A9'):
 		pre = '0'
 		print("     ~  Entry  ~  ID  ~  Equiv TX (Vpp)  ~  VDDPA (V)  ~  TxScaling  ~  Mode 3  ~  DriNum  ~  NCIcmd  ~")
 		for i in range(int(val_len/3)):
-			entry_val = val[i*6:i*6+6]
+			entry_val = v.hex(3)
 			if(entry_val != pre):
+				entry_b = bits(entry_val[0:2])
 				entry_vddpa = int(entry_val[2:4], 16) * 0.05 + 1.5
 				entry_tx_scaling = int(entry_val[4:6], 16)
-				entry_mode_3 = int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[1:2], 2)
-				entry_dv_num = 2 - int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[0:1], 2)
-				print("          {0:>2}".format(i), end="")
-				print("      {0:>2}".format(int(bin(int(entry_val[0:2], 16))[2::].zfill(8)[2:], 2)), end="")
+				entry_mode_3 = int(entry_b[1])
+				entry_dv_num = 2 - int(entry_b[0])
 				# print("      * Equiv TX (Vpp):", "{0:.2f}".format((int(entry_val[2:4], 16) * 0.05 + 1.5) * (int(entry_val[4:6], 16) / 255) * (2 - int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[0:1], 2)) * (1 + int(bin(int(entry_val[0:1], 16))[2::].zfill(4)[1:2], 2))))
-				print("        {0:>5.2f}".format((entry_vddpa) * (entry_tx_scaling / 255) * entry_dv_num * (1 + entry_mode_3)), end="")
-				print("            {0:>4.2f}".format(entry_vddpa), end="")
-				print("            {0:>3}".format(entry_tx_scaling), end="")
-				print("           {}".format(entry_mode_3), end="")
-				print("          {}".format(entry_dv_num), end="")
-				print("       {}".format(entry_val))
+				equiv_tx = entry_vddpa * (entry_tx_scaling / 255) * entry_dv_num * (1 + entry_mode_3)
+				print("          {0:>2}      {1:>2}        {2:>5.2f}            {3:>4.2f}            {4:>3}           {5}          {6}       {7}".format(
+					i, int(entry_b[2:], 2), equiv_tx, entry_vddpa, entry_tx_scaling, entry_mode_3, entry_dv_num, entry_val))
 				pre = entry_val

@@ -1,4 +1,3 @@
-import importlib
 import re
 
 import vendor_registry
@@ -29,7 +28,7 @@ _HEX_RE = re.compile(r"[0-9A-F]*")
 def reset_state(vendor):
 	# Restore the vendor package's cross-packet state (if it keeps any) so that
 	# decoding one log file doesn't affect the next one.
-	pkg = importlib.import_module(vendor_registry.resolve(vendor).ctrl_module)
+	pkg = vendor_registry.load(vendor_registry.resolve(vendor).ctrl_module)
 	reset = getattr(pkg, "reset_state", None)
 	if callable(reset):
 		reset()
@@ -47,7 +46,7 @@ def _undecodable(raw, mode, message):
 
 def NFC_NCI_DECODER(length, string, vendor, model, mode):
 	vendor_pkg = vendor_registry.resolve(vendor)
-	pkg = importlib.import_module(vendor_pkg.ctrl_module)
+	pkg = vendor_registry.load(vendor_pkg.ctrl_module)
 
 	raw = string.replace(" ", "").upper()
 

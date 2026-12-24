@@ -1,3 +1,5 @@
+import importlib
+import sys
 from typing import NamedTuple
 
 
@@ -19,6 +21,11 @@ DEFAULT_VENDOR_PACKAGE = _package("nfc_forum_2_0_pkg", "NFC Forum NCI 2.0")
 VENDOR_PACKAGES = {
     "nxp": _package("Nxp_pkg", "NXP (SN2x0)"),
 }
+
+
+def load(module):
+    """Import a package's module by name; called for every packet, so skip the import machinery once it is loaded."""
+    return sys.modules.get(module) or importlib.import_module(module)
 
 
 def resolve(vendor):

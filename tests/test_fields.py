@@ -108,3 +108,13 @@ def test_sub_itself_is_bounds_checked():
     with pytest.raises(PayloadTooShort, match=r"need 4 byte\(s\), 1 left"):
         with reader("0A").sub(4, "Params"):
             pass
+
+
+def test_value_reader_names_the_first_missing_octet():
+    assert fields.ValueReader(strict_val("010203")).le(2) == 0x0201
+    with pytest.raises(ValTooShort, match="Len 1, need at least 2"):
+        fields.ValueReader(strict_val("01")).le(4)
+
+
+def test_signed16():
+    assert [fields.signed16(n) for n in (0, 0x7FFF, 0x8000, 0xFFFF)] == [0, 32767, -32768, -1]
