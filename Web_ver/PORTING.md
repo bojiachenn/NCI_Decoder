@@ -61,5 +61,5 @@ Cosmetic differences (missing `)`, extra spaces, trailing spaces) are already ig
 - Golden data: `tests/golden/*.json`, generated from the Python decoder by `python scripts/gen_golden.py`.
   - `docs.json` = every `Raw：` example in ../Docs (don't regenerate unless needed; it's shared).
   - Add your own cases (edge cases, stateful sequences with `prev`) in `tests/golden_inputs/<your-area>.json` and run `python scripts/gen_golden.py <your-area>` → writes `tests/golden/<your-area>.json`. Only touch your own files.
-- Cases where Python raises: the JS decoder must not throw (it prints an `Error:` line instead); text isn't compared.
+- No case may make Python raise; the text must be identical, spaces included.
 - Goal: every golden case for your handlers passes or is listed in your known_diffs with a reason.

@@ -2,35 +2,16 @@
 //  * structure tests: hand-written inputs, checked against mode_1 semantics
 //  * golden tests: tests/log_golden/golden.json (python scripts/gen_log_golden.py runs the
 //    real mode_1 on raw_log.txt + the synthetic *.log files here).
-//    - Everything OUTSIDE packet blocks (header, passthrough lines, REDACTED/INCOMPLETE notes,
-//      footer/count) must match exactly.
-//    - Packet blocks must appear in the same order with the same prefix.
-//    - Packet block text (= handler output, owned by the handler ports and already covered by
-//      golden.test.js) is compared only with LOG_GOLDEN_PACKETS=1, with the cosmetic
-//      normalisation of golden.test.js, and only when neither side has a line starting with
-//      "Error:" (Python exceptions / payload errors / handlers not ported yet) and the hex
-//      isn't listed in tests/known_diffs (intentional bug fixes are otherwise reported).
+//    The whole text must be identical, errors included.
 import { describe, it, expect } from 'vitest';
 import golden from './log_golden/golden.json';
 import { decodeLog, splitLines, pyStrRepr, pyListRepr } from '../src/log/decodeLog.js';
 import { renderText } from '../src/render/text.js';
 import { resolveVendor } from '../src/core/registry.js';
-import { normalizeHex, decodePacket } from '../src/core/decoder.js';
+import { decodePacket } from '../src/core/decoder.js';
 import { createContext } from '../src/core/context.js';
 
-const knownDiffs = Object.values(import.meta.glob('./known_diffs/*.json', { eager: true, import: 'default' })).flat();
-const knownHex = new Set(knownDiffs.map((d) => `${resolveVendor(d.vendor)}|${normalizeHex(d.hex)}`));
-
-// same as golden.test.js normalizeOutput (copied: importing a test file would re-register its tests)
-function normalizeOutput(text) {
-  return text
-    .split('\n')
-    .map((l) => l.replace(/[()]/g, '').replace(/ {2,}/g, ' ').trimEnd())
-    .join('\n')
-    .replace(/\n+$/, '');
-}
-
-const PACKET_START = /^(?:\S+ \S+)?  DH (?:-->|<--) NFCC/;
+const PACKET_START = /^(?:\S+ \S+)?  DH (?:-->|<--) NFCC(?!  \[DAMAGED)/;
 
 /** Split mode_1 output into {other: lines outside packets, packets: [block lines]} */
 function splitPython(text) {
@@ -61,51 +42,14 @@ function splitJs(res) {
   return { other, packets };
 }
 
-const COMPARE_PACKETS = typeof process !== 'undefined' && process.env.LOG_GOLDEN_PACKETS === '1';
-
-const hasError = (block) => block.some((l, i) => (i === 0 ? /Error:/.test(l) : l.startsWith('Error:')));
-
 describe('decodeLog: golden (Python mode_1)', () => {
-  // logs with cut or overwritten lines (damaged_*.log): the whole text, errors included
-  it.each(golden.filter((c) => c.name.startsWith('damaged')))('$name: identical text', (c) => {
+  for (const c of golden) {
     const res = decodeLog(c.input, { fileName: c.log, decodeKey: c.decodeKey, filter: c.filter, vendor: c.decodeKey });
-    expect(res.text.split('\n')).toEqual(c.output.replace(/\r\n/g, '\n').split('\n'));
-  });
-
-  for (const c of golden.filter((g) => !g.name.startsWith('damaged'))) {
-    const opts = { fileName: c.log, decodeKey: c.decodeKey, filter: c.filter, vendor: c.decodeKey };
-    const res = decodeLog(c.input, opts);
-    const py = splitPython(c.output);
-    const js = splitJs(res);
-
-    describe(c.name, () => {
-      it('text is consistent with entries', () => {
-        expect(splitPython(res.text)).toEqual(js);
-      });
-      it('lines outside packet blocks match exactly', () => {
-        expect(js.other.join('\n')).toBe(py.other.join('\n'));
-      });
-      it('same packets in the same order with the same prefix', () => {
-        expect(res.entries.filter((e) => e.type === 'packet').map((e) => e.prefix))
-          .toEqual(py.packets.map((b, i) => b[0].slice(0, res.entries.filter((e) => e.type === 'packet')[i]?.prefix.length)));
-        expect(js.packets.length).toBe(py.packets.length);
-      });
-      const vendor = resolveVendor(c.decodeKey);
-      const packets = res.entries.filter((e) => e.type === 'packet');
-      py.packets.forEach((pyBlock, i) => {
-        const jsBlock = js.packets[i];
-        const hex = packets[i]?.result.raw;
-        const name = `packet ${i}: ${pyBlock[0]}`;
-        if (!COMPARE_PACKETS) {
-          it.skip(`${name} (packet text: set LOG_GOLDEN_PACKETS=1 to compare)`, () => {});
-        } else if (!jsBlock || hasError(pyBlock) || hasError(jsBlock) || knownHex.has(`${vendor}|${hex}`)) {
-          it.skip(`${name} (error/known diff, not compared)`, () => {});
-        } else {
-          it(name, () => {
-            expect(normalizeOutput(jsBlock.join('\n'))).toBe(normalizeOutput(pyBlock.join('\n')));
-          });
-        }
-      });
+    it(`${c.name}: identical text`, () => {
+      expect(res.text.split('\n')).toEqual(c.output.replace(/\r\n/g, '\n').split('\n'));
+    });
+    it(`${c.name}: text is consistent with entries`, () => {
+      expect(splitPython(res.text)).toEqual(splitJs(res));
     });
   }
 });

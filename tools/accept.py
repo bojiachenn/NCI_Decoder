@@ -19,13 +19,13 @@ import time
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, "Web_ver")
 GENERATORS = ["export_tables", "gen_ctrl_spec", "gen_golden", "gen_log_golden"]
-FUZZ_CASES = 15344      # at 4fd0fb8; fewer means cases were lost
+FUZZ_CASES = 15392      # 2026-12-24; fewer means cases were lost
 NPX = shutil.which("npx")
 
 
-def run(title, cmd, cwd=REPO, env=None, check=None):
+def run(title, cmd, cwd=REPO, check=None):
     started = time.time()
-    r = subprocess.run(cmd, cwd=cwd, env={**os.environ, "PYTHONIOENCODING": "utf-8", **(env or {})},
+    r = subprocess.run(cmd, cwd=cwd, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                        capture_output=True, encoding="utf-8", errors="replace")
     problem = f"exit code {r.returncode}" if r.returncode else check(r.stdout) if check else None
     print(f"{'FAIL' if problem else 'ok  '} {title} ({time.time() - started:.0f} s)", flush=True)
@@ -49,8 +49,8 @@ def check(*args, **kwargs):
 
 def fuzz_problem(out):
     counts = {k: int(v) for k, v in re.findall(r'"(\w+)": (\d+)', out)}
-    total = sum(counts.get(k, 0) for k in ("exact", "normalized", "mismatch", "py_keyerror", "py_raises_other"))
-    if counts.get("mismatch") != 0 or counts.get("py_raises_other") != 0 or counts.get("js_throws") != 0:
+    total = sum(counts.get(k, 0) for k in ("exact", "mismatch", "py_raises"))
+    if counts.get("mismatch") != 0 or counts.get("py_raises") != 0 or counts.get("js_throws") != 0:
         return f"parity broken: {counts}"
     if total < FUZZ_CASES:
         return f"only {total} fuzz cases, expected at least {FUZZ_CASES}"
@@ -66,9 +66,7 @@ def main():
     # git diff, not git status: rewritten files may differ in line endings only
     run("generated files unchanged", ["git", "diff", "--exit-code", "--", "Web_ver/src", "Web_ver/tests"])
     checks = [check("pytest", py + ["-m", "pytest", "-q", "-p", "no:cacheprovider"]),
-              check("vitest", [NPX, "vitest", "run"], cwd=WEB),
-              check("vitest with log packets", [NPX, "vitest", "run", "tests/decodeLog.test.js"], cwd=WEB,
-                    env={"LOG_GOLDEN_PACKETS": "1"})]
+              check("vitest", [NPX, "vitest", "run"], cwd=WEB)]
     if args.kept:
         checks.append(check("functions, docstrings, comments kept", py + ["tools/code_stats.py", "--kept", args.kept]))
     if not args.quick:

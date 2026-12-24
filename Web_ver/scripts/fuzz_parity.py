@@ -25,9 +25,7 @@ js_out.json, mismatches.json.
 
 Limits: inputs only come from the golden corpus, so branches without a golden
 example are not exercised; mode 1 (file mode: raw echoed in the title line) is not
-compared. "Python raises KeyError" for an unknown command is expected (the CLI
-reports it) and counted separately, but only when the web decoder reports the same
-command as not found; any other Python exception is a failure.
+compared. Any exception, in Python or in JS, is a failure.
 """
 import argparse
 import difflib
@@ -67,9 +65,6 @@ test('fuzz parity: JS side', () => {
   fs.writeFileSync(new URL('js_out.json', D), JSON.stringify(res));
 });
 """
-
-JS_NOT_FOUND = "Error: control code not found"  # decoder.js, unknown GID/OID/MT
-PY_NOT_FOUND = "<< ERROR_NOT_FOUND >>"           # Decoder_Main.py, printed only when the dispatch lookup fails
 
 CONFIG = """export default { test: { include: ['fuzz_out/*.vt.js'], globals: true } };
 """
@@ -177,12 +172,6 @@ def run_js(cases):
     return js
 
 
-def normalize(text):
-    """Same cosmetic normalisation as tests/golden.test.js normalizeOutput()."""
-    lines = [re.sub(r" {2,}", " ", re.sub(r"[()]", "", l)).rstrip() for l in text.split("\n")]
-    return re.sub(r"\n+$", "", "\n".join(lines))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--show", type=int, default=0, help="print the first N mismatches as diffs")
@@ -197,25 +186,18 @@ def main():
     json.dump(py, open(os.path.join(OUT, "py_out.json"), "w", encoding="utf-8"), ensure_ascii=False)
     js = run_js(cases)
 
-    stats = {"cases": len(cases), "exact": 0, "normalized": 0, "mismatch": 0,
-             "py_keyerror": 0, "py_raises_other": 0, "js_throws": 0}
+    stats = {"cases": len(cases), "exact": 0, "mismatch": 0,
+             "py_raises": 0, "js_throws": 0}
     bad = []
     for c, p, j in zip(cases, py, js):
         if j["error"]:
             stats["js_throws"] += 1
             bad.append({"case": c, "py": p, "js": j, "kind": "js_throws"})
         elif p["error"]:
-            # expected only for a dispatch miss in both decoders (not a KeyError inside a handler)
-            not_found = (p["error"].startswith("KeyError") and PY_NOT_FOUND in p["output"]
-                         and JS_NOT_FOUND in j["output"])
-            kind = "py_keyerror" if not_found else "py_raises_other"
-            stats[kind] += 1
-            if kind != "py_keyerror":
-                bad.append({"case": c, "py": p, "js": j, "kind": kind})
+            stats["py_raises"] += 1
+            bad.append({"case": c, "py": p, "js": j, "kind": "py_raises"})
         elif p["output"] == j["output"]:
             stats["exact"] += 1
-        elif normalize(p["output"]) == normalize(j["output"]):
-            stats["normalized"] += 1
         else:
             stats["mismatch"] += 1
             bad.append({"case": c, "py": p, "js": j, "kind": "mismatch"})
@@ -223,7 +205,6 @@ def main():
               ensure_ascii=False, indent=1)
 
     print(json.dumps(stats, indent=1))
-    print("(py_keyerror = unknown command in both decoders, expected; normalized = differs only in spacing/parens)")
     for b in bad[:args.show]:
         c = b["case"]
         print(f"\n== {b['kind']}: [{c['vendor']}] {c['hex']}" + (f" after {c['prev']}" if c["prev"] else ""))
