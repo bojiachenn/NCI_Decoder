@@ -2,9 +2,9 @@
 
 本文件說明 `nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py` 中所有 NFCEE Management 控制訊息的解析方式。Dispatch 依 `nfc_forum_2_0_pkg/__ctrl__.py` 中 `tbl_nci_ctrl["NFCEE Management"]` 群組（OID 0x00 ~ 0x03，0x04 ~ 0x3F 為 RFU、未登錄）。vendor 傳 `'None'`（或任何非 `Nxp` 的值）時走 `nfc_forum_2_0_pkg`。
 
-每個 handler 收到的是 3-byte header 之後的 payload hex 字串，以 `p_payload`（hex 字元數 = 2×bytes）往前走並回傳最終 offset；`Decoder_Main.py` 會比對回傳值與 header 宣告的 Payload Length，不一致時印出 `Payload error!!`。表格查找使用 `NFC_table.tbl_xxx.get(value, "RFU")`，`NFC_table` 來自 `nfc_forum_2_0_pkg/__table__.py`（各表內容見 [Tables.md](Tables.md)）。
+每個 handler 收到的是 3-byte header 之後的 payload hex 字串，用 `fields.Reader`（`r`）逐欄讀取，`@handler` 回傳最終 offset（hex 字元數 = 2×bytes）；`Decoder_Main.py` 會比對回傳值與 header 宣告的 Payload Length，不一致時印出 `Payload error!!`。表格查找使用 `r.enum(標籤, "tbl_xxx")`，表來自 `nfc_forum_2_0_pkg/__table__.py`（各表內容見 [Tables.md](Tables.md)）。
 
-> 注意：`Decoder_Main.py` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid_val][oid][mt_val](raw[6::])`），所以 handler 的 `vendor` / `model` 參數一律為預設值 `"None"`，`pkg_import.tbl_import()` 永遠載入 `nfc_forum_2_0_pkg.__table__`。
+> 注意：`Decoder_Main.py` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid_val][oid][mt_val](raw[6::])`），所以 handler 的 `vendor` / `model` 參數一律為預設值 `"None"`，`@handler` 取得的表是 `nfc_forum_2_0_pkg.__table__`（NXP 套件轉呼叫時傳入 `"nxp"`，改用 NXP 的表）。
 
 ## 總覽
 
@@ -29,7 +29,7 @@ python -c "import sys; sys.path.insert(0,'nci_decoder'); import nci_decoder; fro
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x00 / CMD |
-| Handler | [`NFCEE_Management.py:7`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L7) `NFCEE_DISCOVER_CMD` |
+| Handler | [`NFCEE_Management.py:10`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L10) `NFCEE_DISCOVER_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -66,7 +66,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x00 / RSP |
-| Handler | [`NFCEE_Management.py:20`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L20) `NFCEE_DISCOVER_RSP` |
+| Handler | [`NFCEE_Management.py:19`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L19) `NFCEE_DISCOVER_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -101,7 +101,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x00 / NTF |
-| Handler | [`NFCEE_Management.py:42`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L42) `NFCEE_DISCOVER_NTF` |
+| Handler | [`NFCEE_Management.py:30`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L30) `NFCEE_DISCOVER_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -112,7 +112,7 @@ Error: Payload error!!
 | 4 | Supported NFCEE Protocols | n | 逐 byte 以 `range_lookup.lookup(tbl_nfcee_proto, …)`（見 [Tables](Tables.md#tbl_nfcee_proto)）查表（含 `'04-7F'`/`'80-FE'` 範圍 key），查無則 `RFU`；n = 0 時跳過（但仍印一個空行） |
 | 5 | Number of NFCEE Information TLVs (m) | 1 | 十進位整數 |
 | 6 | NFCEE Information TLV [0..m-1] | 每個 x+2 | 見下方 TLV 說明；m = 0 時跳過 |
-| ﹂ | Type | 1 | 先用 `find_range_key(tbl_tlv_type, …)` 轉成範圍 key（無範圍命中則保留原值），再以 `tbl_tlv_type`（見 [Tables](Tables.md#tbl_tlv_type)）查表；括號內印原始 byte |
+| ﹂ | Type | 1 | 以 `tbl_tlv_type`（見 [Tables](Tables.md#tbl_tlv_type)）查表（精確 key 優先，再比對範圍 key）；括號內印原始 byte |
 | ﹂ | Length (x) | 1 | 十進位整數 |
 | ﹂ | Value | x | 一律先印原始 hex；Type 為 `02` / `04` 時再進一步解析（見下） |
 | 7 | NFCEE Power Supply | 1 | 硬編碼：`00` → `NFCC control power supply for any NFCEE_UICCx`；`01` → `NFCC control power supply for NFCEE_eSE and NFCEE_NDEF`；其他 → `RFU (xx)` |
@@ -274,7 +274,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / CMD |
-| Handler | [`NFCEE_Management.py:156`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L156) `NFCEE_MODE_SET_CMD` |
+| Handler | [`NFCEE_Management.py:87`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L87) `NFCEE_MODE_SET_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -318,7 +318,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / RSP |
-| Handler | [`NFCEE_Management.py:183`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L183) `NFCEE_MODE_SET_RSP` |
+| Handler | [`NFCEE_Management.py:98`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L98) `NFCEE_MODE_SET_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -342,7 +342,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / NTF |
-| Handler | [`NFCEE_Management.py:199`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L199) `NFCEE_MODE_SET_NTF` |
+| Handler | [`NFCEE_Management.py:107`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L107) `NFCEE_MODE_SET_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -366,7 +366,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x02 / NTF |
-| Handler | [`NFCEE_Management.py:215`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L215) `NFCEE_STATUS_NTF` |
+| Handler | [`NFCEE_Management.py:116`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L116) `NFCEE_STATUS_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -405,7 +405,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / CMD |
-| Handler | [`NFCEE_Management.py:237`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L237) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
+| Handler | [`NFCEE_Management.py:127`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L127) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -447,7 +447,7 @@ Power State bit 對應（來自 `tbl_pwr_state`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / RSP |
-| Handler | [`NFCEE_Management.py:268`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L268) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
+| Handler | [`NFCEE_Management.py:143`](../../nci_decoder/nfc_forum_2_0_pkg/NFCEE_Management.py#L143) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |

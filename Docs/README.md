@@ -73,7 +73,7 @@ Conn ID `0` = Static RF Connection（DH ↔ Remote NFC Endpoint）、`1` = Stati
 - 封包的任何一段是 `(hidden)`：整個封包無法解碼，只印一行 `[REDACTED: packet #<seq> payload hidden by HAL]`；若同一封包還有可見的片段（在 hidden 之前或之後），後面加上 `, visible segment(s) (<n> byte(s), raw <hex>)`。
 - 以上每個封包各計入封包數一次。
 
-每個 handler 以 `p_payload`（hex 字元 offset，1 byte = 2）逐欄解析並回傳最終 offset；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查表（先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
+每個 handler 用 `nci_decoder/fields.py` 的 `Reader`（以下簡稱 `r`）逐欄讀取並印出，`@handler` 負責回傳最終 offset（hex 字元數，1 byte = 2）；若 ≠ `2 × (封包長 - 3)`，印出 `Error: Payload error!!` 與 `Check Len`。欄位值以 `range_lookup.lookup()` 查表（`r.enum(標籤, "tbl_xxx")` 內部就是用它；先比對完整 key，再比對涵蓋該值的 `XX-YY` 範圍 key），查不到的值顯示 `RFU`。
 
 handler 收到的 payload 是 `StrictHex`（`nci_decoder/strict_hex.py`）：讀取超過封包尾端時不再印空欄位或丟 `ValueError`，而是停止解析並印 `Error: Payload too short: need <k> byte(s), <r> left`，接著照常印 `#end`（HDLL 會先印 CRC 再 `#end`）。網頁版輸出相同。另有欄位名稱版本 `* Error: <結構名稱>: Payload too short: need <k> byte(s) for <欄位>, <r> left`，用在以宣告長度為界的子結構（見 [nfc_forum_2_0/RF_Management.md](nfc_forum_2_0/RF_Management.md)），印完會繼續解析下一個欄位。
 

@@ -39,7 +39,7 @@ HDLL 沒有 GID/OID，下表的「Op Code」即 frame 的第 3 個 byte。CMD �
 
 ## 判斷是否走 HDLL（`Decoder_Main.py`）
 
-[`Decoder_Main.py:59`](../../nci_decoder/Decoder_Main.py#L59) 先嘗試 NCI：若 `raw[4:6]`（第 3 byte）的值 == 封包總長度 − 3，就當成 NCI 封包解析。**只有在 NCI 長度檢查失敗時**，才檢查 [`Decoder_Main.py:111`](../../nci_decoder/Decoder_Main.py#L111)：
+[`Decoder_Main.py:66`](../../nci_decoder/Decoder_Main.py#L66) 先嘗試 NCI：若 `raw[4:6]`（第 3 byte）的值 == 封包總長度 − 3，就當成 NCI 封包解析。**只有在 NCI 長度檢查失敗時**，才檢查 [`Decoder_Main.py:120`](../../nci_decoder/Decoder_Main.py#L120)：
 
 ```python
 int(first_oct_b[3:] + bin(int(raw[2:4],16))[2::].zfill(8), 2) == int(len)-4   # 2 Bytes header (HDLL) + CRC16 (2 Bytes)
@@ -98,7 +98,7 @@ HDLL RSP 本身不帶「回應哪個 CMD」的資訊，因此 `HDLL()` 用全域
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `F0` / CMD |
-| Handler | [`HDLL.py:16`](../../nci_decoder/Nxp_pkg/HDLL.py#L16) `DL_RESET` |
+| Handler | [`HDLL.py:28`](../../nci_decoder/Nxp_pkg/HDLL.py#L28) `DL_RESET` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -138,7 +138,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `F1` / CMD |
-| Handler | [`HDLL.py:24`](../../nci_decoder/Nxp_pkg/HDLL.py#L24) `DL_GET_VERSION` |
+| Handler | [`HDLL.py:34`](../../nci_decoder/Nxp_pkg/HDLL.py#L34) `DL_GET_VERSION` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -174,7 +174,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `F2` / CMD |
-| Handler | [`HDLL.py:32`](../../nci_decoder/Nxp_pkg/HDLL.py#L32) `DL_GET_SESSION_STATE` |
+| Handler | [`HDLL.py:40`](../../nci_decoder/Nxp_pkg/HDLL.py#L40) `DL_GET_SESSION_STATE` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -198,7 +198,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `F4` / CMD |
-| Handler | [`HDLL.py:40`](../../nci_decoder/Nxp_pkg/HDLL.py#L40) `DL_GET_DIE_ID` |
+| Handler | [`HDLL.py:46`](../../nci_decoder/Nxp_pkg/HDLL.py#L46) `DL_GET_DIE_ID` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -222,7 +222,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `E0` / CMD |
-| Handler | [`HDLL.py:48`](../../nci_decoder/Nxp_pkg/HDLL.py#L48) `DL_CHECK_INTEGRITY` |
+| Handler | [`HDLL.py:52`](../../nci_decoder/Nxp_pkg/HDLL.py#L52) `DL_CHECK_INTEGRITY` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -246,7 +246,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `C0` / CMD |
-| Handler | [`HDLL.py:56`](../../nci_decoder/Nxp_pkg/HDLL.py#L56) `DL_SEC_WRITE` |
+| Handler | [`HDLL.py:58`](../../nci_decoder/Nxp_pkg/HDLL.py#L58) `DL_SEC_WRITE` |
 
 依 `len`（= Frame Length）分兩種格式：
 
@@ -271,7 +271,7 @@ Error: Payload error!!
 | 1 | Data size | 2 | big-endian 整數 `N`，不印 |
 | 2 | ADDR | 3 | raw hex |
 | 3 | DATA | N | raw hex |
-| 4 | HASH | 32 | **僅 Middle**：當 `(len-1)*2 > p_payload`（DATA 之後還有剩餘 bytes）時才讀 32 bytes HASH；否則視為 Last frame，沒有 HASH |
+| 4 | HASH | 32 | **僅 Middle**：當 `(len-1)*2 > r.p`（DATA 之後還有剩餘 bytes）時才讀 32 bytes HASH；否則視為 Last frame，沒有 HASH |
 
 ### 範例
 First frame（Chunk bit = 1，Frame Length = 0x1F6 = 502；欄位內容為測試用填充值）：
@@ -336,7 +336,7 @@ Last frame（Data size = 4，無 HASH）：
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `C1` / CMD |
-| Handler | [`HDLL.py:104`](../../nci_decoder/Nxp_pkg/HDLL.py#L104) `DL_CERT_FRAME` |
+| Handler | [`HDLL.py:81`](../../nci_decoder/Nxp_pkg/HDLL.py#L81) `DL_CERT_FRAME` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -387,7 +387,7 @@ Last frame（Data size = 4，無 HASH）：
 | 項目 | 值 |
 |---|---|
 | Op Code / 類型 | `00` / RSP（DL_STATUS_OK） |
-| Handler | [`HDLL.py:132`](../../nci_decoder/Nxp_pkg/HDLL.py#L132) `DL_OK` |
+| Handler | [`HDLL.py:96`](../../nci_decoder/Nxp_pkg/HDLL.py#L96) `DL_OK` |
 
 先印 `* HDLL RSP: DL_STATUS_OK`，再依 `pre_op`（前一個 frame 的 op code，即全域 `HDLL_CMD`）分支：
 
@@ -593,7 +593,7 @@ Error: Payload too short: need 4 byte(s), 0 left
 
 ### 實作備註
 - ✅ 已修正（2026-12）：`pre_op == 'E0'` 分支假設 payload 一定是完整的 135 bytes；payload 不足時原本 `int('', 16)` 丟出 `ValueError`、沒有 `#end`，現在印 `Error: Payload too short ...`，之後照常印 CRC 與 `#end`（範例 6）。
-- E0 分支的 `Nb of data sections` / `Nb of code sections` 原本的 print 被註解掉，只出現在 `Flash integrity` 表頭。
+- E0 分支的 `Nb of data sections` / `Nb of code sections` 不單獨印出，只出現在 `Flash integrity` 表頭。
 - ✅ 已修正（2026-10）：E0 分支表格改跑 `max(data_num, code_num)` 列（上限 28），`code_num > data_num` 時多出的 code section 以 code-only 列印出。
 - code 狀態取 bit `i+28`，等於只用到 32-bit 狀態中的最後 4 bits（code section 最多 4 個）。
 - 已知問題（未修正）：`code_num` > 4 時，第 5 個以後的 code section 狀態與值都印成空白（只讀了 4 筆 code，CRC 狀態也只有 32 bits），不會報錯。網頁版行為相同。
@@ -603,19 +603,19 @@ Error: Payload too short: need 4 byte(s), 0 left
 
 | Op Code | Handler |
 |---|---|
-| `01` | [`HDLL.py:203`](../../nci_decoder/Nxp_pkg/HDLL.py#L203) `EDL_INVALID_ADDR` |
-| `02` | [`HDLL.py:210`](../../nci_decoder/Nxp_pkg/HDLL.py#L210) `EDL_GENERIC_ERROR` |
-| `0B` | [`HDLL.py:217`](../../nci_decoder/Nxp_pkg/HDLL.py#L217) `EDL_UNKNOW_CMD` |
-| `0C` | [`HDLL.py:224`](../../nci_decoder/Nxp_pkg/HDLL.py#L224) `EDL_ABORTED_CMD` |
-| `1E` | [`HDLL.py:231`](../../nci_decoder/Nxp_pkg/HDLL.py#L231) `EDL_ADDR_RANGE_OFL_ERROR` |
-| `1F` | [`HDLL.py:238`](../../nci_decoder/Nxp_pkg/HDLL.py#L238) `EDL_BUFFER_OFL_ERROR` |
-| `20` | [`HDLL.py:245`](../../nci_decoder/Nxp_pkg/HDLL.py#L245) `EDL_MEM_BSY` |
-| `21` | [`HDLL.py:252`](../../nci_decoder/Nxp_pkg/HDLL.py#L252) `EDL_SIGNATURE_ERROR` |
-| `24` | [`HDLL.py:259`](../../nci_decoder/Nxp_pkg/HDLL.py#L259) `EDL_FIRMWARE_VERSION_ERROR` |
-| `28` | [`HDLL.py:266`](../../nci_decoder/Nxp_pkg/HDLL.py#L266) `EDL_PROTOCOL_ERROR` |
-| `2D` | [`HDLL.py:273`](../../nci_decoder/Nxp_pkg/HDLL.py#L273) `PH_STATUS_DL_FIRST_CHUNK` |
-| `2E` | [`HDLL.py:280`](../../nci_decoder/Nxp_pkg/HDLL.py#L280) `PH_STATUS_DL_NEXT_CHUNK` |
-| `31` | [`HDLL.py:287`](../../nci_decoder/Nxp_pkg/HDLL.py#L287) `PH_STATUS_EDL_CERT_ERROR` |
+| `01` | [`HDLL.py:147`](../../nci_decoder/Nxp_pkg/HDLL.py#L147) `EDL_INVALID_ADDR` |
+| `02` | [`HDLL.py:152`](../../nci_decoder/Nxp_pkg/HDLL.py#L152) `EDL_GENERIC_ERROR` |
+| `0B` | [`HDLL.py:157`](../../nci_decoder/Nxp_pkg/HDLL.py#L157) `EDL_UNKNOW_CMD` |
+| `0C` | [`HDLL.py:162`](../../nci_decoder/Nxp_pkg/HDLL.py#L162) `EDL_ABORTED_CMD` |
+| `1E` | [`HDLL.py:167`](../../nci_decoder/Nxp_pkg/HDLL.py#L167) `EDL_ADDR_RANGE_OFL_ERROR` |
+| `1F` | [`HDLL.py:172`](../../nci_decoder/Nxp_pkg/HDLL.py#L172) `EDL_BUFFER_OFL_ERROR` |
+| `20` | [`HDLL.py:177`](../../nci_decoder/Nxp_pkg/HDLL.py#L177) `EDL_MEM_BSY` |
+| `21` | [`HDLL.py:182`](../../nci_decoder/Nxp_pkg/HDLL.py#L182) `EDL_SIGNATURE_ERROR` |
+| `24` | [`HDLL.py:187`](../../nci_decoder/Nxp_pkg/HDLL.py#L187) `EDL_FIRMWARE_VERSION_ERROR` |
+| `28` | [`HDLL.py:192`](../../nci_decoder/Nxp_pkg/HDLL.py#L192) `EDL_PROTOCOL_ERROR` |
+| `2D` | [`HDLL.py:197`](../../nci_decoder/Nxp_pkg/HDLL.py#L197) `PH_STATUS_DL_FIRST_CHUNK` |
+| `2E` | [`HDLL.py:202`](../../nci_decoder/Nxp_pkg/HDLL.py#L202) `PH_STATUS_DL_NEXT_CHUNK` |
+| `31` | [`HDLL.py:207`](../../nci_decoder/Nxp_pkg/HDLL.py#L207) `PH_STATUS_EDL_CERT_ERROR` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |

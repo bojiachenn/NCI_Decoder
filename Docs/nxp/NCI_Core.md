@@ -4,7 +4,7 @@
 
 NXP 版與 forum 版（[`nfc_forum_2_0/NCI_Core.md`](../nfc_forum_2_0/NCI_Core.md)）的關係：
 
-- **大部分 handler 只是 delegate**：`Origin.<HANDLER>(raw, "nxp")`（`Origin` = `nfc_forum_2_0_pkg.NCI_Core`）。forum 函式內以 `pkg_import.tbl_import("nxp", ...)` → `vendor_registry.resolve()`（不分大小寫）載入 **`Nxp_pkg.__table__`**，所以解析流程與 forum 版相同，但查的是 NXP 的表（例如 `tbl_status_codes`、`tbl_rst_trig`、`tbl_rf_if`、`tbl_nfcee_id` 等含 SN2x0 擴充值）。
+- **大部分 handler 只是 delegate**：`Origin.<HANDLER>(raw, "nxp")`（`Origin` = `nfc_forum_2_0_pkg.NCI_Core`）。forum 函式的 `@handler` 以 `pkg_import.tbl_import("nxp", ...)` → `vendor_registry.resolve()`（不分大小寫）載入 **`Nxp_pkg.__table__`**，所以解析流程與 forum 版相同，但查的是 NXP 的表（例如 `tbl_status_codes`、`tbl_rst_trig`、`tbl_rf_if`、`tbl_nfcee_id` 等含 SN2x0 擴充值）。
 - **NXP 自行實作的 handler**（6 個）：`CORE_RESET_NTF`、`CORE_SET_CONFIG_CMD`、`CORE_SET_CONFIG_RSP`、`CORE_GET_CONFIG_CMD`、`CORE_GET_CONFIG_RSP`、`CORE_CONN_CREATE_RSP`。
 - **NXP 專屬 config parameter**：當 Parameter ID 的第一個 octet 為 `A0` 或 `A1` 時，視為 **2-octet extended tag**（`A0xx` / `A1xx`，程式內稱 "Register"），值由 [`VALUE_OF_REGISTER`](#value_of_register--nxp-extended-parameter-a0xx--a1xx) 解析；其他 1-octet ID 由 NXP 本地版 [`VALUE_OF_CFG_PARA`](#value_of_cfg_para--標準-1-octet-parameter) 解析。
 
@@ -23,7 +23,7 @@ NXP 版與 forum 版（[`nfc_forum_2_0/NCI_Core.md`](../nfc_forum_2_0/NCI_Core.m
 | 0x08 | — | — | `60 08` | [CORE_INTERFACE_ERROR_NTF](#core_interface_error_ntf--60-08) | delegate |
 | 0x09 | `20 09` | `40 09` | — | [CORE_SET_POWER_SUB_STATE_CMD](#core_set_power_sub_state_cmd--20-09) / [CORE_SET_POWER_SUB_STATE_RSP](#core_set_power_sub_state_rsp--40-09) | delegate / delegate |
 
-共 **18** 個 handler（OID 0x0A–0x3F RFU，未定義）。另有兩個 helper：[`VALUE_OF_CFG_PARA`](#value_of_cfg_para--標準-1-octet-parameter)（[`NCI_Core.py:422`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L422)）與 [`VALUE_OF_REGISTER`](#value_of_register--nxp-extended-parameter-a0xx--a1xx)（[`NCI_Core.py:673`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L673)）。
+共 **18** 個 handler（OID 0x0A–0x3F RFU，未定義）。另有兩個 helper：[`VALUE_OF_CFG_PARA`](#value_of_cfg_para--標準-1-octet-parameter)（[`NCI_Core.py:270`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L270)）與 [`VALUE_OF_REGISTER`](#value_of_register--nxp-extended-parameter-a0xx--a1xx)（[`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311)）。
 
 > 範例皆以 `NFC_NCI_DECODER(len, raw, 'Nxp', 'None', 2)` 實際執行取得（同一個 Python process 依序執行，見下方「模組狀態」說明）。
 
@@ -45,7 +45,7 @@ NXP 版與 forum 版（[`nfc_forum_2_0/NCI_Core.md`](../nfc_forum_2_0/NCI_Core.m
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / CMD |
-| Handler | [`NCI_Core.py:13`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L13) `CORE_RESET_CMD` |
+| Handler | [`NCI_Core.py:20`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L20) `CORE_RESET_CMD` |
 | 實作 | delegate → forum [`CORE_RESET_CMD`](../nfc_forum_2_0/NCI_Core.md#core_reset_cmd--20-00) |
 
 ### Payload 格式
@@ -69,7 +69,7 @@ NXP 差異：無（僅查表改用 NXP 的 `tbl_cfg_status`）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / RSP |
-| Handler | [`NCI_Core.py:23`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L23) `CORE_RESET_RSP` |
+| Handler | [`NCI_Core.py:28`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L28) `CORE_RESET_RSP` |
 | 實作 | delegate → forum [`CORE_RESET_RSP`](../nfc_forum_2_0/NCI_Core.md#core_reset_rsp--40-00) |
 
 ### Payload 格式
@@ -93,7 +93,7 @@ NXP 差異：無（查 NXP `tbl_status_codes`）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / NTF |
-| Handler | [`NCI_Core.py:33`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L33) `CORE_RESET_NTF` |
+| Handler | [`NCI_Core.py:37`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L37) `CORE_RESET_NTF` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_RESET_NTF`](../nfc_forum_2_0/NCI_Core.md#core_reset_ntf--60-00)） |
 
 ### Payload 格式
@@ -157,7 +157,7 @@ NXP 差異：無（查 NXP `tbl_status_codes`）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x01 / CMD |
-| Handler | [`NCI_Core.py:100`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L100) `CORE_INIT_CMD` |
+| Handler | [`NCI_Core.py:74`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L74) `CORE_INIT_CMD` |
 | 實作 | delegate → forum [`CORE_INIT_CMD`](../nfc_forum_2_0/NCI_Core.md#core_init_cmd--20-01) |
 
 ### Payload 格式
@@ -181,7 +181,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x01 / RSP |
-| Handler | [`NCI_Core.py:110`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L110) `CORE_INIT_RSP` |
+| Handler | [`NCI_Core.py:82`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L82) `CORE_INIT_RSP` |
 | 實作 | delegate → forum [`CORE_INIT_RSP`](../nfc_forum_2_0/NCI_Core.md#core_init_rsp--40-01) |
 
 ### Payload 格式
@@ -247,7 +247,7 @@ NXP 差異：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x02 / CMD |
-| Handler | [`NCI_Core.py:132`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L132) `CORE_SET_CONFIG_CMD` |
+| Handler | [`NCI_Core.py:103`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L103) `CORE_SET_CONFIG_CMD` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_SET_CONFIG_CMD`](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd--20-02)） |
 
 ### Payload 格式
@@ -309,7 +309,7 @@ NXP 差異：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x02 / RSP |
-| Handler | [`NCI_Core.py:182`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L182) `CORE_SET_CONFIG_RSP` |
+| Handler | [`NCI_Core.py:116`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L116) `CORE_SET_CONFIG_RSP` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_SET_CONFIG_RSP`](../nfc_forum_2_0/NCI_Core.md#core_set_config_rsp--40-02)） |
 
 ### Payload 格式
@@ -349,7 +349,7 @@ Error: Payload too short: need 1 byte(s), 0 left
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x03 / CMD |
-| Handler | [`NCI_Core.py:213`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L213) `CORE_GET_CONFIG_CMD` |
+| Handler | [`NCI_Core.py:134`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L134) `CORE_GET_CONFIG_CMD` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_GET_CONFIG_CMD`](../nfc_forum_2_0/NCI_Core.md#core_get_config_cmd--20-03)） |
 
 ### Payload 格式
@@ -380,7 +380,7 @@ Error: Payload too short: need 1 byte(s), 0 left
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x03 / RSP |
-| Handler | [`NCI_Core.py:242`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L242) `CORE_GET_CONFIG_RSP` |
+| Handler | [`NCI_Core.py:149`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L149) `CORE_GET_CONFIG_RSP` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_GET_CONFIG_RSP`](../nfc_forum_2_0/NCI_Core.md#core_get_config_rsp--40-03)） |
 
 ### Payload 格式
@@ -435,7 +435,7 @@ Error: Payload too short: need 1 byte(s), 0 left
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x04 / CMD |
-| Handler | [`NCI_Core.py:297`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L297) `CORE_CONN_CREATE_CMD` |
+| Handler | [`NCI_Core.py:163`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L163) `CORE_CONN_CREATE_CMD` |
 | 實作 | delegate → forum [`CORE_CONN_CREATE_CMD`](../nfc_forum_2_0/NCI_Core.md#core_conn_create_cmd--20-04) |
 
 ### Payload 格式
@@ -488,7 +488,7 @@ NXP 差異：無（查 NXP 表）。注意 NFCEE ID 這裡**不**查 NXP `tbl_nf
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x04 / RSP |
-| Handler | [`NCI_Core.py:312`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L312) `CORE_CONN_CREATE_RSP` |
+| Handler | [`NCI_Core.py:177`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L177) `CORE_CONN_CREATE_RSP` |
 | 實作 | **NXP 自行實作**（forum 版見 [`CORE_CONN_CREATE_RSP`](../nfc_forum_2_0/NCI_Core.md#core_conn_create_rsp--40-04)） |
 
 ### Payload 格式
@@ -519,7 +519,7 @@ NXP 差異：無（查 NXP 表）。注意 NFCEE ID 這裡**不**查 NXP `tbl_nf
 ```
 
 ### 實作備註
-- ✅ 已修正（2026-10）：Conn ID 改用 forum 的 `CONN_ID_TEXT`（[`NCI_Core.py:340`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L340)），右括號完整（例：`40 04 04 00 01 01 0A` → `Conn ID: 10 (Dynamically assigned by the NFCC)`）。
+- ✅ 已修正（2026-10）：Conn ID 改用 forum 的 `CONN_ID_TEXT`（[`NCI_Core.py:190`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L190)），右括號完整（例：`40 04 04 00 01 01 0A` → `Conn ID: 10 (Dynamically assigned by the NFCC)`）。
 
 <a id="core_conn_close_cmd"></a><a id="CORE_CONN_CLOSE_CMD"></a>
 ## CORE_CONN_CLOSE_CMD  (`20 05`)
@@ -527,7 +527,7 @@ NXP 差異：無（查 NXP 表）。注意 NFCEE ID 這裡**不**查 NXP `tbl_nf
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x05 / CMD |
-| Handler | [`NCI_Core.py:346`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L346) `CORE_CONN_CLOSE_CMD` |
+| Handler | [`NCI_Core.py:193`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L193) `CORE_CONN_CLOSE_CMD` |
 | 實作 | delegate → forum [`CORE_CONN_CLOSE_CMD`](../nfc_forum_2_0/NCI_Core.md#core_conn_close_cmd--20-05) |
 
 ### Payload 格式
@@ -554,7 +554,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x05 / RSP |
-| Handler | [`NCI_Core.py:356`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L356) `CORE_CONN_CLOSE_RSP` |
+| Handler | [`NCI_Core.py:201`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L201) `CORE_CONN_CLOSE_RSP` |
 | 實作 | delegate → forum [`CORE_CONN_CLOSE_RSP`](../nfc_forum_2_0/NCI_Core.md#core_conn_close_rsp--40-05) |
 
 ### Payload 格式
@@ -578,7 +578,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x06 / NTF |
-| Handler | [`NCI_Core.py:366`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L366) `CORE_CONN_CREDITS_NTF` |
+| Handler | [`NCI_Core.py:209`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L209) `CORE_CONN_CREDITS_NTF` |
 | 實作 | delegate → forum [`CORE_CONN_CREDITS_NTF`](../nfc_forum_2_0/NCI_Core.md#core_conn_credits_ntf--60-06) |
 
 ### Payload 格式
@@ -613,7 +613,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x07 / NTF |
-| Handler | [`NCI_Core.py:379`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L379) `CORE_GENERIC_ERROR_NTF` |
+| Handler | [`NCI_Core.py:220`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L220) `CORE_GENERIC_ERROR_NTF` |
 | 實作 | delegate → forum [`CORE_GENERIC_ERROR_NTF`](../nfc_forum_2_0/NCI_Core.md#core_generic_error_ntf--60-07) |
 
 ### Payload 格式
@@ -637,7 +637,7 @@ NXP 差異：無（查 NXP `tbl_status_codes`）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x08 / NTF |
-| Handler | [`NCI_Core.py:389`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L389) `CORE_INTERFACE_ERROR_NTF` |
+| Handler | [`NCI_Core.py:228`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L228) `CORE_INTERFACE_ERROR_NTF` |
 | 實作 | delegate → forum [`CORE_INTERFACE_ERROR_NTF`](../nfc_forum_2_0/NCI_Core.md#core_interface_error_ntf--60-08) |
 
 ### Payload 格式
@@ -666,7 +666,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x09 / CMD |
-| Handler | [`NCI_Core.py:400`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L400) `CORE_SET_POWER_SUB_STATE_CMD` |
+| Handler | [`NCI_Core.py:237`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L237) `CORE_SET_POWER_SUB_STATE_CMD` |
 | 實作 | delegate → forum [`CORE_SET_POWER_SUB_STATE_CMD`](../nfc_forum_2_0/NCI_Core.md#core_set_power_sub_state_cmd--20-09) |
 
 ### Payload 格式
@@ -692,7 +692,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x09 / RSP |
-| Handler | [`NCI_Core.py:410`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L410) `CORE_SET_POWER_SUB_STATE_RSP` |
+| Handler | [`NCI_Core.py:245`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L245) `CORE_SET_POWER_SUB_STATE_RSP` |
 | 實作 | delegate → forum [`CORE_SET_POWER_SUB_STATE_RSP`](../nfc_forum_2_0/NCI_Core.md#core_set_power_sub_state_rsp--40-09) |
 
 ### Payload 格式
@@ -715,9 +715,9 @@ NXP 差異：無。
 <a id="value_of_cfg_para"></a><a id="VALUE_OF_CFG_PARA"></a>
 ## VALUE_OF_CFG_PARA — 標準 1-octet parameter
 
-[`NCI_Core.py:422`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L422) `VALUE_OF_CFG_PARA(id, val)`
+[`NCI_Core.py:270`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L270) `VALUE_OF_CFG_PARA(id, val)`
 
-NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L657)）的本地副本，用於 CORE_SET_CONFIG_CMD / CORE_GET_CONFIG_RSP 中**非** `A0`/`A1` 開頭的 ID。各 ID（`00`、`02`、`03`、`08`/`11`/`19`、`09`/`14`/`1A`/`2F`、`10`、`12`、`13`、`18`/`21`/`3E`/`5B`/`68`、`20`、`28`、`29`、`2A`/`62`、`30`–`33`、`38`–`3C`、`40`–`4F`、`52`、`53`、`55`、`50`、`58`–`5A`、`5C`、`60`、`61`、`80`–`83`、`85`）的解析方式原則上與 forum 版相同（例外見下方「與 forum 版的差異」），詳見 forum 文件 [CORE_SET_CONFIG_CMD](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd--20-02)；名稱查 NXP [`tbl_cfg_para`](Tables.md#tbl_cfg_para)、bit rate 查 NXP [`tbl_bit_rates`](Tables.md#tbl_bit_rates)。未列出的 ID 一律 `* Val: <hex>`。
+NXP 只自行處理和 forum 輸出不同的 ID（bit rate 類 `18`/`21`/`3E`/`5B`/`68`、`3C`、`60`、`82`），其餘轉呼叫 forum 的 `VALUE_OF_CFG_PARA_BODY`（forum [`NCI_Core.py:341`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L341)），用於 CORE_SET_CONFIG_CMD / CORE_GET_CONFIG_RSP 中**非** `A0`/`A1` 開頭的 ID。各 ID（`00`、`02`、`03`、`08`/`11`/`19`、`09`/`14`/`1A`/`2F`、`10`、`12`、`13`、`18`/`21`/`3E`/`5B`/`68`、`20`、`28`、`29`、`2A`/`62`、`30`–`33`、`38`–`3C`、`40`–`4F`、`52`、`53`、`55`、`50`、`58`–`5A`、`5C`、`60`、`61`、`80`–`83`、`85`）的解析方式原則上與 forum 版相同（例外見下方「與 forum 版的差異」），詳見 forum 文件 [CORE_SET_CONFIG_CMD](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd--20-02)；名稱查 NXP [`tbl_cfg_para`](Tables.md#tbl_cfg_para)、bit rate 查 NXP [`tbl_bit_rates`](Tables.md#tbl_bit_rates)。未列出的 ID 一律 `* Val: <hex>`。
 
 與 forum 版的差異：**`0x82` NFCDEP_OP** 的 b4–b1 四個 bit，forum 版只在 bit = 1 時印一句完整描述；NXP 版每個 bit 都印 `<描述>: Apply / Not apply`（b5 Waiting Time 兩版相同）。
 
@@ -745,7 +745,7 @@ NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci
 <a id="value_of_register"></a><a id="VALUE_OF_REGISTER"></a>
 ## VALUE_OF_REGISTER — NXP extended parameter (A0xx / A1xx)
 
-[`NCI_Core.py:673`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L673) `VALUE_OF_REGISTER(tag, val, val_len)`
+[`NCI_Core.py:311`](../../nci_decoder/Nxp_pkg/NCI_Core.py#L311) `VALUE_OF_REGISTER(tag, val, val_len)`
 
 - `tag`：4 位 hex 字串（例如 `A015`）；`val`：value 的 hex 字串；`val_len`：Len 欄位（octets）。
 - 名稱來自 NXP [`tbl_cfg_para`](Tables.md#tbl_cfg_para)（程式註解引用 SN2x0 User Manual Table 97–103、108，及 SN220 RF Register Setting Guidelines / AN13076）。
@@ -757,83 +757,83 @@ NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
 | `A001` | NFCC_DIE_ID | — | 無專屬分支，印 raw |
-| `A015` | DEFAULT_POWER | [684](../../nci_decoder/Nxp_pkg/NCI_Core.py#L684) | `01` Standby State；`02` Autonomous Mode；`03` Autonomous Mode（若 global `ULPDET_CFG=='01'` 加 " + ULPDET"）；`05` Autonomous Mode（若 `ULPDET_CFG=='01'` 加 " + ULPDET With Notification"）；其他值印 `RFU (xx)` |
-| `A00A` | WAIT_FOR_STABLE_SYSCLOCK | [704](../../nci_decoder/Nxp_pkg/NCI_Core.py#L704) | Guard Time = 整個 value 十進位 × 18.8 μs |
-| `A010` | CLKGEN | [709](../../nci_decoder/Nxp_pkg/NCI_Core.py#L709) | 只看 byte1（XtalConfig）：b0 Calibration Restart on Wake-up（`tbl_general_status`）；b0=1 時 b3..b1 → Internal Cap（0 = no internal cap (2 pF parasitic)、1..7 = 4..10 pF）。byte0 不解析 |
-| `A011` | RF_CLOCK_CFG | [717](../../nci_decoder/Nxp_pkg/NCI_Core.py#L717) | byte0 Input clock freq（[`tbl_in_clk_freq`](Tables.md#tbl_in_clk_freq)）；byte1 b7=1 且 byte0==`09` → "Reader mode: disable, Card mode: Clock-less"，b7=1 → "Reader XTAL / Card Clock-less"，否則兩者皆 XTAL；byte1 b5=1 → "Phone off: Force XTAL"；byte2 PLL lock 初始延遲 μs；byte3 連續檢查間隔 μs；byte4 檢查次數 |
-| `A00E` | PMU_CFG | [732](../../nci_decoder/Nxp_pkg/NCI_Core.py#L732) | 依序切 raw hex：IRQ Enable 4B、Power Cfg 3B、DCDC Cfg 5B、TxLdo Cfg 4B、TxLdo Cfg2 4B、TxLdo Vddpa Cfg 4B、TxLdo delay 4B、Startup Wait 4B（共 32B） |
-| `A007` | RSTN_CFG | [751](../../nci_decoder/Nxp_pkg/NCI_Core.py#L751) | b0 存入 global `RSTN_CFG`；b0=1 → "RSTN_internal: Disabled"，0 → "Enabled" |
-| `A08E` | PHONE_OFF_ALLOWED | [759](../../nci_decoder/Nxp_pkg/NCI_Core.py#L759) | value==`01` 且 global `RSTN_CFG=='1'` → "Card Emulation in phone off: Enabled"；其餘皆 Disabled |
-| `A009` | TO_BEFORE_STDBY_CFG | [771](../../nci_decoder/Nxp_pkg/NCI_Core.py#L771) | Time = 整個 value 以 **little endian** 十進位 / 1000 s（例：`E8 03` → 1.0 s） |
-| `A01D` | Lx_DEBUG_CFG | [776](../../nci_decoder/Nxp_pkg/NCI_Core.py#L776) | `tbl_general_status`：byte0 b5 Modulation Detected NTF、b4 L1 Events、b3 L2 Reader Events、b2 Felica SystemCode、b1 Felica RF、b0 L2 Events CE；byte1 b5 L2 Events during RF activation ISO14443-3 |
+| `A015` | DEFAULT_POWER | [325](../../nci_decoder/Nxp_pkg/NCI_Core.py#L325) | `01` Standby State；`02` Autonomous Mode；`03` Autonomous Mode（若 global `ULPDET_CFG=='01'` 加 " + ULPDET"）；`05` Autonomous Mode（若 `ULPDET_CFG=='01'` 加 " + ULPDET With Notification"）；其他值印 `RFU (xx)` |
+| `A00A` | WAIT_FOR_STABLE_SYSCLOCK | [337](../../nci_decoder/Nxp_pkg/NCI_Core.py#L337) | Guard Time = 整個 value 十進位 × 18.8 μs |
+| `A010` | CLKGEN | [342](../../nci_decoder/Nxp_pkg/NCI_Core.py#L342) | 只看 byte1（XtalConfig）：b0 Calibration Restart on Wake-up（`tbl_general_status`）；b0=1 時 b3..b1 → Internal Cap（0 = no internal cap (2 pF parasitic)、1..7 = 4..10 pF）。byte0 不解析 |
+| `A011` | RF_CLOCK_CFG | [350](../../nci_decoder/Nxp_pkg/NCI_Core.py#L350) | byte0 Input clock freq（[`tbl_in_clk_freq`](Tables.md#tbl_in_clk_freq)）；byte1 b7=1 且 byte0==`09` → "Reader mode: disable, Card mode: Clock-less"，b7=1 → "Reader XTAL / Card Clock-less"，否則兩者皆 XTAL；byte1 b5=1 → "Phone off: Force XTAL"；byte2 PLL lock 初始延遲 μs；byte3 連續檢查間隔 μs；byte4 檢查次數 |
+| `A00E` | PMU_CFG | [365](../../nci_decoder/Nxp_pkg/NCI_Core.py#L365) | 依序切 raw hex：IRQ Enable 4B、Power Cfg 3B、DCDC Cfg 5B、TxLdo Cfg 4B、TxLdo Cfg2 4B、TxLdo Vddpa Cfg 4B、TxLdo delay 4B、Startup Wait 4B（共 32B） |
+| `A007` | RSTN_CFG | [375](../../nci_decoder/Nxp_pkg/NCI_Core.py#L375) | b0 存入 global `RSTN_CFG`；b0=1 → "RSTN_internal: Disabled"，0 → "Enabled" |
+| `A08E` | PHONE_OFF_ALLOWED | [379](../../nci_decoder/Nxp_pkg/NCI_Core.py#L379) | value==`01` 且 global `RSTN_CFG=='1'` → "Card Emulation in phone off: Enabled"；其餘皆 Disabled |
+| `A009` | TO_BEFORE_STDBY_CFG | [384](../../nci_decoder/Nxp_pkg/NCI_Core.py#L384) | Time = 整個 value 以 **little endian** 十進位 / 1000 s（例：`E8 03` → 1.0 s） |
+| `A01D` | Lx_DEBUG_CFG | [388](../../nci_decoder/Nxp_pkg/NCI_Core.py#L388) | `tbl_general_status`：byte0 b5 Modulation Detected NTF、b4 L1 Events、b3 L2 Reader Events、b2 Felica SystemCode、b1 Felica RF、b0 L2 Events CE；byte1 b5 L2 Events during RF activation ISO14443-3 |
 | `A00F` | MW_AREA | — | 無專屬分支，印 raw |
-| `A0FB` | HW_RESET_NTF | [790](../../nci_decoder/Nxp_pkg/NCI_Core.py#L790) | 印 raw + 固定說明（`0x04` 啟用每次 HW reset 送 CORE_RESET_NTF） |
+| `A0FB` | HW_RESET_NTF | [396](../../nci_decoder/Nxp_pkg/NCI_Core.py#L396) | 印 raw + 固定說明（`0x04` 啟用每次 HW reset 送 CORE_RESET_NTF） |
 
 ### Table 98. Poll Mode configuration
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A064` | EMVCo_PCD_SETTINGS | [796](../../nci_decoder/Nxp_pkg/NCI_Core.py#L796) | Polling delay = `(byte0 + byte1*256) / 1000` ms（例：`E8 03` → 1.0 ms）；byte2 Max nb of WupA/WupB when LPCD triggered |
-| `A044` | POLL_PROFILE_SEL_CFG | [801](../../nci_decoder/Nxp_pkg/NCI_Core.py#L801) | b0 NFC FORUM / EMVCo PCD profile；b1 Removal / Power OFF on Idle deactivation；b2 Removal / Power OFF on discover deactivation；b3 RFU；b4 Polling Type B first / Type A first；b5 EMVCo PCD polling digital / analog |
+| `A064` | EMVCo_PCD_SETTINGS | [401](../../nci_decoder/Nxp_pkg/NCI_Core.py#L401) | Polling delay = `(byte0 + byte1*256) / 1000` ms（例：`E8 03` → 1.0 ms）；byte2 Max nb of WupA/WupB when LPCD triggered |
+| `A044` | POLL_PROFILE_SEL_CFG | [405](../../nci_decoder/Nxp_pkg/NCI_Core.py#L405) | b0 NFC FORUM / EMVCo PCD profile；b1 Removal / Power OFF on Idle deactivation；b2 Removal / Power OFF on discover deactivation；b3 RFU；b4 Polling Type B first / Type A first；b5 EMVCo PCD polling digital / analog |
 | `A04D`–`A05C` | MFC_KEY-0_CFG … MFC_KEY-15_CFG | — | 無專屬分支，印 raw |
-| `A05D` | FSDI_CFG | [816](../../nci_decoder/Nxp_pkg/NCI_Core.py#L816) | 十進位 Frame Size |
-| `A106` | LPCD_FPC | [820](../../nci_decoder/Nxp_pkg/NCI_Core.py#L820) | Threshold = byte0..1 LE |
-| `A148` | RF_PATTERN_CHK | [824](../../nci_decoder/Nxp_pkg/NCI_Core.py#L824) | byte0 b0 Short RF guard time check（`tbl_general_status`） |
-| `A14B` | PLL_FREQ_CHECK | [829](../../nci_decoder/Nxp_pkg/NCI_Core.py#L829) | 整個 value 查 `tbl_general_status`，查不到 RFU |
+| `A05D` | FSDI_CFG | [415](../../nci_decoder/Nxp_pkg/NCI_Core.py#L415) | 十進位 Frame Size |
+| `A106` | LPCD_FPC | [418](../../nci_decoder/Nxp_pkg/NCI_Core.py#L418) | Threshold = byte0..1 LE |
+| `A148` | RF_PATTERN_CHK | [421](../../nci_decoder/Nxp_pkg/NCI_Core.py#L421) | byte0 b0 Short RF guard time check（`tbl_general_status`） |
+| `A14B` | PLL_FREQ_CHECK | [424](../../nci_decoder/Nxp_pkg/NCI_Core.py#L424) | 整個 value 查 `tbl_general_status`，查不到 RFU |
 
 ### Table 99. Listen Mode Configuration
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A080` | TO_RF_OFF_CFG | [834](../../nci_decoder/Nxp_pkg/NCI_Core.py#L834) | byte0..1 LE ms |
-| `A062` | SLOW_HOST_CFG | [839](../../nci_decoder/Nxp_pkg/NCI_Core.py#L839) | `00` 螢幕關閉時繼續送 RF_FIELD_INFO_NTF；`01` 螢幕關閉時停止（除非被外部 reader 成功 activate）；其他 RFU |
-| `A085` | RF_MISC_SETTINGS | [849](../../nci_decoder/Nxp_pkg/NCI_Core.py#L849) | 4B LE 組成 32-bit `b_val`（先印出）。`tbl_general_status`：b3 Uncompliant 13.56MHz readers、b4 SFGT Early Exchange、b6 PCD Block nb Check、b9 Mute To RATS with non ISO-DEP SAK、b12 Multiple Tag during collision、b13 NAK To RATS；Support/Not support：b17 Illegal Uid 0 (Yangchengtong)、b18 Non Compliant Mifare Reader、b30 Non Compliant Mifare Reader (Changchun) |
-| `A10E` | GUARD_TIMEOUT_Tx2Rx | [864](../../nci_decoder/Nxp_pkg/NCI_Core.py#L864) | 3 個 2B LE 值 × 8/13.56 μs：FDT 14443-A activ (Tx→Rx)、FDT Mifare trans (Rx→Tx)、FDT Mifare trans (Tx→Rx) |
-| `A095` | NDEF_NFCEE | [870](../../nci_decoder/Nxp_pkg/NCI_Core.py#L870) | byte0：b0 NDEF NFCEE、b2 FID E108、b3 E107、b4 E106、b5 E105、b6 E104 write from RF IF、b7 Additional proprietary TLV（皆 `tbl_general_status`） |
-| `A110` | NDEF_NFCEE_CFG2 | [881](../../nci_decoder/Nxp_pkg/NCI_Core.py#L881) | byte0：b2 FID E108、b3 E107、b4 E106、b5 E105、b6 E104 write from Host IF |
-| `A10B` | AUTONOMOUS_START_TIMEOUT | [890](../../nci_decoder/Nxp_pkg/NCI_Core.py#L890) | value==`00` 且 `Proprietary.PWR_MODE_00` ∉ {`02`,`04`} → "Autonomous Mode: Disabled"；否則 "starts afetr guard time N seconds"（N = 十進位） |
-| `A10F` | ULPDET_CFG | [897](../../nci_decoder/Nxp_pkg/NCI_Core.py#L897) | byte0 存入 global `ULPDET_CFG` 並查 `tbl_general_status`；byte0==`01` 時解析 byte1：b0 NFC_GPIO2_AO（0 未用 / 1 喚醒時 high）、b1=1 GPIO2_AO 跟隨外部 RF field、b2=1 GPIO3_AO 於卡片 activate 時 high |
-| `A096` / `A111` | NOTIFY_ALL_AID / NOTIFY_ALL_FID | [910](../../nci_decoder/Nxp_pkg/NCI_Core.py#L910) | b4 Action Notification、b3 Notification in Screen OFF（`tbl_general_status`） |
-| `A086` / `A087` | RF_BITRATE_LIMIT_A_CFG / _B_CFG | [916](../../nci_decoder/Nxp_pkg/NCI_Core.py#L916) | Bit Rate Cfg1 = b2/b1/b0、Bit Rate Cfg2 = b6/b5/b4（各自 `tbl_general_status`）；UICC usage = b7（`tbl_general_status`） |
-| `A11B` | MERGE_SAK | [923](../../nci_decoder/Nxp_pkg/NCI_Core.py#L923) | `01` Merge between different NFCEE requests；`02` Force clear；`03` Force merge；其他印 `RFU` |
+| `A080` | TO_RF_OFF_CFG | [428](../../nci_decoder/Nxp_pkg/NCI_Core.py#L428) | byte0..1 LE ms |
+| `A062` | SLOW_HOST_CFG | [432](../../nci_decoder/Nxp_pkg/NCI_Core.py#L432) | `00` 螢幕關閉時繼續送 RF_FIELD_INFO_NTF；`01` 螢幕關閉時停止（除非被外部 reader 成功 activate）；其他 RFU |
+| `A085` | RF_MISC_SETTINGS | [441](../../nci_decoder/Nxp_pkg/NCI_Core.py#L441) | 4B LE 組成 32-bit `b_val`（先印出）。`tbl_general_status`：b3 Uncompliant 13.56MHz readers、b4 SFGT Early Exchange、b6 PCD Block nb Check、b9 Mute To RATS with non ISO-DEP SAK、b12 Multiple Tag during collision、b13 NAK To RATS；Support/Not support：b17 Illegal Uid 0 (Yangchengtong)、b18 Non Compliant Mifare Reader、b30 Non Compliant Mifare Reader (Changchun) |
+| `A10E` | GUARD_TIMEOUT_Tx2Rx | [449](../../nci_decoder/Nxp_pkg/NCI_Core.py#L449) | 3 個 2B LE 值 × 8/13.56 μs：FDT 14443-A activ (Tx→Rx)、FDT Mifare trans (Rx→Tx)、FDT Mifare trans (Tx→Rx) |
+| `A095` | NDEF_NFCEE | [453](../../nci_decoder/Nxp_pkg/NCI_Core.py#L453) | byte0：b0 NDEF NFCEE、b2 FID E108、b3 E107、b4 E106、b5 E105、b6 E104 write from RF IF、b7 Additional proprietary TLV（皆 `tbl_general_status`） |
+| `A110` | NDEF_NFCEE_CFG2 | [458](../../nci_decoder/Nxp_pkg/NCI_Core.py#L458) | byte0：b2 FID E108、b3 E107、b4 E106、b5 E105、b6 E104 write from Host IF |
+| `A10B` | AUTONOMOUS_START_TIMEOUT | [463](../../nci_decoder/Nxp_pkg/NCI_Core.py#L463) | value==`00` 且 `Proprietary.PWR_MODE_00` ∉ {`02`,`04`} → "Autonomous Mode: Disabled"；否則 "starts afetr guard time N seconds"（N = 十進位） |
+| `A10F` | ULPDET_CFG | [469](../../nci_decoder/Nxp_pkg/NCI_Core.py#L469) | byte0 存入 global `ULPDET_CFG` 並查 `tbl_general_status`；byte0==`01` 時解析 byte1：b0 NFC_GPIO2_AO（0 未用 / 1 喚醒時 high）、b1=1 GPIO2_AO 跟隨外部 RF field、b2=1 GPIO3_AO 於卡片 activate 時 high |
+| `A096` / `A111` | NOTIFY_ALL_AID / NOTIFY_ALL_FID | [482](../../nci_decoder/Nxp_pkg/NCI_Core.py#L482) | b4 Action Notification、b3 Notification in Screen OFF（`tbl_general_status`） |
+| `A086` / `A087` | RF_BITRATE_LIMIT_A_CFG / _B_CFG | [485](../../nci_decoder/Nxp_pkg/NCI_Core.py#L485) | Bit Rate Cfg1 = b2/b1/b0、Bit Rate Cfg2 = b6/b5/b4（各自 `tbl_general_status`）；UICC usage = b7（`tbl_general_status`） |
+| `A11B` | MERGE_SAK | [491](../../nci_decoder/Nxp_pkg/NCI_Core.py#L491) | `01` Merge between different NFCEE requests；`02` Force clear；`03` Force merge；其他印 `RFU` |
 | `A136` | AUTOMATIC_CARD_SELECTION | — | 無專屬分支，印 raw |
-| `A155` | RSSI_CONTINUOUS_NTF | [931](../../nci_decoder/Nxp_pkg/NCI_Core.py#L931) | byte0 `tbl_general_status`（標籤 "Byte"）；byte1 × 10 ms NTF 間隔 |
+| `A155` | RSSI_CONTINUOUS_NTF | [498](../../nci_decoder/Nxp_pkg/NCI_Core.py#L498) | byte0 `tbl_general_status`（標籤 "Byte"）；byte1 × 10 ms NTF 間隔 |
 | `A158` | NFCLD_THRESHOLD_FIELD_DETECT | — | 無專屬分支，印 raw |
 
 ### Table 100. SWP configuration parameters
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A0C0` / `A0D1` | SWP_BITRATE_UICC1 / UICC2 | [937](../../nci_decoder/Nxp_pkg/NCI_Core.py#L937) | `01` 200、`02` 416.7、`03` 833.3、`04` 910、`05` 1000、`06` 1250、`07` 1667 kb/s，其他 RFU |
-| `A0CB` / `A0D3` | SWP_TS1_HIGHV_UICC1 / UICC2 | [945](../../nci_decoder/Nxp_pkg/NCI_Core.py#L945) | 4B LE / 45 / 1000 ms（SIMVCC HIGH → NFC_SIM_SWIO1 HIGH timeout；浮點數未格式化） |
-| `A0EC` / `A0D4` | SWP_UICC1_IF_EN_CFG / UICC2 | [950](../../nci_decoder/Nxp_pkg/NCI_Core.py#L950) | 整個 value 查 `tbl_general_status`，印 "UICC1/UICC2 IF" |
-| `A0F1` / `A0F8` | SWP_UICC1/2_SPECIAL_PWR_MODE_CFG | [955](../../nci_decoder/Nxp_pkg/NCI_Core.py#L955) | `00` Low、`01` Full，其他 RFU |
-| `A0C5` | SWP_UICC1_ACT_RSET_WAIT | [961](../../nci_decoder/Nxp_pkg/NCI_Core.py#L961) | 十進位 × 128 μs |
-| `A11C` | SWP_EXT_RESUME | [965](../../nci_decoder/Nxp_pkg/NCI_Core.py#L965) | b0 UICC1、b1 UICC2（0 不用 extended resume / 1 可用） |
+| `A0C0` / `A0D1` | SWP_BITRATE_UICC1 / UICC2 | [503](../../nci_decoder/Nxp_pkg/NCI_Core.py#L503) | `01` 200、`02` 416.7、`03` 833.3、`04` 910、`05` 1000、`06` 1250、`07` 1667 kb/s，其他 RFU |
+| `A0CB` / `A0D3` | SWP_TS1_HIGHV_UICC1 / UICC2 | [510](../../nci_decoder/Nxp_pkg/NCI_Core.py#L510) | 4B LE / 45 / 1000 ms（SIMVCC HIGH → NFC_SIM_SWIO1 HIGH timeout；浮點數未格式化） |
+| `A0EC` / `A0D4` | SWP_UICC1_IF_EN_CFG / UICC2 | [513](../../nci_decoder/Nxp_pkg/NCI_Core.py#L513) | 整個 value 查 `tbl_general_status`，印 "UICC1/UICC2 IF" |
+| `A0F1` / `A0F8` | SWP_UICC1/2_SPECIAL_PWR_MODE_CFG | [516](../../nci_decoder/Nxp_pkg/NCI_Core.py#L516) | `00` Low、`01` Full，其他 RFU |
+| `A0C5` | SWP_UICC1_ACT_RSET_WAIT | [519](../../nci_decoder/Nxp_pkg/NCI_Core.py#L519) | 十進位 × 128 μs |
+| `A11C` | SWP_EXT_RESUME | [522](../../nci_decoder/Nxp_pkg/NCI_Core.py#L522) | b0 UICC1、b1 UICC2（0 不用 extended resume / 1 可用） |
 
 ### Table 101. Mailbox configuration parameters
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A0B8` | SE_APDU_LOGGING_EN_CFG | [973](../../nci_decoder/Nxp_pkg/NCI_Core.py#L973) | b0 APDU Logging（`tbl_general_status`）；b2 APDU Logging during Mifare CLT（`tbl_general_status_n`，0=Enabled） |
-| `A0ED` | NFCEE_eSE_IF_EN_CFG | [979](../../nci_decoder/Nxp_pkg/NCI_Core.py#L979) | `00` → "NFCEE_eSE IF: Disabled"；`01` NFCEE_eSE、`02` NFCEE_eUICC、`03` NFCEE_eSE and NFCEE_eUICC → "<名稱> IF: Enabled"；其他 "RFU IF: Enabled" |
-| `A0F9` | SE_COLD_RESET_NTF | [987](../../nci_decoder/Nxp_pkg/NCI_Core.py#L987) | 整個 value 查 `tbl_general_status`（經 NFC_GPIO0 送 eSE cold reset NTF） |
-| `A08A` | SE_POWER_ON_TO_WAKE_UP_GUARD_TIME | [991](../../nci_decoder/Nxp_pkg/NCI_Core.py#L991) | 2B LE µs |
-| `A08C` | SE_POWER_OFF_TO_SW_RESET_DELAY_TIME | [995](../../nci_decoder/Nxp_pkg/NCI_Core.py#L995) | 2B LE µs |
-| `A08D` | WAKE_UP_SE_TO_ACT_FRAME_DELAY_TIME | [999](../../nci_decoder/Nxp_pkg/NCI_Core.py#L999) | 2B LE µs |
-| `A089` | ACT_RESPONSE_GUARD_TIME | [1003](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1003) | 2B LE ms |
-| `A08B` / `A082` | CLT_F_TIMEOUT / CLT_A_TIMEOUT | [1007](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1007) | 2B LE ms |
-| `A094` | SE_TEMP_ERROR_DELAY_TIME | [1011](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1011) | 依 NXP UM：1 octet；Bit[0:3] 為 timeout 值，Bit[7] = 1 表示單位為秒（印 "s"，否則 "(No unit defined)"），Bit[4:6] 為 RFU 不計入（例：`85` → 5 s、`95` → 5 s、`05` → 5 (No unit defined)）；Len > 1 時只解第 1 octet 並加印 `Warning: Len N, expected 1 (raw ...)` |
-| `A084` | VBAT_THRESHOLD_PHONE_OFF | [1023](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1023) | 2B LE mV |
+| `A0B8` | SE_APDU_LOGGING_EN_CFG | [529](../../nci_decoder/Nxp_pkg/NCI_Core.py#L529) | b0 APDU Logging（`tbl_general_status`）；b2 APDU Logging during Mifare CLT（`tbl_general_status_n`，0=Enabled） |
+| `A0ED` | NFCEE_eSE_IF_EN_CFG | [533](../../nci_decoder/Nxp_pkg/NCI_Core.py#L533) | `00` → "NFCEE_eSE IF: Disabled"；`01` NFCEE_eSE、`02` NFCEE_eUICC、`03` NFCEE_eSE and NFCEE_eUICC → "<名稱> IF: Enabled"；其他 "RFU IF: Enabled" |
+| `A0F9` | SE_COLD_RESET_NTF | [540](../../nci_decoder/Nxp_pkg/NCI_Core.py#L540) | 整個 value 查 `tbl_general_status`（經 NFC_GPIO0 送 eSE cold reset NTF） |
+| `A08A` | SE_POWER_ON_TO_WAKE_UP_GUARD_TIME | [543](../../nci_decoder/Nxp_pkg/NCI_Core.py#L543) | 2B LE µs |
+| `A08C` | SE_POWER_OFF_TO_SW_RESET_DELAY_TIME | [546](../../nci_decoder/Nxp_pkg/NCI_Core.py#L546) | 2B LE µs |
+| `A08D` | WAKE_UP_SE_TO_ACT_FRAME_DELAY_TIME | [549](../../nci_decoder/Nxp_pkg/NCI_Core.py#L549) | 2B LE µs |
+| `A089` | ACT_RESPONSE_GUARD_TIME | [552](../../nci_decoder/Nxp_pkg/NCI_Core.py#L552) | 2B LE ms |
+| `A08B` / `A082` | CLT_F_TIMEOUT / CLT_A_TIMEOUT | [555](../../nci_decoder/Nxp_pkg/NCI_Core.py#L555) | 2B LE ms |
+| `A094` | SE_TEMP_ERROR_DELAY_TIME | [558](../../nci_decoder/Nxp_pkg/NCI_Core.py#L558) | 依 NXP UM：1 octet；Bit[0:3] 為 timeout 值，Bit[7] = 1 表示單位為秒（印 "s"，否則 "(No unit defined)"），Bit[4:6] 為 RFU 不計入（例：`85` → 5 s、`95` → 5 s、`05` → 5 (No unit defined)）；Len > 1 時只解第 1 octet 並加印 `Warning: Len N, expected 1 (raw ...)` |
+| `A084` | VBAT_THRESHOLD_PHONE_OFF | [565](../../nci_decoder/Nxp_pkg/NCI_Core.py#L565) | 2B LE mV |
 
 ### Table 102. HCI configuration parameters
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
 | `A0EA` / `A01E` / `A0EB` | UICC1_SESSIONID / UICC2_SESSIONID / eSE_SESSIONID | — | 無專屬分支，印 raw |
-| `A0EF` / `A0E8` / `A0F0` | RF_PARAM_CE_UICC1 / UICC2 / eSE | [1028](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1028) | 依序解析（見下方子表） |
-| `A11A` | PHONEOFF_TECH_CFG | [1099](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1099) | b0 CE A、b1 CE B、b2 CE F（`tbl_general_status_n`，0=Enabled） |
-| `A022` / `A023` / `A024` / `A025` / `A0E9` / `A012` | HCI pipe status（eSE Connectivity / eSE APDU / UICC1 Connectivity / UICC1 APDU / UICC2 Connectivity / eUICC APDU） | [1106](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1106) | `00` Deleted、`01` Closed、`02` Open，其他 RFU |
+| `A0EF` / `A0E8` / `A0F0` | RF_PARAM_CE_UICC1 / UICC2 / eSE | [569](../../nci_decoder/Nxp_pkg/NCI_Core.py#L569) | 依序解析（見下方子表） |
+| `A11A` | PHONEOFF_TECH_CFG | [595](../../nci_decoder/Nxp_pkg/NCI_Core.py#L595) | b0 CE A、b1 CE B、b2 CE F（`tbl_general_status_n`，0=Enabled） |
+| `A022` / `A023` / `A024` / `A025` / `A0E9` / `A012` | HCI pipe status（eSE Connectivity / eSE APDU / UICC1 Connectivity / UICC1 APDU / UICC2 Connectivity / eUICC APDU） | [598](../../nci_decoder/Nxp_pkg/NCI_Core.py#L598) | `00` Deleted、`01` Closed、`02` Open，其他 RFU |
 
 `A0EF` / `A0E8` / `A0F0` RF_PARAM_CE_* 子結構：
 
@@ -867,16 +867,16 @@ NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A017` | RF_CUST_PHAS E_COMPENSATI ON（表內名稱含空白） | [1125](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1125) | 2B LE（base 16）signed × 0.25 °，印 `* Phase: <deg> °`（例：`FC FF` → -1.0 °；不印 `* Val:` 行） |
-| `A068` | RF_LPCD_CFG | [1134](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1134) | 跳過 byte0–8；byte9 b7 LPCD Enable（Mode 字串 = byte9..10 hex）；Disabled → "LPCD: Disabled (mode)"。Enabled：byte9 b5 與 b3 皆 1 → "with retry poll"；byte10 b4=1 → "Advanced"；byte11 `00` → "LPCD"，否則 "Hybrid LPCD" + Fall-back Counter = byte11；byte12..13 LE Threshold coarse；跳過 byte14–35；byte36..37 LE × 2.63 ms LPCD Period |
+| `A017` | RF_CUST_PHAS E_COMPENSATI ON（表內名稱含空白） | [617](../../nci_decoder/Nxp_pkg/NCI_Core.py#L617) | 2B LE（base 16）signed × 0.25 °，印 `* Phase: <deg> °`（例：`FC FF` → -1.0 °；不印 `* Val:` 行） |
+| `A068` | RF_LPCD_CFG | [620](../../nci_decoder/Nxp_pkg/NCI_Core.py#L620) | 跳過 byte0–8；byte9 b7 LPCD Enable（Mode 字串 = byte9..10 hex）；Disabled → "LPCD: Disabled (mode)"。Enabled：byte9 b5 與 b3 皆 1 → "with retry poll"；byte10 b4=1 → "Advanced"；byte11 `00` → "LPCD"，否則 "Hybrid LPCD" + Fall-back Counter = byte11；byte12..13 LE Threshold coarse；跳過 byte14–35；byte36..37 LE × 2.63 ms LPCD Period |
 | `A149` | RF_ADV_LPCD_CFG | — | 無專屬分支，印 raw |
-| `A034` | RF_DLMA_CFG | [1176](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1176) | 跳過 byte0–3；byte4 APC_ID_REF_AB、byte5 NB_ENTRIES_AB；byte6–101 固定 24 筆 × 4B（每筆印前 2B LE）Type A&B RSSI threshold；byte102 APC_ID_REF_F、byte103 NB_ENTRIES_F；byte104–199 24 筆 Type F RSSI threshold（共 200B） |
-| `A10A` | RF_DLMA_CLOCK_LESS_CEF_CFG | [1194](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1194) | byte0 APC_ID_REF_F、byte1 NB_ENTRIES_F；byte2–97 24 筆 × 4B（前 2B LE）Type F RSSI threshold |
-| `A00B` | RF_DPC_CFG | [1204](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1204) | byte0 bConfig：b0 DPC in Reader、b3 Overcurrent prevention（`_n` 反相）、b4 GPADC threshold detection、b5 Periodic Timer；byte1..2 LE Target Current mA；byte3 Hysteresis mA；跳過 byte4–5；之後 37 筆 × 4B DPC entry（第 i 筆 VDDPA = 1.5 + 0.05·i V）：byte0 Target I reduction mA、byte1 signed MAL change、ASK100 rise/fall = byte2 高/低 nibble、ASK10 rise/fall = byte3 高/低 nibble（皆 4-bit signed） |
-| `A00D` | RF_TRANSITION_CFG | [1242](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1242) | byte0 Transition ID（[`tbl_rf_trans_id`](Tables.md#tbl_rf_trans_id)）；byte1 CLIF register offset（[`tbl_register`](Tables.md#tbl_register)）；其後為 register value：任意長度，以 LE 組成 bit 字串（`Register Val` 行印實際位數），拆 bit field 時補零擴成 32-bit。依 register offset 再拆 bit field（見下方子表） |
-| `A09E` | RX_CTRL_CFG | [1290](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1290) | byte0 Config：b2 Rx improvements for GreenCar、b3 Clock-less CeB field strength RSSI conversion；byte1..2 LE / 2048 mV Ref Interpolated RSSI @ 8 A/m；byte3..4 LE LPDET mA/m；byte5..6 LE NFCLD ON mA/m；byte7 NFCLD ON/OFF ratio %；byte8..9 LE Green Car threshold mA/m；byte10..11 LE Clock-less CeB mA/m |
-| `A17E` | ADVANCED_HYBRID_LPCD_CFG | [1319](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1319) | 16-bit 字串 = byte0 bits + byte1 bits（byte0 在前）。byte1 b0 POLL_TYPE_A、b1 POLL_TYPE_B、b2 POLL_TYPE_F、b3 POLL_TYPE_V；byte0 b7 Advanced Hybrid LPCD |
-| `A12E` | FDT_CFG | [1329](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1329) | byte0 Tx BitPhase Ext Clock、byte1 Tx BitPhase Clock-less、byte2 Tx BitPhase Bpsk Delay（hex），附 "+1 = +1/13.56MHz" 說明 |
+| `A034` | RF_DLMA_CFG | [643](../../nci_decoder/Nxp_pkg/NCI_Core.py#L643) | 跳過 byte0–3；byte4 APC_ID_REF_AB、byte5 NB_ENTRIES_AB；byte6–101 固定 24 筆 × 4B（每筆印前 2B LE）Type A&B RSSI threshold；byte102 APC_ID_REF_F、byte103 NB_ENTRIES_F；byte104–199 24 筆 Type F RSSI threshold（共 200B） |
+| `A10A` | RF_DLMA_CLOCK_LESS_CEF_CFG | [656](../../nci_decoder/Nxp_pkg/NCI_Core.py#L656) | byte0 APC_ID_REF_F、byte1 NB_ENTRIES_F；byte2–97 24 筆 × 4B（前 2B LE）Type F RSSI threshold |
+| `A00B` | RF_DPC_CFG | [663](../../nci_decoder/Nxp_pkg/NCI_Core.py#L663) | byte0 bConfig：b0 DPC in Reader、b3 Overcurrent prevention（`_n` 反相）、b4 GPADC threshold detection、b5 Periodic Timer；byte1..2 LE Target Current mA；byte3 Hysteresis mA；跳過 byte4–5；之後 37 筆 × 4B DPC entry（第 i 筆 VDDPA = 1.5 + 0.05·i V）：byte0 Target I reduction mA、byte1 signed MAL change、ASK100 rise/fall = byte2 高/低 nibble、ASK10 rise/fall = byte3 高/低 nibble（皆 4-bit signed） |
+| `A00D` | RF_TRANSITION_CFG | [695](../../nci_decoder/Nxp_pkg/NCI_Core.py#L695) | byte0 Transition ID（[`tbl_rf_trans_id`](Tables.md#tbl_rf_trans_id)）；byte1 CLIF register offset（[`tbl_register`](Tables.md#tbl_register)）；其後為 register value：任意長度，以 LE 組成 bit 字串（`Register Val` 行印實際位數），拆 bit field 時補零擴成 32-bit。依 register offset 再拆 bit field（見下方子表） |
+| `A09E` | RX_CTRL_CFG | [739](../../nci_decoder/Nxp_pkg/NCI_Core.py#L739) | byte0 Config：b2 Rx improvements for GreenCar、b3 Clock-less CeB field strength RSSI conversion；byte1..2 LE / 2048 mV Ref Interpolated RSSI @ 8 A/m；byte3..4 LE LPDET mA/m；byte5..6 LE NFCLD ON mA/m；byte7 NFCLD ON/OFF ratio %；byte8..9 LE Green Car threshold mA/m；byte10..11 LE Clock-less CeB mA/m |
+| `A17E` | ADVANCED_HYBRID_LPCD_CFG | [754](../../nci_decoder/Nxp_pkg/NCI_Core.py#L754) | 16-bit 字串 = byte0 bits + byte1 bits（byte0 在前）。byte1 b0 POLL_TYPE_A、b1 POLL_TYPE_B、b2 POLL_TYPE_F、b3 POLL_TYPE_V；byte0 b7 Advanced Hybrid LPCD |
+| `A12E` | FDT_CFG | [760](../../nci_decoder/Nxp_pkg/NCI_Core.py#L760) | byte0 Tx BitPhase Ext Clock、byte1 Tx BitPhase Clock-less、byte2 Tx BitPhase Bpsk Delay（hex），附 "+1 = +1/13.56MHz" 說明 |
 
 `A00D` RF_TRANSITION_CFG register bit field（補零成 32-bit 字串，index `i` ↔ bit `31-i`）：
 
@@ -899,15 +899,15 @@ NXP 保留一份 forum `VALUE_OF_CFG_PARA`（forum [`NCI_Core.py:657`](../../nci
 
 | Tag | 名稱 | 行 | Value 解析方式 |
 |---|---|---|---|
-| `A06A` | RF_CLK_PLL_DPLL3 | [1338](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1338) | 8 個 2B LE 值 / 4 → 度：Sys/Xtal clk 的 RF ON、A、B、F；Clock-less 的 RF ON、A、B、F（共 16B） |
-| `A0A4` | HFatt. Phase Correction | [1355](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1355) | 跳過 byte0–4；64 筆 × 2B LE × 0.125（HFatt_code 0–63） |
+| `A06A` | RF_CLK_PLL_DPLL3 | [768](../../nci_decoder/Nxp_pkg/NCI_Core.py#L768) | 8 個 2B LE 值 / 4 → 度：Sys/Xtal clk 的 RF ON、A、B、F；Clock-less 的 RF ON、A、B、F（共 16B） |
+| `A0A4` | HFatt. Phase Correction | [774](../../nci_decoder/Nxp_pkg/NCI_Core.py#L774) | 跳過 byte0–4；64 筆 × 2B LE × 0.125（HFatt_code 0–63） |
 | `A0A5` | HF attenuator phase correction | — | 無專屬分支，印 raw |
-| `A0AF` | DLMA_CTRL | [1364](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1364) | cfg_ab = byte0、cfg_f = byte4、Ref VDDPA AB = byte3、Ref VDDPA F = byte7（皆 1.5 + 0.05·x V；value 不足 8B 時只印 AB）。cfg_ab 與 cfg_f 的低 nibble 皆為 0 → "DLMA: Disabled" + Ref VDDPA AB/F；否則 "DLMA: Enable" + 兩組 b0 APC TX、b1 BPSK (m3)、b2 Single Driver (m1)、b3 APC Arbitrary Phase；最後一律印 b4 APC uses RSSI（0 Raw / 1 Interpolated） |
-| `A0A7` | RM_GLOBAL_TX_SHAPING | [1394](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1394) | byte4/5/6 低 5 bits → GSN_MOD_RM / GSN_CW_RM / GSP_RM；byte8 TX_SS_TARGET_SCALE；byte9 × 9 ° TX_PH_SHIFT_DIV10；byte10 × 0.9 ° TX_PH_SHIFT_MOD10 |
-| `A0A8` | RM_TECHNO_TX_SHAPING | [1403](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1403) | 64B 分段：Type A byte0–15、Type B 16–31、Type F 32–39、Type V 40–63。每段內 4B 一組，組內 byte2 = Time const cfg（falling/rising edge）、byte0 = RESIDUAL carrier（Type B/F 與 V10_xx 才印）。A：A106/A212/A424/A848；B：B106/B212/B424/B848；F：F212/F424；V：V100_26、V10_26、V100_53、V10_53、V100_106、V100_212 |
-| `A098` | MEASURED_LMA_RSSI | [1438](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1438) | byte0 Measured LMA phone ON mV；byte1..2 LE Measured RSSI；byte3 Bit[4:7]（高 nibble，依 NXP UM）Ref field strength A/m；byte4 Ref VDDPA DLMA OFF（1.5 + 0.05·x V）；byte5/6/7 Measured LMA Type A/B/F clock-less mV |
-| `A0AB` | RSSI_GAIN | [1448](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1448) | 跳過 byte0–1；64 筆 × 2B LE（HFatt code 0–63） |
-| `A0A9` | DLMA_TX | [1454](../../nci_decoder/Nxp_pkg/NCI_Core.py#L1454) | 每 3B 一筆（筆數 = Len/3），與前一筆完全相同則略過不印。byte0 b5–0 ID、b6 Mode 3、b7 → DriNum = 2 − b7；byte1 VDDPA = 1.5 + 0.05·x V；byte2 TxScaling；Equiv TX (Vpp) = VDDPA × TxScaling/255 × DriNum × (1 + Mode3) |
+| `A0AF` | DLMA_CTRL | [782](../../nci_decoder/Nxp_pkg/NCI_Core.py#L782) | cfg_ab = byte0、cfg_f = byte4、Ref VDDPA AB = byte3、Ref VDDPA F = byte7（皆 1.5 + 0.05·x V；value 不足 8B 時只印 AB）。cfg_ab 與 cfg_f 的低 nibble 皆為 0 → "DLMA: Disabled" + Ref VDDPA AB/F；否則 "DLMA: Enable" + 兩組 b0 APC TX、b1 BPSK (m3)、b2 Single Driver (m1)、b3 APC Arbitrary Phase；最後一律印 b4 APC uses RSSI（0 Raw / 1 Interpolated） |
+| `A0A7` | RM_GLOBAL_TX_SHAPING | [807](../../nci_decoder/Nxp_pkg/NCI_Core.py#L807) | byte4/5/6 低 5 bits → GSN_MOD_RM / GSN_CW_RM / GSP_RM；byte8 TX_SS_TARGET_SCALE；byte9 × 9 ° TX_PH_SHIFT_DIV10；byte10 × 0.9 ° TX_PH_SHIFT_MOD10 |
+| `A0A8` | RM_TECHNO_TX_SHAPING | [815](../../nci_decoder/Nxp_pkg/NCI_Core.py#L815) | 64B 分段：Type A byte0–15、Type B 16–31、Type F 32–39、Type V 40–63。每段內 4B 一組，組內 byte2 = Time const cfg（falling/rising edge）、byte0 = RESIDUAL carrier（Type B/F 與 V10_xx 才印）。A：A106/A212/A424/A848；B：B106/B212/B424/B848；F：F212/F424；V：V100_26、V10_26、V100_53、V10_53、V100_106、V100_212 |
+| `A098` | MEASURED_LMA_RSSI | [829](../../nci_decoder/Nxp_pkg/NCI_Core.py#L829) | byte0 Measured LMA phone ON mV；byte1..2 LE Measured RSSI；byte3 Bit[4:7]（高 nibble，依 NXP UM）Ref field strength A/m；byte4 Ref VDDPA DLMA OFF（1.5 + 0.05·x V）；byte5/6/7 Measured LMA Type A/B/F clock-less mV |
+| `A0AB` | RSSI_GAIN | [838](../../nci_decoder/Nxp_pkg/NCI_Core.py#L838) | 跳過 byte0–1；64 筆 × 2B LE（HFatt code 0–63） |
+| `A0A9` | DLMA_TX | [844](../../nci_decoder/Nxp_pkg/NCI_Core.py#L844) | 每 3B 一筆（筆數 = Len/3），與前一筆完全相同則略過不印。byte0 b5–0 ID、b6 Mode 3、b7 → DriNum = 2 − b7；byte1 VDDPA = 1.5 + 0.05·x V；byte2 TxScaling；Equiv TX (Vpp) = VDDPA × TxScaling/255 × DriNum × (1 + Mode3) |
 
 <a id="value_of_register"></a><a id="VALUE_OF_REGISTER"></a>
 ### VALUE_OF_REGISTER 實作備註

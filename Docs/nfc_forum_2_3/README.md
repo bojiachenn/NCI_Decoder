@@ -35,13 +35,13 @@ from nfc_forum_2_3_pkg import RF_Management
 RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 payload
 ```
 
-> 關於 `__pkg_import__.tbl_import` 的疑慮：2.3 套件的三個 handler 檔都在檔頭寫了 `import nfc_forum_2_3_pkg.__table__ as NFC_table`，並把每個 handler 裡的 `NFC_table = pkg_import.tbl_import(vendor, model)` **註解掉**，所以 handler 用的是 2.3 自己的表，不會解析到 2.0 的表。檔頭仍保留 `import __pkg_import__ as pkg_import`，因此 `sys.path` 一定要包含 `nci_decoder/`。本文所有範例都以上述方式實際執行，輸出照貼。範例中的 `[return x / declared y]` 是腳本另外印出的 handler 回傳值與 header 宣告長度（hex 字元數），用來模擬 `Decoder_Main` 的 `Payload error!!` 檢查，不是 handler 本身的輸出。
+> 2.3 套件的三個 handler 檔用 `fields.handler(lambda vendor, model: NFC_table)` 固定使用 2.3 自己的表，不會解析到 2.0 的表。引擎 `fields.py` 與 2.0 的 `__table__.py` 都在 `nci_decoder/` 下，因此 `sys.path` 一定要包含 `nci_decoder/`。本文所有範例都以上述方式實際執行，輸出照貼。範例中的 `[return x / declared y]` 是腳本另外印出的 handler 回傳值與 header 宣告長度（hex 字元數），用來模擬 `Decoder_Main` 的 `Payload error!!` 檢查，不是 handler 本身的輸出。
 
 ---
 
 ## 2. 與 `nfc_forum_2_0_pkg` 的差異總表
 
-比對方式：`diff -u nfc_forum_2_0_pkg/<f>.py nfc_forum_2_3_pkg/<f>.py`。
+下表的 diff 行數是 2026-12 重構前的統計，只表示差異多寡。重構後兩邊都用 `fields.py` 的引擎，2.3 仍維持自己的輸出格式。
 
 | 檔案 | diff 行數 | 摘要 |
 |---|---|---|
@@ -70,15 +70,15 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 
 | Handler | 行號 | Header |
 |---|---|---|
-| `RF_REMOVAL_DETECTION_CMD` | [L1318](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1318) | `21 12` |
-| `RF_REMOVAL_DETECTION_RSP` | [L1334](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1334) | `41 12` |
-| `RF_REMOVAL_DETECTION_NTF` | [L1349](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1349) | `61 12` |
-| `RF_WLC_STATUS_NTF` | [L1364](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1364) | `61 13` |
-| `GET_WLCP_INFO_PARAM_CMD` | [L1434](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1434) | `21 14` |
-| `GET_WLCP_INFO_PARAM_RSP` | [L1458](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1458) | `41 14` |
-| `WPT_START_CMD` | [L1500](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1500) | `21 15` |
-| `WPT_START_RSP` | [L1538](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1538) | `41 15` |
-| `WPT_START_NTF` | [L1553](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1553) | `61 15` |
+| `RF_REMOVAL_DETECTION_CMD` | [L678](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L678) | `21 12` |
+| `RF_REMOVAL_DETECTION_RSP` | [L687](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L687) | `41 12` |
+| `RF_REMOVAL_DETECTION_NTF` | [L696](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L696) | `61 12` |
+| `RF_WLC_STATUS_NTF` | [L705](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L705) | `61 13` |
+| `GET_WLCP_INFO_PARAM_CMD` | [L743](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L743) | `21 14` |
+| `GET_WLCP_INFO_PARAM_RSP` | [L756](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L756) | `41 14` |
+| `WPT_START_CMD` | [L771](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L771) | `21 15` |
+| `WPT_START_RSP` | [L784](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L784) | `41 15` |
+| `WPT_START_NTF` | [L793](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L793) | `61 15` |
 
 `NCI_Core.py`、`NFCEE_Management.py` 沒有新增函式。兩個套件的函式集合，除了上面 9 個以外完全一樣。
 
@@ -86,10 +86,10 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 
 | # | 項目 | 2.0 | 2.3 |
 |---|---|---|---|
-| C1 | 表來源 | 每個 handler 內呼叫 `NFC_table = pkg_import.tbl_import(vendor, model)` | 檔頭 `import nfc_forum_2_3_pkg.__table__ as NFC_table`，handler 內的 `tbl_import` 已註解。`vendor`/`model` 參數不影響查表 |
-| C2 | 查表輸出格式 | `print("...: "+tbl.get(v,"RFU"), "("+v+")")`：不論查得到與否都附 `(xx)` | `tbl.get(v, "RFU ("+v+")")`：查得到只印名稱，查不到印 `RFU (xx)` |
-| C3 | 重複結構間的空行 | 每筆 list 項目（`~ [xxx_i] ~`）前會 `print()` | 不印空行 |
-| C4 | range bucket | 用 `range_lookup.find_range_key(table, int)`，NFCEE ID 等會同時印精確值與 bucket 說明 | 手寫 `if/elif` 把值收斂成 `'02-0F'`/`'10-7F'`/`'80-FE'` 等 key 再查表（`5f5cb72` 之前的寫法）。檔頭沒有 `import range_lookup`（2.0 已修、2.3 未同步） |
+| C1 | 表來源 | `@handler` 依 `vendor` 取表 | `@handler` 固定用 `nfc_forum_2_3_pkg.__table__`，`vendor`/`model` 參數不影響查表。表以 `derive()` 只寫和 2.0 不同的項目 |
+| C2 | 查表輸出格式 | `r.enum()`：不論查得到與否都附 `(xx)` | `r.choice()`：查得到只印名稱，查不到印 `RFU (xx)` |
+| C3 | 重複結構間的空行 | 每筆 list 項目（`~ [xxx_i] ~`）前有空行 | 不印空行（`r.items(..., gap="")`） |
+| C4 | 範圍 key | NFCEE ID 等同時印精確值與範圍說明（`r.nfcee_id()`） | 只印其中一個名稱（`NFCEE_ID()`、`NAME_BY_RANGE()`） |
 
 ### 2.4 既有 handler 的語意差異（逐一列出）
 
@@ -99,16 +99,16 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 
 | Handler（2.3 行號） | 差異 | 2.0 文件 |
 |---|---|---|
-| `CORE_RESET_NTF` ([L36](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L36)) | NCI Version 不查 `tbl_nci_ver`，改把高/低 nibble 當 major/minor 直接印 `X.Y (xx)`，例如 `23` 印成 `2.3 (23)` | [core_reset_ntf](../nfc_forum_2_0/NCI_Core.md#core_reset_ntf) |
-| `CORE_INIT_CMD` ([L82](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L82)) | Feature Enable 後綴從 `-- RFU` 改成 `--refer to Table 9`，仍未解析 | [core_init_cmd](../nfc_forum_2_0/NCI_Core.md#core_init_cmd) |
-| `CORE_INIT_RSP` ([L99](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L99)) | **新增** NFCC Features Octet 0 bit 5「Removal Detection in Poll Mode」（Support/Not support）。Octet 標籤從 `Octet N` 改為 `octetN`。Octet 3 多印一行 `Octet_3 is reserved for proprietary capabilities`。`HCI Network Support` 文字改為 `As defined in [ETSI_102622]`。Max Routing Table Size、Max NFC-V RF Frame Size 印 `int(hex,16)`（以 big-endian 解讀 2 octets；2.0 自 2026-10 起改為 little-endian 十進位並附 raw hex）。Max Logical Connections、Max Control Packet Payload Size 等欄位不再附 `(xx)` | [core_init_rsp](../nfc_forum_2_0/NCI_Core.md#core_init_rsp) |
-| `CORE_SET_CONFIG_RSP` ([L275](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L275)) | 標籤 `Set Param ID:` 改為 `Param ID:` | [core_set_config_rsp](../nfc_forum_2_0/NCI_Core.md#core_set_config_rsp) |
-| `CORE_GET_CONFIG_CMD` ([L306](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L306)) | 標籤 `Get Param ID:` 改為 `Param ID:` | [core_get_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_get_config_cmd) |
-| `CORE_SET_CONFIG_CMD` / `CORE_GET_CONFIG_RSP` ([L235](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L235) / [L331](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L331)) | 結構相同，Val 交給 `VALUE_OF_CFG_PARA`，差異見下面 `VALUE_OF_CFG_PARA` 列；ID 查 2.3 的 `tbl_cfg_para`（新增 `69`/`6A`/`6B`/`86`） | [core_set_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd) / [core_get_config_rsp](../nfc_forum_2_0/NCI_Core.md#core_get_config_rsp) |
-| `CORE_CONN_CREATE_RSP` ([L448](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L448)) | Conn ID 輸出少了結尾 `)`，例如印成 `* Conn ID: 0 (Static: DH -- Remote NFC Endpoint`（2.0 已修、2.3 未同步） | [core_conn_create_rsp](../nfc_forum_2_0/NCI_Core.md#core_conn_create_rsp) |
-| `CORE_CONN_CREDITS_NTF` ([L514](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L514)) | 同上，Conn ID 少結尾 `)` | [core_conn_credits_ntf](../nfc_forum_2_0/NCI_Core.md#core_conn_credits_ntf) |
-| `CORE_SET_POWER_SUB_STATE_CMD` ([L583](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L583)) | 只印 `Power State: Switched On ...`，不印 2.0 額外的 `Screen:` / `Device:` 兩行 | [core_set_power_sub_state_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_power_sub_state_cmd) |
-| `VALUE_OF_CFG_PARA` ([L624](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L624)，被 SET/GET_CONFIG 呼叫) | **新增參數**：`69` WLC-P_CAP_POWER_CLASS（印 8-bit 二進位 + hex）、`6A` TOT_POWER_STEPS（印 `N step (xx)`）、`6B` WLC_AUTO_CAPABILITIES（印 `N step (xx)`，再依 bit4..bit0 逐行列出支援 T5T/T4BT/T4AT/T3T/T2T 的 WLC 協定）、`86` RF_WLC_STATUS_CONFIG（`00` 不允許 / `01` 允許 NFCC 送 RF_WLC_STATUS_NTF，其他印 `0x02-0x7F RFU, 0x80-0xFF Proprietary`）。<br>**既有參數差異**：`00` TOTAL_DURATION 用 `int(val,16)`（big-endian），2.0 先 byte-swap 成 little-endian 再轉，並附 hex；`53` LF_T3T_FLAGS 的 bit 串接順序是 `oct1_r + oct0_r`，2.0 是 `oct0_r + oct1_r`，兩版對 IDENTIFIERS_1..16 的 Enabled 判讀相反；`31` LA_PLATFORM_CONFIG 的說明文字誤寫成 `Bit Frame SDD value ...`；`2A`/`62` 不印 LR 位元值；`08`/`11`/`19` BAIL_OUT、`28` PN_NFC_DEP_PSL、`03` POWER_STATE、`80`/`81`/`82` 改用規範原文式的長句描述 | [core_set_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd) |
+| `CORE_RESET_NTF` ([L26](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L26)) | NCI Version 不查 `tbl_nci_ver`，改把高/低 nibble 當 major/minor 直接印 `X.Y (xx)`，例如 `23` 印成 `2.3 (23)` | [core_reset_ntf](../nfc_forum_2_0/NCI_Core.md#core_reset_ntf) |
+| `CORE_INIT_CMD` ([L46](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L46)) | Feature Enable 後綴從 `-- RFU` 改成 `--refer to Table 9`，仍未解析 | [core_init_cmd](../nfc_forum_2_0/NCI_Core.md#core_init_cmd) |
+| `CORE_INIT_RSP` ([L55](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L55)) | **新增** NFCC Features Octet 0 bit 5「Removal Detection in Poll Mode」（Support/Not support）。Octet 標籤從 `Octet N` 改為 `octetN`。Octet 3 多印一行 `Octet_3 is reserved for proprietary capabilities`。`HCI Network Support` 文字改為 `As defined in [ETSI_102622]`。Max Routing Table Size、Max NFC-V RF Frame Size 印 `int(hex,16)`（以 big-endian 解讀 2 octets；2.0 自 2026-10 起改為 little-endian 十進位並附 raw hex）。Max Logical Connections、Max Control Packet Payload Size 等欄位不再附 `(xx)` | [core_init_rsp](../nfc_forum_2_0/NCI_Core.md#core_init_rsp) |
+| `CORE_SET_CONFIG_RSP` ([L137](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L137)) | 標籤 `Set Param ID:` 改為 `Param ID:` | [core_set_config_rsp](../nfc_forum_2_0/NCI_Core.md#core_set_config_rsp) |
+| `CORE_GET_CONFIG_CMD` ([L153](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L153)) | 標籤 `Get Param ID:` 改為 `Param ID:` | [core_get_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_get_config_cmd) |
+| `CORE_SET_CONFIG_CMD` / `CORE_GET_CONFIG_RSP` ([L124](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L124) / [L166](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L166)) | 結構相同，Val 交給 `VALUE_OF_CFG_PARA`，差異見下面 `VALUE_OF_CFG_PARA` 列；ID 查 2.3 的 `tbl_cfg_para`（新增 `69`/`6A`/`6B`/`86`） | [core_set_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd) / [core_get_config_rsp](../nfc_forum_2_0/NCI_Core.md#core_get_config_rsp) |
+| `CORE_CONN_CREATE_RSP` ([L220](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L220)) | Conn ID 輸出少了結尾 `)`，例如印成 `* Conn ID: 0 (Static: DH -- Remote NFC Endpoint`（2.0 已修、2.3 未同步） | [core_conn_create_rsp](../nfc_forum_2_0/NCI_Core.md#core_conn_create_rsp) |
+| `CORE_CONN_CREDITS_NTF` ([L254](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L254)) | 同上，Conn ID 少結尾 `)` | [core_conn_credits_ntf](../nfc_forum_2_0/NCI_Core.md#core_conn_credits_ntf) |
+| `CORE_SET_POWER_SUB_STATE_CMD` ([L288](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L288)) | 只印 `Power State: Switched On ...`，不印 2.0 額外的 `Screen:` / `Device:` 兩行 | [core_set_power_sub_state_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_power_sub_state_cmd) |
+| `VALUE_OF_CFG_PARA` ([L328](../../nci_decoder/nfc_forum_2_3_pkg/NCI_Core.py#L328)，被 SET/GET_CONFIG 呼叫) | **新增參數**：`69` WLC-P_CAP_POWER_CLASS（印 8-bit 二進位 + hex）、`6A` TOT_POWER_STEPS（印 `N step (xx)`）、`6B` WLC_AUTO_CAPABILITIES（印 `N step (xx)`，再依 bit4..bit0 逐行列出支援 T5T/T4BT/T4AT/T3T/T2T 的 WLC 協定）、`86` RF_WLC_STATUS_CONFIG（`00` 不允許 / `01` 允許 NFCC 送 RF_WLC_STATUS_NTF，其他印 `0x02-0x7F RFU, 0x80-0xFF Proprietary`）。<br>**既有參數差異**：`00` TOTAL_DURATION 用 `int(val,16)`（big-endian），2.0 先 byte-swap 成 little-endian 再轉，並附 hex；`53` LF_T3T_FLAGS 的 bit 串接順序是 `oct1_r + oct0_r`，2.0 是 `oct0_r + oct1_r`，兩版對 IDENTIFIERS_1..16 的 Enabled 判讀相反；`31` LA_PLATFORM_CONFIG 的說明文字誤寫成 `Bit Frame SDD value ...`；`2A`/`62` 不印 LR 位元值；`08`/`11`/`19` BAIL_OUT、`28` PN_NFC_DEP_PSL、`03` POWER_STATE、`80`/`81`/`82` 改用規範原文式的長句描述 | [core_set_config_cmd](../nfc_forum_2_0/NCI_Core.md#core_set_config_cmd) |
 
 `CORE_RESET_CMD/RSP`、`CORE_CONN_CREATE_CMD`、`CORE_CONN_CLOSE_CMD/RSP`、`CORE_GENERIC_ERROR_NTF`、`CORE_INTERFACE_ERROR_NTF`、`CORE_SET_POWER_SUB_STATE_RSP` 只有 C1–C3 的差異。
 
@@ -116,12 +116,12 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 
 | Handler（2.3 行號） | 差異 | 2.0 文件 |
 |---|---|---|
-| `LISTEN_MODE_ROUTING_INFO`（[L57](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L57)，被 `RF_SET_LISTEN_MODE_ROUTING_CMD` / `RF_GET_LISTEN_MODE_ROUTING_NTF` 呼叫） | Route 用手寫 bucket（C4），印成 `Route: xx (說明)`。Power State 欄寬 35、左對齊。**System Code-based（type 3）/ APDU Pattern-based（type 4）**：✅ 已修正（2026-10）：原本 `(x-2)/2` 是 float，會丟 `TypeError`；現改為 `(x-2)//2`，不再丟例外（`21 01 08 00 01 03 04 01 3B FE FE` 印出 `SC Route 0: FEFE`）。APDU 的 Reference data / Mask 仍只印第 1 octet、AID 仍用 `val_payload < x` 條件（2.0 已修、2.3 未同步） | [rf_set_listen_mode_routing_cmd](../nfc_forum_2_0/RF_Management.md#rf_set_listen_mode_routing_cmd) / [rf_get_listen_mode_routing_ntf](../nfc_forum_2_0/RF_Management.md#rf_get_listen_mode_routing_ntf) |
-| `RF_TECH_SPEC_PARA`（[L296](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L296)，被 `RF_DISCOVER_NTF` / `RF_INTF_ACTIVATED_NTF` 呼叫） | ✅ 已修正（2026-10）：`F_PASSIVE_LISTEN`、`ACTIVE_POLL`、`ACTIVE_LISTEN` 三個分支原本誤用未定義的 `p_payload`，會丟 `UnboundLocalError`；現已改用 `para_payload`，`61 03 06 01 03 82 01 00 02` 可正常解析。2.0 的「以宣告長度為界」解析（`_SubRaw`）、依 hex code 分支等改動 2.3 仍未同步 | [rf_discover_ntf](../nfc_forum_2_0/RF_Management.md#rf_discover_ntf) / [rf_intf_activated_ntf](../nfc_forum_2_0/RF_Management.md#rf_intf_activated_ntf) |
-| `RF_DEACTIVATE_NTF`（[L755](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L755)） | 程式碼只有 C1/C2 差異，但 2.3 `tbl_deactivate_reason` 多了 `05`–`08`，所以 `05` 會印 `RF_REMOTE_ENDPOINT_REMOVED`，不再是 `RFU` | [rf_deactivate_ntf](../nfc_forum_2_0/RF_Management.md#rf_deactivate_ntf) |
-| `RF_NFCEE_ACTION_NTF`（[L862](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L862)） | NFCEE ID、Trigger 用手寫 bucket（C4）。Trigger 只把 `10`–`7F` 收斂成 `'10-7F'`，`06`–`0F`、`80`–`FF` 查表會得到 `RFU (xx)`。✅ 已修正（2026-10）：Trigger `04` 原本以 `n/2`（float）切片會丟例外，現改為 `2*(n//2)` 個 hex 字元切出 Reference data / Mask（`61 09 07 02 04 04 00 A4 FF FF` 印 `00A4` / `FFFF`） | [rf_nfcee_action_ntf](../nfc_forum_2_0/RF_Management.md#rf_nfcee_action_ntf) |
-| `RF_NFCEE_DISCOVERY_REQ_NTF`（[L914](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L914)） | Type、NFCEE ID、RF Technology & Mode 用手寫 bucket（C4）。Mode 只收斂 `70-7F`、`F0-FF` | [rf_nfcee_discovery_req_ntf](../nfc_forum_2_0/RF_Management.md#rf_nfcee_discovery_req_ntf) |
-| `RF_SET_FORCED_NFCEE_ROUTING_CMD`（[L1254](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1254)） | ✅ 已修正（2026-10）：State = `01` 時最後一行原本寫成 `val_payload = val_payload + 2*1`，會丟 `UnboundLocalError: ... 'val_payload'`；現已改為 `p_payload`，`21 11 03 01 80 3B` 可正常解析 | [rf_set_forced_nfcee_routing_cmd](../nfc_forum_2_0/RF_Management.md#rf_set_forced_nfcee_routing_cmd) |
+| `LISTEN_MODE_ROUTING_INFO`（[L53](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L53)，被 `RF_SET_LISTEN_MODE_ROUTING_CMD` / `RF_GET_LISTEN_MODE_ROUTING_NTF` 呼叫） | Route 以範圍查表（C4），印成 `Route: xx (說明)`。Power State 欄寬 35、左對齊。**System Code-based（type 3）/ APDU Pattern-based（type 4）**：✅ 已修正（2026-10）：原本 `(x-2)/2` 是 float，會丟 `TypeError`；現改為 `(x-2)//2`，不再丟例外（`21 01 08 00 01 03 04 01 3B FE FE` 印出 `SC Route 0: FEFE`）。APDU 的 Reference data / Mask 仍只印第 1 octet、AID 仍用 `v.p < x` 條件（單位不一致，AID 不到 3 bytes 時不印）（2.0 已修、2.3 未同步） | [rf_set_listen_mode_routing_cmd](../nfc_forum_2_0/RF_Management.md#rf_set_listen_mode_routing_cmd) / [rf_get_listen_mode_routing_ntf](../nfc_forum_2_0/RF_Management.md#rf_get_listen_mode_routing_ntf) |
+| `RF_TECH_SPEC_PARA`（[L189](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L189)，被 `RF_DISCOVER_NTF` / `RF_INTF_ACTIVATED_NTF` 呼叫） | ✅ 已修正（2026-10）：`F_PASSIVE_LISTEN`、`ACTIVE_POLL`、`ACTIVE_LISTEN` 三個分支原本誤用未定義的 `p_payload`，會丟 `UnboundLocalError`；現已改用 `para_payload`，`61 03 06 01 03 82 01 00 02` 可正常解析。2.0 的「以宣告長度為界」解析（`r.sub()`）、依 hex code 分支等改動 2.3 仍未同步 | [rf_discover_ntf](../nfc_forum_2_0/RF_Management.md#rf_discover_ntf) / [rf_intf_activated_ntf](../nfc_forum_2_0/RF_Management.md#rf_intf_activated_ntf) |
+| `RF_DEACTIVATE_NTF`（[L405](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L405)） | 程式碼只有 C1/C2 差異，但 2.3 `tbl_deactivate_reason` 多了 `05`–`08`，所以 `05` 會印 `RF_REMOTE_ENDPOINT_REMOVED`，不再是 `RFU` | [rf_deactivate_ntf](../nfc_forum_2_0/RF_Management.md#rf_deactivate_ntf) |
+| `RF_NFCEE_ACTION_NTF`（[L458](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L458)） | NFCEE ID、Trigger 以範圍查表（C4）。Trigger 只把 `10`–`7F` 收斂成 `'10-7F'`，`06`–`0F`、`80`–`FF` 查表會得到 `RFU (xx)`。✅ 已修正（2026-10）：Trigger `04` 原本以 `n/2`（float）切片會丟例外，現改為 `2*(n//2)` 個 hex 字元切出 Reference data / Mask（`61 09 07 02 04 04 00 A4 FF FF` 印 `00A4` / `FFFF`） | [rf_nfcee_action_ntf](../nfc_forum_2_0/RF_Management.md#rf_nfcee_action_ntf) |
+| `RF_NFCEE_DISCOVERY_REQ_NTF`（[L486](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L486)） | Type、NFCEE ID、RF Technology & Mode 以範圍查表（C4）。Mode 只收斂 `70-7F`、`F0-FF` | [rf_nfcee_discovery_req_ntf](../nfc_forum_2_0/RF_Management.md#rf_nfcee_discovery_req_ntf) |
+| `RF_SET_FORCED_NFCEE_ROUTING_CMD`（[L653](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L653)） | ✅ 已修正（2026-10）：State = `01` 時最後一行原本寫成 `val_payload = val_payload + 2*1`，會丟 `UnboundLocalError: ... 'val_payload'`；現已改為 `p_payload`，`21 11 03 01 80 3B` 可正常解析 | [rf_set_forced_nfcee_routing_cmd](../nfc_forum_2_0/RF_Management.md#rf_set_forced_nfcee_routing_cmd) |
 
 其餘 RF handler（`RF_DISCOVER_MAP_CMD/RSP`、`RF_SET/GET_LISTEN_MODE_ROUTING_RSP`、`RF_GET_LISTEN_MODE_ROUTING_CMD`、`RF_DISCOVER_CMD/RSP`、`RF_DISCOVER_SELECT_CMD/RSP`、`RF_DEACTIVATE_CMD/RSP`、`RF_FIELD_INFO_NTF`、`RF_T3T_POLLING_*`、`RF_PARAMETER_UPDATE_CMD/RSP`、`RF_INTF_EXT_*`、`RF_EXT_AGG_ABORT_*`、`RF_NDEF_ABORT_*`、`RF_ISO_DEP_NAK_PRESENCE_*`、`RF_SET_FORCED_NFCEE_ROUTING_RSP`）只有 C1–C3 差異。`RF_DISCOVER_SELECT_CMD` 的 RF Interface 查不到時會印 `RFU (<RF Protocol 值>)`（誤用 `rf_proto`），2.3 仍有此錯誤（2.0 已於 2026-10 修正為印 `rf_if`）。
 
@@ -129,10 +129,10 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 
 | Handler（2.3 行號） | 差異 | 2.0 文件 |
 |---|---|---|
-| `NFCEE_DISCOVER_NTF`（[L40](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L40)） | NFCEE ID、TLV Type 用手寫 bucket（C4）。Supported NFCEE Protocols 先印原始 hex，再逐行印 `Protocol i:`（2.0 印在同一行，用逗號分隔）。TLV `04` 的 **NDEF max size 只印原始 4 octets hex**（2.0 會 byte-swap 轉成 little-endian 十進位 `N Bytes`）。NDEF-NFCEE characteristics 改用長句。NFCEE Power Supply 文字：`00` = `NFCC no control`，`01` = `NFCC control`（2.0 是較完整的 UICC/eSE 說明） | [nfcee_discover_ntf](../nfc_forum_2_0/NFCEE_Management.md#nfcee_discover_ntf) |
-| `NFCEE_MODE_SET_CMD`（[L155](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L155)） | NFCEE ID 手寫 bucket（C4） | [nfcee_mode_set_cmd](../nfc_forum_2_0/NFCEE_Management.md#nfcee_mode_set_cmd) |
-| `NFCEE_STATUS_NTF`（[L220](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L220)） | NFCEE ID 手寫 bucket（C4） | [nfcee_status_ntf](../nfc_forum_2_0/NFCEE_Management.md#nfcee_status_ntf) |
-| `NFCEE_POWER_AND_LINK_CNTRL_CMD`（[L248](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L248)） | NFCEE ID 手寫 bucket（C4） | [nfcee_power_and_link_cntrl_cmd](../nfc_forum_2_0/NFCEE_Management.md#nfcee_power_and_link_cntrl_cmd) |
+| `NFCEE_DISCOVER_NTF`（[L35](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L35)） | NFCEE ID、TLV Type 以範圍查表（C4）。Supported NFCEE Protocols 先印原始 hex，再逐行印 `Protocol i:`（2.0 印在同一行，用逗號分隔）。TLV `04` 的 **NDEF max size 只印原始 4 octets hex**（2.0 會 byte-swap 轉成 little-endian 十進位 `N Bytes`）。NDEF-NFCEE characteristics 改用長句。NFCEE Power Supply 文字：`00` = `NFCC no control`，`01` = `NFCC control`（2.0 是較完整的 UICC/eSE 說明） | [nfcee_discover_ntf](../nfc_forum_2_0/NFCEE_Management.md#nfcee_discover_ntf) |
+| `NFCEE_MODE_SET_CMD`（[L80](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L80)） | NFCEE ID 手寫 bucket（C4） | [nfcee_mode_set_cmd](../nfc_forum_2_0/NFCEE_Management.md#nfcee_mode_set_cmd) |
+| `NFCEE_STATUS_NTF`（[L109](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L109)） | NFCEE ID 手寫 bucket（C4） | [nfcee_status_ntf](../nfc_forum_2_0/NFCEE_Management.md#nfcee_status_ntf) |
+| `NFCEE_POWER_AND_LINK_CNTRL_CMD`（[L120](../../nci_decoder/nfc_forum_2_3_pkg/NFCEE_Management.py#L120)） | NFCEE ID 手寫 bucket（C4） | [nfcee_power_and_link_cntrl_cmd](../nfc_forum_2_0/NFCEE_Management.md#nfcee_power_and_link_cntrl_cmd) |
 
 `NFCEE_DISCOVER_CMD/RSP`、`NFCEE_MODE_SET_RSP/NTF`、`NFCEE_POWER_AND_LINK_CNTRL_RSP` 只有 C1–C2 差異。
 
@@ -174,7 +174,7 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x12 / CMD |
-| Handler | [`RF_Management.py:1318`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1318) `RF_REMOVAL_DETECTION_CMD` |
+| Handler | [`RF_Management.py:678`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L678) `RF_REMOVAL_DETECTION_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -199,7 +199,7 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x12 / RSP |
-| Handler | [`RF_Management.py:1334`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1334) `RF_REMOVAL_DETECTION_RSP` |
+| Handler | [`RF_Management.py:687`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L687) `RF_REMOVAL_DETECTION_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -221,7 +221,7 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x12 / NTF |
-| Handler | [`RF_Management.py:1349`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1349) `RF_REMOVAL_DETECTION_NTF` |
+| Handler | [`RF_Management.py:696`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L696) `RF_REMOVAL_DETECTION_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -243,7 +243,7 @@ RF_Management.RF_WLC_STATUS_NTF("0501E30132015A")   # 傳入 header 之後的 pa
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x13 / NTF |
-| Handler | [`RF_Management.py:1364`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1364) `RF_WLC_STATUS_NTF` |
+| Handler | [`RF_Management.py:705`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L705) `RF_WLC_STATUS_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -308,7 +308,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x14 / CMD |
-| Handler | [`RF_Management.py:1434`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1434) `GET_WLCP_INFO_PARAM_CMD` |
+| Handler | [`RF_Management.py:743`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L743) `GET_WLCP_INFO_PARAM_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -339,7 +339,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 ```
 
 ### 實作備註
-- `tbl_wlc_poll_tlv` 的 `'04-7F'`、`'80-FF'` 是 range key，但程式直接 `.get(id)`、沒有用 `range_lookup.find_range_key`，所以 0x80–0xFF 印成 `RFU (xx)`，不是表中的 `Proprietary`（見上面第二個範例）。
+- `tbl_wlc_poll_tlv` 的 `'04-7F'`、`'80-FF'` 是 range key，但程式用 `r.choice()`，只比對精確 key，所以 0x80–0xFF 印成 `RFU (xx)`，不是表中的 `Proprietary`（見上面第二個範例）。
 - `__ctrl__.py` OID `14` 的 `"NTF"` 被註解掉，`GET_WLCP_INFO_PARAM_NTF` 函式也不存在。
 
 <a id="get_wlcp_info_param_rsp"></a>
@@ -349,7 +349,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x14 / RSP |
-| Handler | [`RF_Management.py:1458`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1458) `GET_WLCP_INFO_PARAM_RSP` |
+| Handler | [`RF_Management.py:756`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L756) `GET_WLCP_INFO_PARAM_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -396,7 +396,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x15 / CMD |
-| Handler | [`RF_Management.py:1500`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1500) `WPT_START_CMD` |
+| Handler | [`RF_Management.py:771`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L771) `WPT_START_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -435,7 +435,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 
 ### 實作備註
 - POWER_ADJ_REQ、WPT_TIME_INT 的 Val 沒有解析。
-- `'02-7F'`/`'80-FF'` range key 沒有用 `find_range_key` 處理，0x80–0xFF 印成 `RFU (xx)`。
+- `'02-7F'`/`'80-FF'` range key 不會被比對（`r.choice()` 只看精確 key），0x80–0xFF 印成 `RFU (xx)`。
 
 <a id="wpt_start_rsp"></a>
 <a id="WPT_START_RSP"></a>
@@ -444,7 +444,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x15 / RSP |
-| Handler | [`RF_Management.py:1538`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1538) `WPT_START_RSP` |
+| Handler | [`RF_Management.py:784`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L784) `WPT_START_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -466,7 +466,7 @@ WLC Status Condition 對照（程式內寫死，沒有對應的 `tbl_*`）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x15 / NTF |
-| Handler | [`RF_Management.py:1553`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L1553) `WPT_START_NTF` |
+| Handler | [`RF_Management.py:793`](../../nci_decoder/nfc_forum_2_3_pkg/RF_Management.py#L793) `WPT_START_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |

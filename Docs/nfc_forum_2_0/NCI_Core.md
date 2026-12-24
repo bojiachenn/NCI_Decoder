@@ -2,10 +2,10 @@
 
 本文件說明 `nfc_forum_2_0_pkg/NCI_Core.py` 中所有 NCI Core 控制訊息（GID = 0x0，OID 0x00–0x09）的解析方式。
 Dispatch 依 `nfc_forum_2_0_pkg/__ctrl__.py` 的 `tbl_nci_ctrl["NCI Core"][oid][mt]` 呼叫對應 handler；handler 收到的是 3-byte header 之後的 payload hex 字串，
-以 `p_payload`（hex 字元數 = 2×bytes）逐欄前進並回傳最終 offset，若與宣告的 Payload Length 不符，`Decoder_Main.py` 會印出 `Error: Payload error!!`。
-對照表皆來自 `nfc_forum_2_0_pkg/__table__.py`，以 `range_lookup.lookup(NFC_table.tbl_xxx, value)` 查找（先精確 key，再比對 `'XX-YY'` 範圍 key，皆無則 `"RFU"`），詳細內容見 [Tables.md](Tables.md)。
+用 `fields.Reader`（`r`）逐欄讀取，`@handler` 回傳最終 offset（hex 字元數 = 2×bytes），若與宣告的 Payload Length 不符，`Decoder_Main.py` 會印出 `Error: Payload error!!`。
+對照表皆來自 `nfc_forum_2_0_pkg/__table__.py`，以 `range_lookup.lookup()` 查找（多半經由 `r.enum(標籤, "tbl_xxx")`；先精確 key，再比對 `'XX-YY'` 範圍 key，皆無則 `"RFU"`），詳細內容見 [Tables.md](Tables.md)。
 
-> 注意：`Decoder_Main.py` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid_val][oid][mt_val](raw[6::])`），`vendor`/`model` 一律使用預設值 `"None"`，因此 handler 內部的 `tbl_import` 永遠解析到 `nfc_forum_2_0_pkg.__table__`。
+> 注意：`Decoder_Main.py` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid_val][oid][mt_val](raw[6::])`），`vendor`/`model` 一律使用預設值 `"None"`，因此 `@handler` 取得的表（`r.tables`）是 `nfc_forum_2_0_pkg.__table__`。例外是 NXP 套件轉呼叫時會傳入 `"nxp"`，這時用的是 NXP 的表。
 
 ## 總覽
 
@@ -38,7 +38,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / CMD |
-| Handler | [`NCI_Core.py:7`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L7) `CORE_RESET_CMD` |
+| Handler | [`NCI_Core.py:10`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L10) `CORE_RESET_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -65,7 +65,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / RSP |
-| Handler | [`NCI_Core.py:23`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L23) `CORE_RESET_RSP` |
+| Handler | [`NCI_Core.py:19`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L19) `CORE_RESET_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -89,7 +89,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x00 / NTF |
-| Handler | [`NCI_Core.py:38`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L38) `CORE_RESET_NTF` |
+| Handler | [`NCI_Core.py:28`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L28) `CORE_RESET_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -138,7 +138,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x01 / CMD |
-| Handler | [`NCI_Core.py:81`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L81) `CORE_INIT_CMD` |
+| Handler | [`NCI_Core.py:49`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L49) `CORE_INIT_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -155,7 +155,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 ```
 
 ### 實作備註
-- 逐 octet 的 bit 解析程式碼已被註解掉，未解析 Feature Enable 內容。
+- 沒有逐 octet 解析 Feature Enable 的內容。
 
 ---
 
@@ -165,7 +165,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x01 / RSP |
-| Handler | [`NCI_Core.py:98`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L98) `CORE_INIT_RSP` |
+| Handler | [`NCI_Core.py:58`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L58) `CORE_INIT_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -252,7 +252,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 
 ### 實作備註
 - ✅ 已修正（2026-10）：Max Routing Table Size、Max NFC-V RF Frame Size 以 little-endian 轉十進位並附 raw hex（如 `512 (0002)`）。
-- `Supported RF Interface:` 行印的是 `raw[p_payload:]`（payload 剩餘全部內容），而非僅限 RF Interface 區段。
+- `Supported RF Interface:` 行印的是 `r.rest()`（payload 剩餘全部內容），而非僅限 RF Interface 區段。
 - Max Logical Connections 的 RFU 判斷依賴 `vendor == "None"`；由於 dispatch 不傳 vendor，實際上永遠成立。
 - 各 octet 中未列出的 bit（例如 Octet 0 b7–b5、Octet 1 b7/b0、Octet 2 b7–b4）不解析。
 
@@ -264,7 +264,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x02 / CMD |
-| Handler | [`NCI_Core.py:233`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L233) `CORE_SET_CONFIG_CMD` |
+| Handler | [`NCI_Core.py:125`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L125) `CORE_SET_CONFIG_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -320,7 +320,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x02 / RSP |
-| Handler | [`NCI_Core.py:276`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L276) `CORE_SET_CONFIG_RSP` |
+| Handler | [`NCI_Core.py:138`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L138) `CORE_SET_CONFIG_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -350,7 +350,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x03 / CMD |
-| Handler | [`NCI_Core.py:307`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L307) `CORE_GET_CONFIG_CMD` |
+| Handler | [`NCI_Core.py:154`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L154) `CORE_GET_CONFIG_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -381,7 +381,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x03 / RSP |
-| Handler | [`NCI_Core.py:332`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L332) `CORE_GET_CONFIG_RSP` |
+| Handler | [`NCI_Core.py:167`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L167) `CORE_GET_CONFIG_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -423,7 +423,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x04 / CMD |
-| Handler | [`NCI_Core.py:379`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L379) `CORE_CONN_CREATE_CMD` |
+| Handler | [`NCI_Core.py:182`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L182) `CORE_CONN_CREATE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -494,7 +494,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x04 / RSP |
-| Handler | [`NCI_Core.py:449`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L449) `CORE_CONN_CREATE_RSP` |
+| Handler | [`NCI_Core.py:216`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L216) `CORE_CONN_CREATE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -528,7 +528,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x05 / CMD |
-| Handler | [`NCI_Core.py:483`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L483) `CORE_CONN_CLOSE_CMD` |
+| Handler | [`NCI_Core.py:232`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L232) `CORE_CONN_CLOSE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -555,7 +555,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x05 / RSP |
-| Handler | [`NCI_Core.py:499`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L499) `CORE_CONN_CLOSE_RSP` |
+| Handler | [`NCI_Core.py:241`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L241) `CORE_CONN_CLOSE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -579,7 +579,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x06 / NTF |
-| Handler | [`NCI_Core.py:515`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L515) `CORE_CONN_CREDITS_NTF` |
+| Handler | [`NCI_Core.py:250`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L250) `CORE_CONN_CREDITS_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -614,7 +614,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x07 / NTF |
-| Handler | [`NCI_Core.py:550`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L550) `CORE_GENERIC_ERROR_NTF` |
+| Handler | [`NCI_Core.py:264`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L264) `CORE_GENERIC_ERROR_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -638,7 +638,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x08 / NTF |
-| Handler | [`NCI_Core.py:566`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L566) `CORE_INTERFACE_ERROR_NTF` |
+| Handler | [`NCI_Core.py:273`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L273) `CORE_INTERFACE_ERROR_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -667,7 +667,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x09 / CMD |
-| Handler | [`NCI_Core.py:587`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L587) `CORE_SET_POWER_SUB_STATE_CMD` |
+| Handler | [`NCI_Core.py:284`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L284) `CORE_SET_POWER_SUB_STATE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -704,7 +704,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NCI Core / 0x09 / RSP |
-| Handler | [`NCI_Core.py:620`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L620) `CORE_SET_POWER_SUB_STATE_RSP` |
+| Handler | [`NCI_Core.py:301`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L301) `CORE_SET_POWER_SUB_STATE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -726,7 +726,7 @@ python -c "import sys; sys.path.insert(0, r'E:/Project/NCI_Decoder/NCI_Decoder/n
 
 | 項目 | 值 |
 |---|---|
-| Handler | [`NCI_Core.py:657`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L657) `VALUE_OF_CFG_PARA(id, val, NFC_table)` |
+| Handler | [`NCI_Core.py:341`](../../nci_decoder/nfc_forum_2_0_pkg/NCI_Core.py#L341) `VALUE_OF_CFG_PARA(id, val, NFC_table)` |
 | 呼叫者 | CORE_SET_CONFIG_CMD、CORE_GET_CONFIG_RSP（僅在 Len ≠ 0 時呼叫） |
 | 長度檢查 | 1-octet bit-field 參數（`CFG_BITFIELD_1OCT`：`02`、`13`、`2A`、`30`、`31`、`32`、`38`、`3C`、`50`、`5C`、`62`、`82`、`85`）若 Len > 1，只以第 1 octet 解析，並在該參數輸出最後加一行 `* Warning: Len <m>, expected 1 (raw <val>)`；Value 比解析需要的短時（封包本身完整），在該參數下印 `* Error: Val too short: Len <m>, need at least <n> byte(s) (raw <val>)`，接著解析下一個參數 |
 | ID 名稱表 | `tbl_cfg_para`（見 [Tables](Tables.md#tbl_cfg_para)） |

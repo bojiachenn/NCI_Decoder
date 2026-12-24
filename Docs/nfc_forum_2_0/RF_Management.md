@@ -2,9 +2,9 @@
 
 本文件說明 `nfc_forum_2_0_pkg/RF_Management.py` 中所有 RF Management 控制訊息 handler 的 payload 解析方式。Dispatch 依 [`__ctrl__.py`](../../nci_decoder/nfc_forum_2_0_pkg/__ctrl__.py#L21) 的 `"RF Management"` 群組（OID 0x00–0x11，0x12–0x3F 為 RFU）。CMD header 首 byte 為 `21`、RSP 為 `41`、NTF 為 `61`。
 
-Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_payload`（hex 字元 offset，1 octet = 2 字元）向後解析，最後回傳 offset；`Decoder_Main.NFC_NCI_DECODER` 會比對回傳值與 header 宣告的長度，不一致時印出 `Error: Payload error!!`。所有對照表都來自 `nfc_forum_2_0_pkg/__table__.py`（透過 `__pkg_import__.tbl_import(vendor, model)` 載入）。注意：`Decoder_Main` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid][oid][mt](raw[6::])`），所以 handler 內的 `vendor`/`model` 永遠是預設值 `"None"`，一律使用 nfc_forum_2_0 的表。
+Handler 收到的是 3-byte header 之後的 payload hex 字串，用 `fields.Reader`（`r`）逐欄讀取，`@handler` 最後回傳 offset（hex 字元數，1 octet = 2 字元）；`Decoder_Main.NFC_NCI_DECODER` 會比對回傳值與 header 宣告的長度，不一致時印出 `Error: Payload error!!`。所有對照表都來自 `nfc_forum_2_0_pkg/__table__.py`（透過 `__pkg_import__.tbl_import(vendor, model)` 載入）。注意：`Decoder_Main` 呼叫 handler 時只傳入 `raw`（`pkg.tbl_nci_ctrl[gid][oid][mt](raw[6::])`），所以 `vendor`/`model` 是預設值 `"None"`，使用 nfc_forum_2_0 的表；NXP 套件轉呼叫時傳入 `"nxp"`，改用 NXP 的表。
 
-除非另外註明，表格查詢皆使用 `range_lookup.lookup(NFC_table.tbl_xxx, value)`：先精確鍵值，再比對 `'XX-YY'` 範圍鍵（例如 `'80-FE'`），都沒有才回傳 `RFU`。仍使用 `.get()` 的少數欄位（RF Discovery ID、NFCEE ID 等）各節會特別說明。
+除非另外註明，表格查詢皆使用 `range_lookup.lookup()`（多半經由 `r.enum(標籤, "tbl_xxx")`）：先精確鍵值，再比對 `'XX-YY'` 範圍鍵（例如 `'80-FE'`），都沒有才回傳 `RFU`。仍使用 `.get()` 的少數欄位（RF Discovery ID、NFCEE ID 等）各節會特別說明。
 
 含內部長度欄位的子結構（Routing Entry Value、RF Technology Specific Parameters、Activation Parameters、Information Entry Value）都以宣告的長度為界解析：內部欄位超出宣告長度時印 `  * Error: <結構名稱>: Payload too short: need <k> byte(s) for <欄位>, <r> left`，然後從宣告長度之後繼續解析。
 
@@ -41,7 +41,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 
 | 項目 | 值 |
 |---|---|
-| Handler | [`RF_Management.py:98`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L98) `LISTEN_MODE_ROUTING_INFO` |
+| Handler | [`RF_Management.py:34`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L34) `LISTEN_MODE_ROUTING_INFO` |
 | 使用者 | [RF_SET_LISTEN_MODE_ROUTING_CMD](#rf_set_listen_mode_routing_cmd--21-01)、[RF_GET_LISTEN_MODE_ROUTING_NTF](#rf_get_listen_mode_routing_ntf--61-02) |
 
 ### Payload 格式
@@ -108,10 +108,10 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 
 | 項目 | 值 |
 |---|---|
-| Handler | [`RF_Management.py:329`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L329) `RF_TECH_SPEC_PARA` |
+| Handler | [`RF_Management.py:171`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L171) `RF_TECH_SPEC_PARA` |
 | 使用者 | [RF_DISCOVER_NTF](#rf_discover_ntf--61-03)、[RF_INTF_ACTIVATED_NTF](#rf_intf_activated_ntf--61-05) |
 
-這個函式解析 RF Technology Specific Parameters。分支條件是 RF Technology and Mode 的 hex code 本身（`00`、`80`、`01`…，見 [Tables](Tables.md#tbl_rf_tech_mode)），不再依查表得到的名稱字串。讀取範圍限制在外層宣告的 Length 之內（`_SubRaw`）；函式沒有回傳值，呼叫端用外層的 Length 欄位前進 offset。
+這個函式解析 RF Technology Specific Parameters。分支條件是 RF Technology and Mode 的 hex code 本身（`00`、`80`、`01`…，見 [Tables](Tables.md#tbl_rf_tech_mode)），不再依查表得到的名稱字串。讀取範圍限制在外層宣告的 Length 之內（`r.sub()` 產生的 `SubReader`）；函式沒有回傳值，呼叫端用外層的 Length 欄位前進 offset。
 
 | RF Technology and Mode | 規範表 | 欄位（依序） | 長度 (Octets) | 解析方式 |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | `81` B_PASSIVE_LISTEN | Table 71 | SENSB_REQ Command | 1 | 印 hex |
 | `02` F_PASSIVE_POLL | Table 72 | Bit Rate | 1 | 程式內寫死：`01` → `212 kbps`、`02` → `424 kbps`，其他 → `RFU (xx)` |
 | | | SENSF_RES Response Length | 1 (l) | 十進位 |
-| | | SENSF_RES Response | l（16 或 18） | 印 hex（`SENSF_RES_PARSER` 呼叫已被註解掉） |
+| | | SENSF_RES Response | l（16 或 18） | 印 hex，不解析內容 |
 | `82` F_PASSIVE_LISTEN | Table 73 | Local NFCID2 Length | 1 (l) | 十進位 |
 | | | Local NFCID2 | l（0 或 8） | 印 hex |
 | `06` V_PASSIVE_POLL | Table 74 | RES_FLAG | 1 | 印 hex |
@@ -154,7 +154,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x00 / CMD |
-| Handler | [`RF_Management.py:43`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L43) `RF_DISCOVER_MAP_CMD` |
+| Handler | [`RF_Management.py:10`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L10) `RF_DISCOVER_MAP_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -195,7 +195,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x00 / RSP |
-| Handler | [`RF_Management.py:83`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L83) `RF_DISCOVER_MAP_RSP` |
+| Handler | [`RF_Management.py:26`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L26) `RF_DISCOVER_MAP_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -219,7 +219,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x01 / CMD |
-| Handler | [`RF_Management.py:210`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L210) `RF_SET_LISTEN_MODE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:106`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L106) `RF_SET_LISTEN_MODE_ROUTING_CMD` |
 
 ### Payload 格式
 直接呼叫 [`LISTEN_MODE_ROUTING_INFO`](#共用結構-a-listen_mode_routing_info)，格式見共用結構 A：
@@ -350,7 +350,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x01 / RSP |
-| Handler | [`RF_Management.py:217`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L217) `RF_SET_LISTEN_MODE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:111`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L111) `RF_SET_LISTEN_MODE_ROUTING_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -374,7 +374,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / CMD |
-| Handler | [`RF_Management.py:233`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L233) `RF_GET_LISTEN_MODE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:120`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L120) `RF_GET_LISTEN_MODE_ROUTING_CMD` |
 
 ### Payload 格式
 無 payload（Empty）。Handler 印出置中的 `(Empty)`，回傳 0。
@@ -396,7 +396,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / RSP |
-| Handler | [`RF_Management.py:246`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L246) `RF_GET_LISTEN_MODE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:129`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L129) `RF_GET_LISTEN_MODE_ROUTING_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -423,7 +423,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / NTF |
-| Handler | [`RF_Management.py:262`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L262) `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| Handler | [`RF_Management.py:137`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L137) `RF_GET_LISTEN_MODE_ROUTING_NTF` |
 
 ### Payload 格式
 與 [RF_SET_LISTEN_MODE_ROUTING_CMD](#rf_set_listen_mode_routing_cmd--21-01) 相同，直接呼叫 [`LISTEN_MODE_ROUTING_INFO`](#共用結構-a-listen_mode_routing_info)。
@@ -481,7 +481,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / CMD |
-| Handler | [`RF_Management.py:269`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L269) `RF_DISCOVER_CMD` |
+| Handler | [`RF_Management.py:142`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L142) `RF_DISCOVER_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -532,7 +532,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / RSP |
-| Handler | [`RF_Management.py:314`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L314) `RF_DISCOVER_RSP` |
+| Handler | [`RF_Management.py:164`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L164) `RF_DISCOVER_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -556,7 +556,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / NTF |
-| Handler | [`RF_Management.py:503`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L503) `RF_DISCOVER_NTF` |
+| Handler | [`RF_Management.py:306`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L306) `RF_DISCOVER_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -707,7 +707,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x04 / CMD |
-| Handler | [`RF_Management.py:552`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L552) `RF_DISCOVER_SELECT_CMD` |
+| Handler | [`RF_Management.py:330`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L330) `RF_DISCOVER_SELECT_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -739,7 +739,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x04 / RSP |
-| Handler | [`RF_Management.py:578`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L578) `RF_DISCOVER_SELECT_RSP` |
+| Handler | [`RF_Management.py:344`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L344) `RF_DISCOVER_SELECT_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -763,7 +763,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x05 / NTF |
-| Handler | [`RF_Management.py:594`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L594) `RF_INTF_ACTIVATED_NTF` |
+| Handler | [`RF_Management.py:353`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L353) `RF_INTF_ACTIVATED_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1155,7 +1155,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / CMD |
-| Handler | [`RF_Management.py:676`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L676) `RF_DEACTIVATE_CMD` |
+| Handler | [`RF_Management.py:392`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L392) `RF_DEACTIVATE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1179,7 +1179,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / RSP |
-| Handler | [`RF_Management.py:692`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L692) `RF_DEACTIVATE_RSP` |
+| Handler | [`RF_Management.py:401`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L401) `RF_DEACTIVATE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1203,7 +1203,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / NTF |
-| Handler | [`RF_Management.py:708`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L708) `RF_DEACTIVATE_NTF` |
+| Handler | [`RF_Management.py:410`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L410) `RF_DEACTIVATE_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1229,7 +1229,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x07 / NTF |
-| Handler | [`RF_Management.py:729`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L729) `RF_FIELD_INFO_NTF` |
+| Handler | [`RF_Management.py:421`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L421) `RF_FIELD_INFO_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1264,7 +1264,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / CMD |
-| Handler | [`RF_Management.py:748`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L748) `RF_T3T_POLLING_CMD` |
+| Handler | [`RF_Management.py:430`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L430) `RF_T3T_POLLING_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1288,7 +1288,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / RSP |
-| Handler | [`RF_Management.py:764`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L764) `RF_T3T_POLLING_RSP` |
+| Handler | [`RF_Management.py:439`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L439) `RF_T3T_POLLING_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1312,7 +1312,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / NTF |
-| Handler | [`RF_Management.py:780`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L780) `RF_T3T_POLLING_NTF` |
+| Handler | [`RF_Management.py:448`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L448) `RF_T3T_POLLING_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1321,7 +1321,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 2 | Number of Responses | 1 (n) | 十進位 + 原值 |
 | 3 | Responses [1..n] | m+1 | |
 | ﹂ | Length | 1 (m) | 十進位 + 原值 |
-| ﹂ | SENSF_RES | m | 整段印 hex（`SENSF_RES_PARSER` 已被註解掉） |
+| ﹂ | SENSF_RES | m | 整段印 hex，不解析內容 |
 
 ### 範例
 - Raw：`61 08 28 00 02 13 01 01 02 03 04 05 06 07 08 C0 C1 C2 C3 C4 C5 C6 C7 12 FC 11 01 11 12 13 14 15 16 17 18 C0 C1 C2 C3 C4 C5 C6 C7`
@@ -1352,7 +1352,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x09 / NTF |
-| Handler | [`RF_Management.py:820`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L820) `RF_NFCEE_ACTION_NTF` |
+| Handler | [`RF_Management.py:463`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L463) `RF_NFCEE_ACTION_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1473,7 +1473,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0A / NTF |
-| Handler | [`RF_Management.py:869`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L869) `RF_NFCEE_DISCOVERY_REQ_NTF` |
+| Handler | [`RF_Management.py:495`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L495) `RF_NFCEE_DISCOVERY_REQ_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1535,7 +1535,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0B / CMD |
-| Handler | [`RF_Management.py:920`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L920) `RF_PARAMETER_UPDATE_CMD` |
+| Handler | [`RF_Management.py:517`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L517) `RF_PARAMETER_UPDATE_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1618,7 +1618,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0B / RSP |
-| Handler | [`RF_Management.py:985`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L985) `RF_PARAMETER_UPDATE_RSP` |
+| Handler | [`RF_Management.py:549`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L549) `RF_PARAMETER_UPDATE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1648,7 +1648,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0C / CMD |
-| Handler | [`RF_Management.py:1014`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1014) `RF_INTF_EXT_START_CMD` |
+| Handler | [`RF_Management.py:564`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L564) `RF_INTF_EXT_START_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1676,7 +1676,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0C / RSP |
-| Handler | [`RF_Management.py:1041`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1041) `RF_INTF_EXT_START_RSP` |
+| Handler | [`RF_Management.py:576`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L576) `RF_INTF_EXT_START_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1700,7 +1700,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0D / CMD |
-| Handler | [`RF_Management.py:1057`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1057) `RF_INTF_EXT_STOP_CMD` |
+| Handler | [`RF_Management.py:585`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L585) `RF_INTF_EXT_STOP_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1728,7 +1728,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0D / RSP |
-| Handler | [`RF_Management.py:1084`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1084) `RF_INTF_EXT_STOP_RSP` |
+| Handler | [`RF_Management.py:597`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L597) `RF_INTF_EXT_STOP_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1752,7 +1752,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0E / CMD |
-| Handler | [`RF_Management.py:1100`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1100) `RF_EXT_AGG_ABORT_CMD` |
+| Handler | [`RF_Management.py:606`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L606) `RF_EXT_AGG_ABORT_CMD` |
 
 ### Payload 格式
 無 payload（Empty）。
@@ -1774,7 +1774,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0E / RSP |
-| Handler | [`RF_Management.py:1113`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1113) `RF_EXT_AGG_ABORT_RSP` |
+| Handler | [`RF_Management.py:615`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L615) `RF_EXT_AGG_ABORT_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1798,7 +1798,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0F / CMD |
-| Handler | [`RF_Management.py:1129`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1129) `RF_NDEF_ABORT_CMD` |
+| Handler | [`RF_Management.py:624`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L624) `RF_NDEF_ABORT_CMD` |
 
 ### Payload 格式
 無 payload（Empty）。
@@ -1820,7 +1820,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0F / RSP |
-| Handler | [`RF_Management.py:1142`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1142) `RF_NDEF_ABORT_RSP` |
+| Handler | [`RF_Management.py:633`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L633) `RF_NDEF_ABORT_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1844,7 +1844,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / CMD |
-| Handler | [`RF_Management.py:1158`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1158) `RF_ISO_DEP_NAK_PRESENCE_CMD` |
+| Handler | [`RF_Management.py:642`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L642) `RF_ISO_DEP_NAK_PRESENCE_CMD` |
 
 ### Payload 格式
 無 payload（Empty）。
@@ -1866,7 +1866,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / RSP |
-| Handler | [`RF_Management.py:1171`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1171) `RF_ISO_DEP_NAK_PRESENCE_RSP` |
+| Handler | [`RF_Management.py:651`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L651) `RF_ISO_DEP_NAK_PRESENCE_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1890,7 +1890,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / NTF |
-| Handler | [`RF_Management.py:1187`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1187) `RF_ISO_DEP_NAK_PRESENCE_NTF` |
+| Handler | [`RF_Management.py:660`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L660) `RF_ISO_DEP_NAK_PRESENCE_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1914,7 +1914,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x11 / CMD |
-| Handler | [`RF_Management.py:1203`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1203) `RF_SET_FORCED_NFCEE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:669`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L669) `RF_SET_FORCED_NFCEE_ROUTING_CMD` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1968,7 +1968,7 @@ Handler 收到的 `raw` 是 3-byte header 之後的 payload hex 字串，以 `p_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x11 / RSP |
-| Handler | [`RF_Management.py:1244`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L1244) `RF_SET_FORCED_NFCEE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:684`](../../nci_decoder/nfc_forum_2_0_pkg/RF_Management.py#L684) `RF_SET_FORCED_NFCEE_ROUTING_RSP` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |

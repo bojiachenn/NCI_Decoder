@@ -64,7 +64,7 @@
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x00 / CMD |
-| Handler | [`RF_Management.py:7`](../../nci_decoder/Nxp_pkg/RF_Management.py#L7) `RF_DISCOVER_MAP_CMD` |
+| Handler | [`RF_Management.py:11`](../../nci_decoder/Nxp_pkg/RF_Management.py#L11) `RF_DISCOVER_MAP_CMD` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_MAP_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_map_cmd) |
 
 ### Payload 格式
@@ -103,7 +103,7 @@ NXP 差異：`tbl_rf_proto` 可解出 `80` = `MIFARE_CLASSIC`，`tbl_rf_if` 可�
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x00 / RSP |
-| Handler | [`RF_Management.py:21`](../../nci_decoder/Nxp_pkg/RF_Management.py#L21) `RF_DISCOVER_MAP_RSP` |
+| Handler | [`RF_Management.py:23`](../../nci_decoder/Nxp_pkg/RF_Management.py#L23) `RF_DISCOVER_MAP_RSP` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_MAP_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_map_rsp) |
 
 ### Payload 格式
@@ -128,7 +128,7 @@ NXP 差異：Status 使用 NXP 版 `tbl_status_codes`（含 NXP 專屬錯誤碼�
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x01 / CMD |
-| Handler | [`RF_Management.py:152`](../../nci_decoder/Nxp_pkg/RF_Management.py#L152) `RF_SET_LISTEN_MODE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:44`](../../nci_decoder/Nxp_pkg/RF_Management.py#L44) `RF_SET_LISTEN_MODE_ROUTING_CMD` |
 | 實作方式 | Delegate → `Origin.RF_SET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")`（內部呼叫 forum 版共用函式 `LISTEN_MODE_ROUTING_INFO`），詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_set_listen_mode_routing_cmd) |
 
 ### Payload 格式
@@ -183,7 +183,7 @@ NXP 差異：Route 欄位會額外顯示 NXP NFCEE 名稱（如 `C0` → `NFCEE_
 ```
 
 ### 實作備註
-- NXP 檔案中保留了一份被整段註解掉的舊版 `LISTEN_MODE_ROUTING_INFO`（[`RF_Management.py:30-149`](../../nci_decoder/Nxp_pkg/RF_Management.py#L30)），目前不會被執行；實際使用 forum 版。
+- 使用 forum 版的 `LISTEN_MODE_ROUTING_INFO`；NXP 檔案中被註解掉的舊版已於 2026-12 刪除。
 
 <a id="rf_set_listen_mode_routing_rsp"></a><a id="RF_SET_LISTEN_MODE_ROUTING_RSP"></a>
 ## RF_SET_LISTEN_MODE_ROUTING_RSP  (`41 01`)
@@ -191,7 +191,7 @@ NXP 差異：Route 欄位會額外顯示 NXP NFCEE 名稱（如 `C0` → `NFCEE_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x01 / RSP |
-| Handler | [`RF_Management.py:158`](../../nci_decoder/Nxp_pkg/RF_Management.py#L158) `RF_SET_LISTEN_MODE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:48`](../../nci_decoder/Nxp_pkg/RF_Management.py#L48) `RF_SET_LISTEN_MODE_ROUTING_RSP` |
 | 實作方式 | Delegate → `Origin.RF_SET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_set_listen_mode_routing_rsp) |
 
 ### Payload 格式
@@ -216,7 +216,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / CMD |
-| Handler | [`RF_Management.py:168`](../../nci_decoder/Nxp_pkg/RF_Management.py#L168) `RF_GET_LISTEN_MODE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:56`](../../nci_decoder/Nxp_pkg/RF_Management.py#L56) `RF_GET_LISTEN_MODE_ROUTING_CMD` |
 | 實作方式 | Delegate → `Origin.RF_GET_LISTEN_MODE_ROUTING_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_get_listen_mode_routing_cmd) |
 
 ### Payload 格式
@@ -237,7 +237,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / RSP |
-| Handler | [`RF_Management.py:178`](../../nci_decoder/Nxp_pkg/RF_Management.py#L178) `RF_GET_LISTEN_MODE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:64`](../../nci_decoder/Nxp_pkg/RF_Management.py#L64) `RF_GET_LISTEN_MODE_ROUTING_RSP` |
 | 實作方式 | Delegate → `Origin.RF_GET_LISTEN_MODE_ROUTING_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_get_listen_mode_routing_rsp) |
 
 ### Payload 格式
@@ -262,7 +262,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x02 / NTF |
-| Handler | [`RF_Management.py:188`](../../nci_decoder/Nxp_pkg/RF_Management.py#L188) `RF_GET_LISTEN_MODE_ROUTING_NTF` |
+| Handler | [`RF_Management.py:72`](../../nci_decoder/Nxp_pkg/RF_Management.py#L72) `RF_GET_LISTEN_MODE_ROUTING_NTF` |
 | 實作方式 | Delegate → `Origin.RF_GET_LISTEN_MODE_ROUTING_NTF(raw, "nxp")`（共用 `LISTEN_MODE_ROUTING_INFO`），詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_get_listen_mode_routing_ntf) |
 
 ### Payload 格式
@@ -298,7 +298,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / CMD |
-| Handler | [`RF_Management.py:194`](../../nci_decoder/Nxp_pkg/RF_Management.py#L194) `RF_DISCOVER_CMD` |
+| Handler | [`RF_Management.py:76`](../../nci_decoder/Nxp_pkg/RF_Management.py#L76) `RF_DISCOVER_CMD` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_cmd) |
 
 ### Payload 格式
@@ -342,7 +342,7 @@ NXP 差異：`tbl_rf_tech_mode` 的 `03`/`83` 顯示為 `( Not supported )`，`7
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / RSP |
-| Handler | [`RF_Management.py:207`](../../nci_decoder/Nxp_pkg/RF_Management.py#L207) `RF_DISCOVER_RSP` |
+| Handler | [`RF_Management.py:87`](../../nci_decoder/Nxp_pkg/RF_Management.py#L87) `RF_DISCOVER_RSP` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_rsp) |
 
 ### Payload 格式
@@ -367,7 +367,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x03 / NTF |
-| Handler | [`RF_Management.py:392`](../../nci_decoder/Nxp_pkg/RF_Management.py#L392) `RF_DISCOVER_NTF` |
+| Handler | [`RF_Management.py:119`](../../nci_decoder/Nxp_pkg/RF_Management.py#L119) `RF_DISCOVER_NTF` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_NTF(raw, "nxp")`（RF Technology Specific Parameters 由 forum 版 `RF_TECH_SPEC_PARA` 解析），詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_ntf) |
 
 ### Payload 格式
@@ -418,7 +418,7 @@ NXP 差異：
 ```
 
 ### 實作備註
-- NXP 檔案中保留一份被註解掉的舊版 `RF_TECH_SPEC_PARA`（[`RF_Management.py:216-389`](../../nci_decoder/Nxp_pkg/RF_Management.py#L216)），不會執行。
+- 使用 forum 版的 `RF_TECH_SPEC_PARA`；NXP 檔案中被註解掉的舊版已於 2026-12 刪除。
 
 <a id="rf_discover_select_cmd"></a><a id="RF_DISCOVER_SELECT_CMD"></a>
 ## RF_DISCOVER_SELECT_CMD  (`21 04`)
@@ -426,7 +426,7 @@ NXP 差異：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x04 / CMD |
-| Handler | [`RF_Management.py:407`](../../nci_decoder/Nxp_pkg/RF_Management.py#L407) `RF_DISCOVER_SELECT_CMD` |
+| Handler | [`RF_Management.py:132`](../../nci_decoder/Nxp_pkg/RF_Management.py#L132) `RF_DISCOVER_SELECT_CMD` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_SELECT_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_select_cmd) |
 
 ### Payload 格式
@@ -458,7 +458,7 @@ NXP 差異：可解出 `MIFARE_CLASSIC` 協定與 `TAG-CMD`/`WLC_RF`/`NFCEE_DEP_
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x04 / RSP |
-| Handler | [`RF_Management.py:419`](../../nci_decoder/Nxp_pkg/RF_Management.py#L419) `RF_DISCOVER_SELECT_RSP` |
+| Handler | [`RF_Management.py:142`](../../nci_decoder/Nxp_pkg/RF_Management.py#L142) `RF_DISCOVER_SELECT_RSP` |
 | 實作方式 | Delegate → `Origin.RF_DISCOVER_SELECT_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_discover_select_rsp) |
 
 ### Payload 格式
@@ -483,7 +483,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x05 / NTF |
-| Handler | [`RF_Management.py:429`](../../nci_decoder/Nxp_pkg/RF_Management.py#L429) `RF_INTF_ACTIVATED_NTF` |
+| Handler | [`RF_Management.py:150`](../../nci_decoder/Nxp_pkg/RF_Management.py#L150) `RF_INTF_ACTIVATED_NTF` |
 | 實作方式 | Delegate → `Origin.RF_INTF_ACTIVATED_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_intf_activated_ntf) |
 
 ### Payload 格式
@@ -544,7 +544,7 @@ NXP 差異：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / CMD |
-| Handler | [`RF_Management.py:451`](../../nci_decoder/Nxp_pkg/RF_Management.py#L451) `RF_DEACTIVATE_CMD` |
+| Handler | [`RF_Management.py:170`](../../nci_decoder/Nxp_pkg/RF_Management.py#L170) `RF_DEACTIVATE_CMD` |
 | 實作方式 | Delegate → `Origin.RF_DEACTIVATE_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_deactivate_cmd) |
 
 ### Payload 格式
@@ -569,7 +569,7 @@ NXP 差異：無（NXP 與 forum 的 `tbl_deactivate_type` 內容相同）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / RSP |
-| Handler | [`RF_Management.py:461`](../../nci_decoder/Nxp_pkg/RF_Management.py#L461) `RF_DEACTIVATE_RSP` |
+| Handler | [`RF_Management.py:178`](../../nci_decoder/Nxp_pkg/RF_Management.py#L178) `RF_DEACTIVATE_RSP` |
 | 實作方式 | Delegate → `Origin.RF_DEACTIVATE_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_deactivate_rsp) |
 
 ### Payload 格式
@@ -594,7 +594,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x06 / NTF |
-| Handler | [`RF_Management.py:471`](../../nci_decoder/Nxp_pkg/RF_Management.py#L471) `RF_DEACTIVATE_NTF` |
+| Handler | [`RF_Management.py:186`](../../nci_decoder/Nxp_pkg/RF_Management.py#L186) `RF_DEACTIVATE_NTF` |
 | 實作方式 | Delegate → `Origin.RF_DEACTIVATE_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_deactivate_ntf) |
 
 ### Payload 格式
@@ -621,7 +621,7 @@ NXP 差異：無（兩張表內容與 forum 相同）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x07 / NTF |
-| Handler | [`RF_Management.py:482`](../../nci_decoder/Nxp_pkg/RF_Management.py#L482) `RF_FIELD_INFO_NTF` |
+| Handler | [`RF_Management.py:195`](../../nci_decoder/Nxp_pkg/RF_Management.py#L195) `RF_FIELD_INFO_NTF` |
 | 實作方式 | Delegate → `Origin.RF_FIELD_INFO_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_field_info_ntf) |
 
 ### Payload 格式
@@ -646,7 +646,7 @@ NXP 差異：無（表內容相同）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / CMD |
-| Handler | [`RF_Management.py:492`](../../nci_decoder/Nxp_pkg/RF_Management.py#L492) `RF_T3T_POLLING_CMD` |
+| Handler | [`RF_Management.py:203`](../../nci_decoder/Nxp_pkg/RF_Management.py#L203) `RF_T3T_POLLING_CMD` |
 | 實作方式 | Delegate → `Origin.RF_T3T_POLLING_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_t3t_polling_cmd) |
 
 ### Payload 格式
@@ -671,7 +671,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / RSP |
-| Handler | [`RF_Management.py:502`](../../nci_decoder/Nxp_pkg/RF_Management.py#L502) `RF_T3T_POLLING_RSP` |
+| Handler | [`RF_Management.py:211`](../../nci_decoder/Nxp_pkg/RF_Management.py#L211) `RF_T3T_POLLING_RSP` |
 | 實作方式 | Delegate → `Origin.RF_T3T_POLLING_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_t3t_polling_rsp) |
 
 ### Payload 格式
@@ -696,7 +696,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x08 / NTF |
-| Handler | [`RF_Management.py:512`](../../nci_decoder/Nxp_pkg/RF_Management.py#L512) `RF_T3T_POLLING_NTF` |
+| Handler | [`RF_Management.py:219`](../../nci_decoder/Nxp_pkg/RF_Management.py#L219) `RF_T3T_POLLING_NTF` |
 | 實作方式 | Delegate → `Origin.RF_T3T_POLLING_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_t3t_polling_ntf) |
 
 ### Payload 格式
@@ -733,7 +733,7 @@ NXP 差異：Status 使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x09 / NTF |
-| Handler | [`RF_Management.py:526`](../../nci_decoder/Nxp_pkg/RF_Management.py#L526) `RF_NFCEE_ACTION_NTF` |
+| Handler | [`RF_Management.py:231`](../../nci_decoder/Nxp_pkg/RF_Management.py#L231) `RF_NFCEE_ACTION_NTF` |
 | 實作方式 | Delegate → `Origin.RF_NFCEE_ACTION_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_nfcee_action_ntf) |
 
 ### Payload 格式
@@ -768,7 +768,7 @@ NXP 差異：NFCEE ID 可顯示 NXP 名稱（`C0` → `NFCEE_eSE (HCI-NFCEE)` �
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0A / NTF |
-| Handler | [`RF_Management.py:539`](../../nci_decoder/Nxp_pkg/RF_Management.py#L539) `RF_NFCEE_DISCOVERY_REQ_NTF` |
+| Handler | [`RF_Management.py:242`](../../nci_decoder/Nxp_pkg/RF_Management.py#L242) `RF_NFCEE_DISCOVERY_REQ_NTF` |
 | 實作方式 | Delegate → `Origin.RF_NFCEE_DISCOVERY_REQ_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_nfcee_discovery_req_ntf) |
 
 ### Payload 格式
@@ -780,7 +780,7 @@ NXP 差異：NFCEE ID 可顯示 NXP 名稱（`C0` → `NFCEE_eSE (HCI-NFCEE)` �
 | ﹂ | Length | 1 | 數值 x |
 | ﹂ | Value | x | Type 為 `00`/`01` 時：byte0 NFCEE（`tbl_nfcee_id`，見 [Tables](Tables.md#tbl_nfcee_id)）、byte1 RF Technology and Mode（`tbl_rf_tech_mode`，見 [Tables](Tables.md#tbl_rf_tech_mode)）、byte2 RF Protocol（`tbl_rf_proto`，見 [Tables](Tables.md#tbl_rf_proto)）；其他 Type 只印 raw |
 
-NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 無 range key，`find_range_key` 回傳 None 後以原值直接查表（未定義值印 `RFU`）。
+NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 無 range key，未定義值印 `RFU`。
 
 ### 範例
 - Raw：`61 0A 06 01 00 03 C0 80 04`
@@ -805,7 +805,7 @@ NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 無 range key，`f
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0B / CMD |
-| Handler | [`RF_Management.py:553`](../../nci_decoder/Nxp_pkg/RF_Management.py#L553) `RF_PARAMETER_UPDATE_CMD` |
+| Handler | [`RF_Management.py:254`](../../nci_decoder/Nxp_pkg/RF_Management.py#L254) `RF_PARAMETER_UPDATE_CMD` |
 | 實作方式 | Delegate → `Origin.RF_PARAMETER_UPDATE_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_parameter_update_cmd) |
 
 ### Payload 格式
@@ -851,7 +851,7 @@ NXP 差異：`tbl_rf_tech_mode`/`tbl_bit_rates` 使用 NXP 版。程式註解記
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0B / RSP |
-| Handler | [`RF_Management.py:568`](../../nci_decoder/Nxp_pkg/RF_Management.py#L568) `RF_PARAMETER_UPDATE_RSP` |
+| Handler | [`RF_Management.py:267`](../../nci_decoder/Nxp_pkg/RF_Management.py#L267) `RF_PARAMETER_UPDATE_RSP` |
 | 實作方式 | Delegate → `Origin.RF_PARAMETER_UPDATE_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_parameter_update_rsp) |
 
 ### Payload 格式
@@ -881,7 +881,7 @@ NXP 差異：Status 使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0C / CMD |
-| Handler | [`RF_Management.py:580`](../../nci_decoder/Nxp_pkg/RF_Management.py#L580) `RF_INTF_EXT_START_CMD` |
+| Handler | [`RF_Management.py:278`](../../nci_decoder/Nxp_pkg/RF_Management.py#L278) `RF_INTF_EXT_START_CMD` |
 | 實作方式 | **NXP 自行實作的 stub**（不 delegate）：只印 `[NCI] control message No Support`，回傳 0。forum 版有完整解析，參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_intf_ext_start_cmd) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -913,7 +913,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0C / RSP |
-| Handler | [`RF_Management.py:593`](../../nci_decoder/Nxp_pkg/RF_Management.py#L593) `RF_INTF_EXT_START_RSP` |
+| Handler | [`RF_Management.py:289`](../../nci_decoder/Nxp_pkg/RF_Management.py#L289) `RF_INTF_EXT_START_RSP` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_intf_ext_start_rsp) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -943,7 +943,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0D / CMD |
-| Handler | [`RF_Management.py:604`](../../nci_decoder/Nxp_pkg/RF_Management.py#L604) `RF_INTF_EXT_STOP_CMD` |
+| Handler | [`RF_Management.py:298`](../../nci_decoder/Nxp_pkg/RF_Management.py#L298) `RF_INTF_EXT_STOP_CMD` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_intf_ext_stop_cmd) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -975,7 +975,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0D / RSP |
-| Handler | [`RF_Management.py:617`](../../nci_decoder/Nxp_pkg/RF_Management.py#L617) `RF_INTF_EXT_STOP_RSP` |
+| Handler | [`RF_Management.py:309`](../../nci_decoder/Nxp_pkg/RF_Management.py#L309) `RF_INTF_EXT_STOP_RSP` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_intf_ext_stop_rsp) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -1005,7 +1005,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0E / CMD |
-| Handler | [`RF_Management.py:628`](../../nci_decoder/Nxp_pkg/RF_Management.py#L628) `RF_EXT_AGG_ABORT_CMD` |
+| Handler | [`RF_Management.py:318`](../../nci_decoder/Nxp_pkg/RF_Management.py#L318) `RF_EXT_AGG_ABORT_CMD` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_ext_agg_abort_cmd) |
 
 ### Payload 格式
@@ -1026,7 +1026,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0E / RSP |
-| Handler | [`RF_Management.py:638`](../../nci_decoder/Nxp_pkg/RF_Management.py#L638) `RF_EXT_AGG_ABORT_RSP` |
+| Handler | [`RF_Management.py:327`](../../nci_decoder/Nxp_pkg/RF_Management.py#L327) `RF_EXT_AGG_ABORT_RSP` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_ext_agg_abort_rsp) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -1056,7 +1056,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0F / CMD |
-| Handler | [`RF_Management.py:649`](../../nci_decoder/Nxp_pkg/RF_Management.py#L649) `RF_NDEF_ABORT_CMD` |
+| Handler | [`RF_Management.py:336`](../../nci_decoder/Nxp_pkg/RF_Management.py#L336) `RF_NDEF_ABORT_CMD` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_ndef_abort_cmd) |
 
 ### Payload 格式
@@ -1077,7 +1077,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x0F / RSP |
-| Handler | [`RF_Management.py:659`](../../nci_decoder/Nxp_pkg/RF_Management.py#L659) `RF_NDEF_ABORT_RSP` |
+| Handler | [`RF_Management.py:345`](../../nci_decoder/Nxp_pkg/RF_Management.py#L345) `RF_NDEF_ABORT_RSP` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_ndef_abort_rsp) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -1107,7 +1107,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / CMD |
-| Handler | [`RF_Management.py:670`](../../nci_decoder/Nxp_pkg/RF_Management.py#L670) `RF_ISO_DEP_NAK_PRESENCE_CMD` |
+| Handler | [`RF_Management.py:353`](../../nci_decoder/Nxp_pkg/RF_Management.py#L353) `RF_ISO_DEP_NAK_PRESENCE_CMD` |
 | 實作方式 | Delegate → `Origin.RF_ISO_DEP_NAK_PRESENCE_CMD(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_iso_dep_nak_presence_cmd) |
 
 ### Payload 格式
@@ -1128,7 +1128,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / RSP |
-| Handler | [`RF_Management.py:679`](../../nci_decoder/Nxp_pkg/RF_Management.py#L679) `RF_ISO_DEP_NAK_PRESENCE_RSP` |
+| Handler | [`RF_Management.py:361`](../../nci_decoder/Nxp_pkg/RF_Management.py#L361) `RF_ISO_DEP_NAK_PRESENCE_RSP` |
 | 實作方式 | Delegate → `Origin.RF_ISO_DEP_NAK_PRESENCE_RSP(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_iso_dep_nak_presence_rsp) |
 
 ### Payload 格式
@@ -1154,7 +1154,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x10 / NTF |
-| Handler | [`RF_Management.py:689`](../../nci_decoder/Nxp_pkg/RF_Management.py#L689) `RF_ISO_DEP_NAK_PRESENCE_NTF` |
+| Handler | [`RF_Management.py:369`](../../nci_decoder/Nxp_pkg/RF_Management.py#L369) `RF_ISO_DEP_NAK_PRESENCE_NTF` |
 | 實作方式 | Delegate → `Origin.RF_ISO_DEP_NAK_PRESENCE_NTF(raw, "nxp")`，詳見 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_iso_dep_nak_presence_ntf) |
 
 ### Payload 格式
@@ -1179,7 +1179,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x11 / CMD |
-| Handler | [`RF_Management.py:699`](../../nci_decoder/Nxp_pkg/RF_Management.py#L699) `RF_SET_FORCED_NFCEE_ROUTING_CMD` |
+| Handler | [`RF_Management.py:378`](../../nci_decoder/Nxp_pkg/RF_Management.py#L378) `RF_SET_FORCED_NFCEE_ROUTING_CMD` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。forum 版有完整解析，參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_set_forced_nfcee_routing_cmd) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -1212,7 +1212,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x11 / RSP |
-| Handler | [`RF_Management.py:713`](../../nci_decoder/Nxp_pkg/RF_Management.py#L713) `RF_SET_FORCED_NFCEE_ROUTING_RSP` |
+| Handler | [`RF_Management.py:390`](../../nci_decoder/Nxp_pkg/RF_Management.py#L390) `RF_SET_FORCED_NFCEE_ROUTING_RSP` |
 | 實作方式 | NXP stub：印 `No Support`，回傳 0。參考 [forum 版](../nfc_forum_2_0/RF_Management.md#rf_set_forced_nfcee_routing_rsp) |
 
 ### Payload 格式（依 docstring，程式未解析）
@@ -1248,7 +1248,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x18 / NTF |
-| Handler | [`RF_Management.py:724`](../../nci_decoder/Nxp_pkg/RF_Management.py#L724) `IOT_RETRY_NTF` |
+| Handler | [`RF_Management.py:399`](../../nci_decoder/Nxp_pkg/RF_Management.py#L399) `IOT_RETRY_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1270,7 +1270,7 @@ Error: Payload error!!
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x20 / NTF |
-| Handler | [`RF_Management.py:736`](../../nci_decoder/Nxp_pkg/RF_Management.py#L736) `FIELD_DETECT_NTF` |
+| Handler | [`RF_Management.py:408`](../../nci_decoder/Nxp_pkg/RF_Management.py#L408) `FIELD_DETECT_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1324,7 +1324,7 @@ Detection bit 說明（程式固定輸出的文字）：
 ```
 
 ### 實作備註
-- ✅ 已修正（2026-10）：讀取 System Code 後 `p_payload` 會前進 2 octets，正常 4-octet payload 不再觸發 `Payload error!!`。
+- ✅ 已修正（2026-10）：讀取 System Code 後 offset 會前進 2 octets，正常 4-octet payload 不再觸發 `Payload error!!`。
 - ✅ 已修正（2026-10）：POLL_REQ 判斷改為 `int(detect, 16) & 0x08`（bit3），與說明一致：`08` → `POLL_REQ SC0-SC1`，`10` → `System Code`。
 - Bit 說明為固定字串，不會依實際 bit 值顯示是否成立。
 
@@ -1334,7 +1334,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x21 / NTF |
-| Handler | [`RF_Management.py:770`](../../nci_decoder/Nxp_pkg/RF_Management.py#L770) `PLL_UNLOCKED_NTF` |
+| Handler | [`RF_Management.py:430`](../../nci_decoder/Nxp_pkg/RF_Management.py#L430) `PLL_UNLOCKED_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1354,7 +1354,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x23 / NTF |
-| Handler | [`RF_Management.py:782`](../../nci_decoder/Nxp_pkg/RF_Management.py#L782) `TxLDO_ERROR_NTF` |
+| Handler | [`RF_Management.py:439`](../../nci_decoder/Nxp_pkg/RF_Management.py#L439) `TxLDO_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1374,7 +1374,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x28 / NTF |
-| Handler | [`RF_Management.py:794`](../../nci_decoder/Nxp_pkg/RF_Management.py#L794) `PLL_LOSTLOCK_NTF` |
+| Handler | [`RF_Management.py:448`](../../nci_decoder/Nxp_pkg/RF_Management.py#L448) `PLL_LOSTLOCK_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1394,7 +1394,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x29 / NTF |
-| Handler | [`RF_Management.py:806`](../../nci_decoder/Nxp_pkg/RF_Management.py#L806) `SETTINGS_CHANGE_NTF` |
+| Handler | [`RF_Management.py:457`](../../nci_decoder/Nxp_pkg/RF_Management.py#L457) `SETTINGS_CHANGE_NTF` |
 
 ### Payload 格式
 | # | 欄位 | 長度 (Octets) | 解析方式 / 對照表 |
@@ -1416,7 +1416,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x2A / NTF |
-| Handler | [`RF_Management.py:818`](../../nci_decoder/Nxp_pkg/RF_Management.py#L818) `RF_FREQ_ERROR_NTF` |
+| Handler | [`RF_Management.py:466`](../../nci_decoder/Nxp_pkg/RF_Management.py#L466) `RF_FREQ_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。
@@ -1436,7 +1436,7 @@ Detection bit 說明（程式固定輸出的文字）：
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | RF Management / 0x2B / NTF |
-| Handler | [`RF_Management.py:830`](../../nci_decoder/Nxp_pkg/RF_Management.py#L830) `LPDET_ERROR_NTF` |
+| Handler | [`RF_Management.py:475`](../../nci_decoder/Nxp_pkg/RF_Management.py#L475) `LPDET_ERROR_NTF` |
 
 ### Payload 格式
 (Empty)，只印 `(Empty)`，回傳 0。

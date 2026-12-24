@@ -2,7 +2,7 @@
 
 本文件說明 vendor = `Nxp` 時，GID `0x2`（NFCEE Management）各 command 的解析方式。Dispatch 表為 [`Nxp_pkg/__ctrl__.py`](../../nci_decoder/Nxp_pkg/__ctrl__.py#L54) 的 `"NFCEE Management"` 群組，handler 位於 [`Nxp_pkg/NFCEE_Management.py`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py)。
 
-**本群組 9 個 handler 全部只是 delegate**：`Origin.<HANDLER>(raw, "nxp")`，`Origin` = `nfc_forum_2_0_pkg.NFCEE_Management`。forum 函式以 `pkg_import.tbl_import("nxp", ...)` → `vendor_registry.resolve()`（不分大小寫）載入 **`Nxp_pkg.__table__`**，因此解析流程與 [forum 版文件](../nfc_forum_2_0/NFCEE_Management.md) 完全相同，唯一差異是查表內容改用 NXP 的表（見 [Tables](Tables.md)）：
+**本群組 9 個 handler 全部只是 delegate**：`Origin.<HANDLER>(raw, "nxp")`，`Origin` = `nfc_forum_2_0_pkg.NFCEE_Management`。forum 函式的 `@handler` 以 `pkg_import.tbl_import("nxp", ...)` → `vendor_registry.resolve()`（不分大小寫）載入 **`Nxp_pkg.__table__`**，因此解析流程與 [forum 版文件](../nfc_forum_2_0/NFCEE_Management.md) 完全相同，唯一差異是查表內容改用 NXP 的表（見 [Tables](Tables.md)）：
 
 | 表 | NXP 版與 forum 版差異（影響輸出） |
 |---|---|
@@ -59,7 +59,7 @@ NXP 差異：無。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x00 / RSP |
-| Handler | [`NFCEE_Management.py:17`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L17) `NFCEE_DISCOVER_RSP` |
+| Handler | [`NFCEE_Management.py:15`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L15) `NFCEE_DISCOVER_RSP` |
 | 實作 | delegate → forum [`NFCEE_DISCOVER_RSP`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_discover_rsp--42-00) |
 
 ### Payload 格式
@@ -85,7 +85,7 @@ NXP 差異：僅查表改用 NXP `tbl_status_codes`。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x00 / NTF |
-| Handler | [`NFCEE_Management.py:28`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L28) `NFCEE_DISCOVER_NTF` |
+| Handler | [`NFCEE_Management.py:24`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L24) `NFCEE_DISCOVER_NTF` |
 | 實作 | delegate → forum [`NFCEE_DISCOVER_NTF`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_discover_ntf--62-00) |
 
 ### Payload 格式
@@ -97,7 +97,7 @@ NXP 差異：僅查表改用 NXP `tbl_status_codes`。
 | 4 | Supported NFCEE Protocols [0..n] | n | 每 octet 以 `range_lookup.lookup(tbl_nfcee_proto, v)` 查表（含範圍 key，`80`–`FE` → For proprietary use，見 [Tables](Tables.md#tbl_nfcee_proto)），以 `, ` 串接 |
 | 5 | Number of NFCEE Information TLVs | 1 (m) | 十進位 |
 | 6 | NFCEE Information TLV [0..m] | x+2 | |
-| ﹂ | Type | 1 | 先以 `range_lookup.find_range_key(tbl_tlv_type, type)` 轉成範圍 key（`05-9F` / `A0-FF`），無範圍則用原值，再查 `tbl_tlv_type`（見 [Tables](Tables.md#tbl_tlv_type)） |
+| ﹂ | Type | 1 | 以 `lookup()` 查 `tbl_tlv_type`（精確 key 優先，再比對範圍 key `05-9F` / `A0-FF`；見 [Tables](Tables.md#tbl_tlv_type)） |
 | ﹂ | Len | 1 (x) | 十進位 |
 | ﹂ | Val | x | 印 raw hex；Type `02` / `04` 另外拆解（見下） |
 | 7 | NFCEE Power Supply | 1 | `00` NFCC control power supply for any NFCEE_UICCx；`01` … for NFCEE_eSE and NFCEE_NDEF；其他 RFU |
@@ -226,7 +226,7 @@ NXP 差異：僅查表內容不同（NFCEE ID 會顯示 SN2x0 名稱）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / CMD |
-| Handler | [`NFCEE_Management.py:47`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L47) `NFCEE_MODE_SET_CMD` |
+| Handler | [`NFCEE_Management.py:41`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L41) `NFCEE_MODE_SET_CMD` |
 | 實作 | delegate → forum [`NFCEE_MODE_SET_CMD`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_mode_set_cmd--22-01) |
 
 ### Payload 格式
@@ -259,7 +259,7 @@ NXP 差異：NFCEE ID 顯示 SN2x0 名稱。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / RSP |
-| Handler | [`NFCEE_Management.py:58`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L58) `NFCEE_MODE_SET_RSP` |
+| Handler | [`NFCEE_Management.py:50`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L50) `NFCEE_MODE_SET_RSP` |
 | 實作 | delegate → forum [`NFCEE_MODE_SET_RSP`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_mode_set_rsp--42-01) |
 
 ### Payload 格式
@@ -283,7 +283,7 @@ NXP 差異：無（查 NXP 表）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x01 / NTF |
-| Handler | [`NFCEE_Management.py:68`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L68) `NFCEE_MODE_SET_NTF` |
+| Handler | [`NFCEE_Management.py:58`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L58) `NFCEE_MODE_SET_NTF` |
 | 實作 | delegate → forum [`NFCEE_MODE_SET_NTF`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_mode_set_ntf--62-01) |
 
 ### Payload 格式
@@ -307,7 +307,7 @@ NXP 差異：無（查 NXP 表）。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x02 / NTF |
-| Handler | [`NFCEE_Management.py:78`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L78) `NFCEE_STATUS_NTF` |
+| Handler | [`NFCEE_Management.py:66`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L66) `NFCEE_STATUS_NTF` |
 | 實作 | delegate → forum [`NFCEE_STATUS_NTF`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_status_ntf--62-02) |
 
 ### Payload 格式
@@ -350,7 +350,7 @@ NXP 差異：NFCEE ID 顯示 SN2x0 名稱；NFCEE Status 多了 SN2x0 專屬錯�
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / CMD |
-| Handler | [`NFCEE_Management.py:89`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L89) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
+| Handler | [`NFCEE_Management.py:75`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L75) `NFCEE_POWER_AND_LINK_CNTRL_CMD` |
 | 實作 | delegate → forum [`NFCEE_POWER_AND_LINK_CNTRL_CMD`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_power_and_link_cntrl_cmd--22-03) |
 
 ### Payload 格式
@@ -383,7 +383,7 @@ NXP 差異：NFCEE ID 顯示 SN2x0 名稱。
 | 項目 | 值 |
 |---|---|
 | GID / OID / MT | NFCEE Management / 0x03 / RSP |
-| Handler | [`NFCEE_Management.py:100`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L100) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
+| Handler | [`NFCEE_Management.py:84`](../../nci_decoder/Nxp_pkg/NFCEE_Management.py#L84) `NFCEE_POWER_AND_LINK_CNTRL_RSP` |
 | 實作 | delegate → forum [`NFCEE_POWER_AND_LINK_CNTRL_RSP`](../nfc_forum_2_0/NFCEE_Management.md#nfcee_power_and_link_cntrl_rsp--42-03) |
 
 ### Payload 格式
