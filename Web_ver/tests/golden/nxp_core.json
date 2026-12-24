@@ -1236,7 +1236,7 @@
   "hex": "40 03 05 00 01 68 01 33",
   "prev": [],
   "source": "golden_inputs/nxp_core.json",
-  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PACM_BIT_RATE (68)\n    * Len: 1\n    * Val: For proprietary use (33)\n#end\n",
+  "output": "  << CORE_GET_CONFIG_RSP >>  \n  * Status: STATUS_OK (00)\n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PACM_BIT_RATE (68)\n    * Len: 1\n    * Val: RFU (33)\n#end\n",
   "error": null
  },
  {

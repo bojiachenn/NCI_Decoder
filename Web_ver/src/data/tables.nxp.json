@@ -23,6 +23,7 @@
   "06": "6780 Kbit/s",
   "20": "26 Kbit/s",
   "80": "212 Kbit/s & 424 Kbit/s",
+  "80-FE": "For proprietary use",
   "name": "Table 132: Bit Rates:"
  },
  "tbl_cfg_para": {
@@ -366,6 +367,7 @@
   "02": "NFCEE Initialization sequence completed",
   "03-7F": "RFU",
   "80": "eSE has detected a temperature error. NFCC has switched off the eSE and notifies DH that it is unresponsive.",
+  "80-FF": "Proprietary",
   "81": "NFCC has detected an unexpected UICC power lost whereas NFC_SIM_SWIOx line was active",
   "91": "NFCC has detected an internal eSE reboot",
   "92": "NFCC got a timeout during eSE activation request",
@@ -428,6 +430,7 @@
   "03": "NFC-DEP",
   "06": "NDEF",
   "80": "TAG-CMD",
+  "80-FE": "For proprietary use",
   "81": "WLC_RF",
   "83": "NFCEE_DEP_RF_eSE",
   "name": "Table 134: RF Interfaces:"
@@ -448,6 +451,7 @@
   "06": "T5T",
   "07": "NDEF",
   "80": "MIFARE_CLASSIC",
+  "80-FE": "For proprietary use",
   "name": "Table 133: RF Protocols:"
  },
  "tbl_rf_tech": {
@@ -463,12 +467,17 @@
   "01": "B_PASSIVE_POLL",
   "02": "F_PASSIVE_POLL",
   "03": "ACTIVE_POLL ( Not supported )",
+  "04-05": "RFU",
   "06": "V_PASSIVE_POLL",
+  "07-6F": "RFU",
+  "70-7F": "Reserved for Proprietary Technologies in Poll Mode",
   "71": "SILENT_PASSIVE_POLL",
   "80": "A_PASSIVE_LISTEN",
   "81": "B_PASSIVE_LISTEN",
   "82": "F_PASSIVE_LISTEN",
   "83": "ACTIVE_LISTEN ( Not supported )",
+  "84-EF": "RFU",
+  "F0-FF": "Reserved for Proprietary Technologies in Listen Mode",
   "name": "Table 131: RF Technology and Mode:"
  },
  "tbl_rf_trans_id": {

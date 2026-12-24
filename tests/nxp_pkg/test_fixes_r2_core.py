@@ -1,4 +1,6 @@
-from tests.helpers import decode
+import pytest
+
+from tests.helpers import decode, decode_lines
 
 
 # B2 - CORE_RESET_NTF Manufacturer Specific Info length + "Reset Trigger" label
@@ -99,3 +101,34 @@ def test_cfg_para_bitfield_len_1_no_warning():
 def test_conn_create_rsp_conn_id_masked():
     out = decode("40 04 04 00 FF 01 12", vendor="Nxp")
     assert "  * Conn ID: 2 (Dynamically assigned by the NFCC)" in out
+
+
+# ---- values NXP does not define: the ranges of NCI 2.0 tables 122 and 131-134 apply
+
+@pytest.mark.parametrize("value, text", [
+	("07", "RFU"), ("7F", "RFU"), ("80", "212 Kbit/s & 424 Kbit/s"), ("81", "For proprietary use"),
+	("FE", "For proprietary use"), ("FF", "RFU")])
+def test_bit_rate_is_the_same_in_every_message(value, text):
+	for para_id in ("18", "21", "3E", "5B", "68"):
+		assert f"    * Val: {text} ({value})" in decode_lines(f"20 02 04 01 {para_id} 01 {value}", vendor="Nxp")
+	assert f"    * Tx: {text} ({value})" in decode_lines(f"21 0B 04 01 01 01 {value}", vendor="Nxp")
+
+
+@pytest.mark.parametrize("packet, line", [
+	("21 00 04 01 80 01 80", "    * RF Protocol: MIFARE_CLASSIC (80)"),
+	("21 00 04 01 90 01 80", "    * RF Protocol: For proprietary use (90)"),
+	("21 00 04 01 FF 01 80", "    * RF Protocol: RFU (FF)"),
+	("21 00 04 01 04 01 83", "    * RF Interface: NFCEE_DEP_RF_eSE (83)"),
+	("21 00 04 01 04 01 82", "    * RF Interface: For proprietary use (82)"),
+	("21 00 04 01 04 01 FF", "    * RF Interface: RFU (FF)"),
+	("21 03 03 01 71 01", "    * Mode: SILENT_PASSIVE_POLL (71)"),
+	("21 03 03 01 72 01", "    * Mode: Reserved for Proprietary Technologies in Poll Mode (72)"),
+	("21 03 03 01 F0 01", "    * Mode: Reserved for Proprietary Technologies in Listen Mode (F0)"),
+	("21 03 03 01 03 01", "    * Mode: ACTIVE_POLL ( Not supported ) (03)"),
+	("21 03 03 01 EF 01", "    * Mode: RFU (EF)"),
+	("62 02 02 80 91", "  * NFCEE Status: NFCC has detected an internal eSE reboot (91)"),
+	("62 02 02 80 A0", "  * NFCEE Status: Proprietary (A0)"),
+	("62 02 02 80 7F", "  * NFCEE Status: RFU (7F)"),
+])
+def test_undefined_values_show_the_meaning_of_their_range(packet, line):
+	assert line in decode_lines(packet, vendor="Nxp")

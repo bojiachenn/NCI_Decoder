@@ -5,7 +5,7 @@
 // NXP copy of VALUE_OF_CFG_PARA and VALUE_OF_REGISTER (A0xx / A1xx parameters).
 // Cross-packet module globals live in ctx.state: ULPDET_CFG (A10F -> A015),
 // RSTN_CFG (A007 -> A08E), PWR_MODE_00 (Proprietary 2F 00 -> A10B).
-import forum, { CFG_1OCT, LN_WT } from '../forum20/nciCore.js';
+import forum, { CFG_1OCT, LN_WT, bitRateText } from '../forum20/nciCore.js';
 import { ValTooShort, valSlice, valTooShortLine } from '../../core/valSlice.js';
 
 // ---------------------------------------------------------------- py helpers
@@ -155,7 +155,7 @@ function VALUE_OF_CFG_PARA_BODY(id, val, p, ctx) {
     p(pj('    * Val:', b, `(${val})`));
     p(b.slice(3, 4) === '1' ? '     ~ Extended SENSB_RES: Support' : '     ~ Extended SENSB_RES: Not support');
   } else if (['18', '21', '3E', '5B', '68'].includes(id)) { // *_BIT_RATE
-    p(pj('    * Val:', ctx.lookup('tbl_bit_rates', val, 'For proprietary use'), `(${val})`));
+    p(pj('    * Val:', bitRateText(ctx, val), `(${val})`));
   } else if (id === '20') { // PI_B_H_INFO
     p(pj('    * Val:', val));
     p('     ~ Higher layer INF field of the ATTRIB Command (as defined in [DIGITAL]).');

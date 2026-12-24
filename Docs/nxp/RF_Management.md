@@ -12,12 +12,12 @@
 
 | 表 | NXP 版差異 |
 |---|---|
-| [`tbl_rf_proto`](Tables.md#tbl_rf_proto) | 新增 `80` = `MIFARE_CLASSIC`；移除 forum 的 range key `80-FE`（For proprietary use） |
-| [`tbl_rf_if`](Tables.md#tbl_rf_if) | 新增 `80` = `TAG-CMD`、`81` = `WLC_RF`、`83` = `NFCEE_DEP_RF_eSE`；移除 `80-FE` |
+| [`tbl_rf_proto`](Tables.md#tbl_rf_proto) | 新增 `80` = `MIFARE_CLASSIC` |
+| [`tbl_rf_if`](Tables.md#tbl_rf_if) | 新增 `80` = `TAG-CMD`、`81` = `WLC_RF`、`83` = `NFCEE_DEP_RF_eSE` |
 | [`tbl_status_codes`](Tables.md#tbl_status_codes) | 新增 `E3`–`E7`、`EA`、`ED`–`F0`、`FA` 等 NXP 專屬狀態碼（例如 `E3` = `STATUS_PMU_TXLDO_OVERCURRENT`） |
 | [`tbl_nfcee_id`](Tables.md#tbl_nfcee_id) | 新增 `10` = `NFCEE_NDEF`、`80`/`81` = `NFCEE_UICC1/2`、`C0` = `NFCEE_eSE`、`C1`/`C2` = eUICC Profile 1/2（range key `02-0F`/`10-7F`/`80-FE` 保留，故會同時印出具體名稱與 range 名稱） |
-| [`tbl_rf_tech_mode`](Tables.md#tbl_rf_tech_mode) | `03` 改為 `ACTIVE_POLL ( Not supported )`、`83` 改為 `ACTIVE_LISTEN ( Not supported )`；新增 `71` = `SILENT_PASSIVE_POLL`；移除所有 range key（`04-05`、`07-6F`、`70-7F`、`84-EF`、`F0-FF`） |
-| [`tbl_bit_rates`](Tables.md#tbl_bit_rates) | 新增 `80` = `212 Kbit/s & 424 Kbit/s`；移除 `80-FE` |
+| [`tbl_rf_tech_mode`](Tables.md#tbl_rf_tech_mode) | `03` 改為 `ACTIVE_POLL ( Not supported )`、`83` 改為 `ACTIVE_LISTEN ( Not supported )`；新增 `71` = `SILENT_PASSIVE_POLL` |
+| [`tbl_bit_rates`](Tables.md#tbl_bit_rates) | 新增 `80` = `212 Kbit/s & 424 Kbit/s` |
 
 ## 總覽
 
@@ -309,7 +309,7 @@ NXP 差異：使用 NXP 版 `tbl_status_codes`。
 | ﹂ | RF Technology and Mode | 1 | `tbl_rf_tech_mode`（見 [Tables](Tables.md#tbl_rf_tech_mode)） |
 | ﹂ | Discovery Frequency | 1 | 十進位；`00` 或 > 10 印 `RFU` |
 
-NXP 差異：`tbl_rf_tech_mode` 的 `03`/`83` 顯示為 `( Not supported )`，`71` 顯示 `SILENT_PASSIVE_POLL`；NXP 表無 range key，未定義值一律顯示 `RFU`。
+NXP 差異：`tbl_rf_tech_mode` 的 `03`/`83` 顯示為 `( Not supported )`，`71` 顯示 `SILENT_PASSIVE_POLL`；其他值（含專屬範圍）與 2.0 相同。
 
 ### 範例
 - Raw：`21 03 09 04 00 01 01 01 02 01 80 01`
@@ -780,7 +780,7 @@ NXP 差異：NFCEE ID 可顯示 NXP 名稱（`C0` → `NFCEE_eSE (HCI-NFCEE)` �
 | ﹂ | Length | 1 | 數值 x |
 | ﹂ | Value | x | Type 為 `00`/`01` 時：byte0 NFCEE（`tbl_nfcee_id`，見 [Tables](Tables.md#tbl_nfcee_id)）、byte1 RF Technology and Mode（`tbl_rf_tech_mode`，見 [Tables](Tables.md#tbl_rf_tech_mode)）、byte2 RF Protocol（`tbl_rf_proto`，見 [Tables](Tables.md#tbl_rf_proto)）；其他 Type 只印 raw |
 
-NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 無 range key，未定義值印 `RFU`。
+NXP 差異：NFCEE 顯示 NXP 名稱；NXP `tbl_rf_tech_mode` 的 `03`、`71`、`83` 文字不同。
 
 ### 範例
 - Raw：`61 0A 06 01 00 03 C0 80 04`

@@ -492,7 +492,7 @@
   "hex": "62 02 02 C0 85",
   "prev": [],
   "source": "Docs/nxp/NFCEE_Management.md",
-  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: C0 NFCEE_eSE (HCI-NFCEE)\n  * NFCEE Status: RFU (85)\n#end\n",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: C0 NFCEE_eSE (HCI-NFCEE)\n  * NFCEE Status: Proprietary (85)\n#end\n",
   "error": null
  },
  {

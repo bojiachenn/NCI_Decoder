@@ -41,12 +41,12 @@ tbl_status_codes = derive(forum.tbl_status_codes, {
 # Table 132: Bit Rates
 tbl_bit_rates = derive(forum.tbl_bit_rates, {
     '80':   '212 Kbit/s & 424 Kbit/s', # SN2x0
-}, drop=['80-FE'])
+})
 
 # Table 133: RF Protocols
 tbl_rf_proto = derive(forum.tbl_rf_proto, {
     '80':   'MIFARE_CLASSIC', # SN2x0
-}, drop=['80-FE'])
+})
 
 # Table 136: NFCEE Protocols / Interfaces
 tbl_nfcee_proto = forum.tbl_nfcee_proto
@@ -67,7 +67,7 @@ tbl_rf_if = derive(forum.tbl_rf_if, {
     '80':   'TAG-CMD', # SN2x0
     '81':   'WLC_RF', # SN2x0 WireLess Charging
     '83':   'NFCEE_DEP_RF_eSE', # SN2x0
-}, drop=['80-FE'])
+})
 
 # Table 135: RF Interface Extensions
 tbl_rf_if_exten = forum.tbl_rf_if_exten
@@ -424,20 +424,11 @@ tbl_rf_commu_para_id = forum.tbl_rf_commu_para_id
 tbl_rf_tech = forum.tbl_rf_tech
 
 # Table 131: RF Technology and Mode
-# (written in full: more than half of it differs from 2.0)
-tbl_rf_tech_mode={
-    'name': 'Table 131: RF Technology and Mode:',
-    '00':   'A_PASSIVE_POLL',
-    '01':   'B_PASSIVE_POLL',
-    '02':   'F_PASSIVE_POLL',
+tbl_rf_tech_mode = derive(forum.tbl_rf_tech_mode, {
     '03':   'ACTIVE_POLL ( Not supported )',
-    '06':   'V_PASSIVE_POLL',
     '71':   'SILENT_PASSIVE_POLL',
-    '80':   'A_PASSIVE_LISTEN',
-    '81':   'B_PASSIVE_LISTEN',
-    '82':   'F_PASSIVE_LISTEN',
     '83':   'ACTIVE_LISTEN ( Not supported )',
-}
+})
 
 # Table 137: Length Reduction Values
 tbl_len_rdu_val = forum.tbl_len_rdu_val
@@ -478,7 +469,7 @@ tbl_nfcee_status = derive(forum.tbl_nfcee_status, {
     '99':   'NFCC has detected an issue during eSE deactivation',
     '9A':   'NFCC has received a valid activation response in an unexpected state',
     '9B':   'NFCC has received a valid deactivation response in an unexpected state',
-}, drop=['80-FF'])
+})
 
 ############################
 #                          #

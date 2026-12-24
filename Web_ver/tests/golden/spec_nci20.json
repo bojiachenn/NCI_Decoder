@@ -638,5 +638,197 @@
   "source": "golden_inputs/spec_nci20.json",
   "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: LN_WT (60)\n    * Len: 2\n    * Val: 10 (0A)\n     ~ Waiting Time defined in [DIGITAL]: RWT = 256*16/fc * 2^WT = 309.314 ms\n      * Warning: Len 2, expected 1 (raw 0A05)\n#end\n",
   "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 18 01 07",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: RFU (07)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 18 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: For proprietary use (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 18 01 81",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: For proprietary use (81)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 04 01 18 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "20 02 05 01 18 02 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 2\n    * Val: RFU (0001)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 0B 04 01 01 01 81",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: Transmit Bit Rate (coded as defined in Table 132) (01)\n  * Len: 1\n  * Val: 81\n    * Tx: For proprietary use (81)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 00 04 01 90 01 82",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_MAP_CMD >>  \n  * Number of Mapping Configs: 1 (01)\n\n   ~ [Mapping Cfg_0] ~  \n    * RF Protocol: For proprietary use (90)\n    * Mode: Polling (01)\n    * RF Interface: For proprietary use (82)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 00 04 01 FF 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_MAP_CMD >>  \n  * Number of Mapping Configs: 1 (01)\n\n   ~ [Mapping Cfg_0] ~  \n    * RF Protocol: RFU (FF)\n    * Mode: Polling (01)\n    * RF Interface: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 03 05 02 72 01 F0 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_CMD >>  \n  * Number of Configs: 2 (02)\n\n   ~ [Config_0] ~  \n    * Mode: Reserved for Proprietary Technologies in Poll Mode (72)\n    * Discovery Freq: 1\n\n   ~ [Config_1] ~  \n    * Mode: Reserved for Proprietary Technologies in Listen Mode (F0)\n    * Discovery Freq: 1\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "21 03 05 02 05 01 EF 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_CMD >>  \n  * Number of Configs: 2 (02)\n\n   ~ [Config_0] ~  \n    * Mode: RFU (05)\n    * Discovery Freq: 1\n\n   ~ [Config_1] ~  \n    * Mode: RFU (EF)\n    * Discovery Freq: 1\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "62 02 02 80 A0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * NFCEE Status: Proprietary (A0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "None",
+  "hex": "62 02 02 80 7F",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: 80  (HCI-NFCEE)\n  * NFCEE Status: RFU (7F)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 18 01 07",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: RFU (07)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 18 01 80",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: 212 Kbit/s & 424 Kbit/s (80)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 18 01 81",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: For proprietary use (81)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 04 01 18 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 1\n    * Val: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "20 02 05 01 18 02 00 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << CORE_SET_CONFIG_CMD >>  \n  * Number of Params: 1\n\n   ~ [Param_0] ~  \n    * ID: PF_BIT_RATE (18)\n    * Len: 2\n    * Val: RFU (0001)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 0B 04 01 01 01 81",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_PARAMETER_UPDATE_CMD >>  \n  * Number of Params: 1 (01)\n\n   ~ [RF Communication 0] ~  \n  * Type ID: Transmit Bit Rate (coded as defined in Table 132) (01)\n  * Len: 1\n  * Val: 81\n    * Tx: For proprietary use (81)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 00 04 01 90 01 82",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_MAP_CMD >>  \n  * Number of Mapping Configs: 1 (01)\n\n   ~ [Mapping Cfg_0] ~  \n    * RF Protocol: For proprietary use (90)\n    * Mode: Polling (01)\n    * RF Interface: For proprietary use (82)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 00 04 01 FF 01 FF",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_MAP_CMD >>  \n  * Number of Mapping Configs: 1 (01)\n\n   ~ [Mapping Cfg_0] ~  \n    * RF Protocol: RFU (FF)\n    * Mode: Polling (01)\n    * RF Interface: RFU (FF)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 03 05 02 72 01 F0 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_CMD >>  \n  * Number of Configs: 2 (02)\n\n   ~ [Config_0] ~  \n    * Mode: Reserved for Proprietary Technologies in Poll Mode (72)\n    * Discovery Freq: 1\n\n   ~ [Config_1] ~  \n    * Mode: Reserved for Proprietary Technologies in Listen Mode (F0)\n    * Discovery Freq: 1\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "21 03 05 02 05 01 EF 01",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << RF_DISCOVER_CMD >>  \n  * Number of Configs: 2 (02)\n\n   ~ [Config_0] ~  \n    * Mode: RFU (05)\n    * Discovery Freq: 1\n\n   ~ [Config_1] ~  \n    * Mode: RFU (EF)\n    * Discovery Freq: 1\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "62 02 02 80 A0",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: 80 NFCEE_UICC1 (HCI-NFCEE)\n  * NFCEE Status: Proprietary (A0)\n#end\n",
+  "error": null
+ },
+ {
+  "vendor": "Nxp",
+  "hex": "62 02 02 80 7F",
+  "prev": [],
+  "source": "golden_inputs/spec_nci20.json",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: 80 NFCEE_UICC1 (HCI-NFCEE)\n  * NFCEE Status: RFU (7F)\n#end\n",
+  "error": null
  }
 ]

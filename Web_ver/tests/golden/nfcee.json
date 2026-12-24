@@ -452,7 +452,7 @@
   "hex": "62 02 02 C0 FF",
   "prev": [],
   "source": "golden_inputs/nfcee.json",
-  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: C0 NFCEE_eSE (HCI-NFCEE)\n  * NFCEE Status: RFU (FF)\n#end\n",
+  "output": "  << NFCEE_STATUS_NTF >>  \n  * NFCEE ID: C0 NFCEE_eSE (HCI-NFCEE)\n  * NFCEE Status: Proprietary (FF)\n#end\n",
   "error": null
  },
  {

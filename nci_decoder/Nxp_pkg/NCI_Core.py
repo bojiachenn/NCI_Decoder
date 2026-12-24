@@ -272,9 +272,7 @@ def VALUE_OF_CFG_PARA(id, val):
 
 def VALUE_OF_CFG_PARA_BODY(id, val, NFC_table):
 	# Only what NXP prints differently; the forum handler prints everything else
-	if(id == '18' or id == '21' or id == '3E' or id == '5B' or id == '68'): # PF_BIT_RATE, PI_BIT_RATE, LB_BIT_RATE, LI_A_BIT_RATE, PACM_BIT_RATE
-		print("    * Val:", NFC_table.tbl_bit_rates.get(val, "For proprietary use"), "("+val+")")
-	elif(id == '3C'): # LB_FWI_ADC_FO
+	if(id == '3C'): # LB_FWI_ADC_FO
 		val_b = bits(val)
 		print("    * Val:", val_b, "("+val+")")
 		print("     ~ Frame Waiting time Integer:", int(val_b[0:4], 2), "("+val_b[0:4]+")")
