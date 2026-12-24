@@ -8,7 +8,8 @@ import nci_decoder  # noqa: F401  (puts the shared modules on sys.path)
 import fields
 from strict_hex import PayloadTooShort, StrictHex, ValTooShort, strict_val
 
-TABLES = types.SimpleNamespace(tbl_x={"00": "zero", "80-FE": "range"})
+TABLES = types.SimpleNamespace(tbl_x={"00": "zero", "80-FE": "range"}, tbl_nfcee_id={"80": "UICC", "80-FE": "(HCI)"},
+                               tbl_pwr_state={5: "S5", 4: "S4", 3: "S3", 2: "S2", 1: "S1", 0: "S0"})
 
 
 def reader(raw):
@@ -49,6 +50,11 @@ def test_a_short_read_reports_what_is_missing_and_stays_put():
     ("01", lambda r: r.enum("  * E", "tbl_x"), "01", "  * E: RFU (01)\n"),
     ("0A", lambda r: r.count("  * N"), 10, "  * N: 10\n"),
     ("0A", lambda r: r.count("  * N", show_hex=True), 10, "  * N: 10 (0A)\n"),
+    ("D204", lambda r: r.count("  * N", show_hex=True, n=2), 1234, "  * N: 1234 (D204)\n"),
+    ("01", lambda r: r.choice("  * C", {"01": "on"}), "01", "  * C: on\n"),
+    ("02", lambda r: r.choice("  * C", {"01": "on"}), "02", "  * C: RFU (02)\n"),
+    ("80", lambda r: r.nfcee_id("  * ID"), "80", "  * ID: 80 UICC (HCI)\n"),
+    ("C0", lambda r: r.nfcee_id("  * ID"), "C0", "  * ID: C0  (HCI)\n"),
     ("", lambda r: list(r.items(2, "Entry")), [0, 1], "\n   ~ [Entry_0] ~  \n\n   ~ [Entry_1] ~  \n"),
 ])
 def test_printed_fields(raw, call, value, text):
@@ -76,3 +82,29 @@ def test_value_helpers():
         fields.le(strict_val("01"), 0, 2)
     table = {"00": "off", "01": "on"}
     assert printed(fields.flags, "01", {1: "B", 0: "A"}, table, 6)[1] == "      * B:   on\n      * A:   off\n"
+
+
+def test_power_state_lists_the_states_from_bit_5_to_0():
+    r = reader("21")
+    assert printed(r.power_state, "  * P", 10, ">") == (
+        None, "  * P: 00100001 (21)\n" + "".join(
+            f"   ~ S{i}:  {text:>10}\n" for i, text in
+            [(5, "Apply"), (4, "Not apply"), (3, "Not apply"), (2, "Not apply"), (1, "Not apply"), (0, "Apply")]))
+
+
+def test_sub_reports_a_field_past_its_end_and_decoding_goes_on():
+    def fn(r):
+        with r.sub(2, "Params") as s:
+            s.show("  * First")
+            s.show("  * Second", 3)
+            print("never reached")
+        return r.hex()
+
+    assert printed(fn, reader("0A0B0C")) == (
+        "0C", "  * First: 0A\n  * Error: Params: Payload too short: need 3 byte(s) for Second, 1 left\n")
+
+
+def test_sub_itself_is_bounds_checked():
+    with pytest.raises(PayloadTooShort, match=r"need 4 byte\(s\), 1 left"):
+        with reader("0A").sub(4, "Params"):
+            pass
