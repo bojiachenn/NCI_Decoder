@@ -131,8 +131,35 @@ def print_menu(status):
     print_at(10, f"│                        \033[33mSupport NCI: \033[0mVer {__NFC_NCI_VER__}  │")
     print_at(11,  "└──────────────────────────────────────────────┘ \033[3;4;5mJimmy Chen\033[0m")
 
+def result_path(folder, log_path):
+    """Where to write the result of a log: its earlier result if there is one, else <name>_d.txt,
+    or <name>_d_2.txt, _3... if results of other logs with the same name exist.
+
+    The first line of a result names the log it was made from.
+    """
+    def same_file(a, b):
+        return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+    name = os.path.basename(log_path) + '_d'
+    pattern = re.compile(re.escape(name) + r'(?:_(\d+))?\.txt', re.IGNORECASE)
+    used = set()
+    for entry in os.listdir(folder):
+        match = pattern.fullmatch(entry)
+        if match is None:
+            continue
+        path = os.path.join(folder, entry)
+        with open(path, encoding='utf-8', errors='replace') as file:
+            label, _, source = file.readline().rstrip('\n').partition(': ')
+        if label == 'File Path' and same_file(source, log_path):
+            return path
+        used.add(int(match[1] or 1))
+    number = 1
+    while number in used:
+        number += 1
+    return os.path.join(folder, name + ('' if number == 1 else f'_{number}') + '.txt')
+
 def decode_file(file_path, decode_key, filter_key_list):
-    """Decode one log file into NCI_output/<name>_d.txt and return that path.
+    """Decode one log file into NCI_output/<name>_d.txt (see result_path) and return that path.
 
     stdout is redirected to the output file only inside the `with` block, so it
     is restored (and the file closed) even if decoding raises part-way.
@@ -146,10 +173,9 @@ def decode_file(file_path, decode_key, filter_key_list):
     chip_model = config.get("chip_model", "None")
     Decoder_Main.reset_state(vendor)    # 每個檔案從初始解碼狀態開始，不沿用前一個檔案的狀態
 
-    file_name = os.path.basename(file_path)    # 取得輸入檔檔名
     output_folder = 'NCI_output'    # 輸出資料夾
     os.makedirs(output_folder, exist_ok=True)
-    output_path = os.path.join(output_folder, file_name+'_d.txt')
+    output_path = result_path(output_folder, file_path)
 
     with open(output_path, 'w', encoding='utf-8') as out_file, contextlib.redirect_stdout(out_file):
         print("File Path: "+file_path)
@@ -294,6 +320,9 @@ def mode_1():
                     print(f"\033[31mError:\033[0m failed while decoding {file_path}: {type(e).__name__}: {e}\n")
                     continue
                 print("Output File:", f"\033[33m{output_path}\033[0m")
+                default_name = os.path.basename(file_path) + "_d.txt"
+                if os.path.basename(output_path) != default_name:
+                    print(f"\033[33mNote:\033[0m {default_name} holds the result of another log with the same name, it is kept.")
                 print("")
             print("\033[36mDone!!\033[0m\n")
 

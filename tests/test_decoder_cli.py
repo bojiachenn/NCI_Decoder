@@ -289,3 +289,53 @@ def test_mode_2_starts_from_the_initial_state_and_keeps_it_between_packets(monke
     assert "HW version" in out                                               # the CMD typed before it counts
     _run_mode_2(monkeypatch, HDLL_GET_VERSION_CMD)                           # leaves its op code behind
     assert "HW version" not in _run_mode_2(monkeypatch, HDLL_DL_OK_RSP)      # a new visit starts over
+
+
+def _same_name_logs(tmp_path):
+    paths = []
+    for folder, packet in (("phoneA", "20000101"), ("phoneB", "40000100"), ("phoneC", "2101020001")):
+        (tmp_path / folder).mkdir()
+        paths.append(_write(tmp_path / folder, "nfc.log", _nxp_line("TX", packet)))
+    return paths
+
+
+def _results(tmp_path):
+    return {p.name: p.read_text(encoding="utf-8").splitlines()[0] for p in (tmp_path / "NCI_output").iterdir()}
+
+
+def test_logs_with_the_same_name_do_not_overwrite_each_other(monkeypatch, tmp_path):
+    a, b, c = _same_name_logs(tmp_path)
+    _run_mode_1(monkeypatch, tmp_path, [a, b, c])
+    expected = {"nfc.log_d.txt": f"File Path: {a}", "nfc.log_d_2.txt": f"File Path: {b}",
+                "nfc.log_d_3.txt": f"File Path: {c}"}
+    assert _results(tmp_path) == expected
+    # decoding a log again renews its own result, in any order and in a later run
+    b.write_text(_nxp_line("TX", "20010100"), encoding="utf-8")
+    _run_mode_1(monkeypatch, tmp_path, [c, b, a])
+    assert _results(tmp_path) == expected
+    assert "CORE_INIT_CMD" in (tmp_path / "NCI_output" / "nfc.log_d_2.txt").read_text(encoding="utf-8")
+
+
+def test_a_log_keeps_its_result_file_when_another_one_is_deleted(monkeypatch, tmp_path):
+    a, b, c = _same_name_logs(tmp_path)
+    _run_mode_1(monkeypatch, tmp_path, [a, b])
+    (tmp_path / "NCI_output" / "nfc.log_d.txt").unlink()
+    _run_mode_1(monkeypatch, tmp_path, [b])
+    assert _results(tmp_path) == {"nfc.log_d_2.txt": f"File Path: {b}"}
+    _run_mode_1(monkeypatch, tmp_path, [c])
+    assert _results(tmp_path) == {"nfc.log_d.txt": f"File Path: {c}", "nfc.log_d_2.txt": f"File Path: {b}"}
+
+
+def test_same_log_with_another_spelling_of_its_path_is_overwritten(monkeypatch, tmp_path):
+    a = _same_name_logs(tmp_path)[0]
+    _run_mode_1(monkeypatch, tmp_path, [a, "phoneA/nfc.log", "phoneB/../phoneA/nfc.log"])
+    assert list(_results(tmp_path)) == ["nfc.log_d.txt"]
+
+
+def test_result_of_unknown_origin_is_kept(monkeypatch, tmp_path):
+    a = _same_name_logs(tmp_path)[0]
+    (tmp_path / "NCI_output").mkdir()
+    (tmp_path / "NCI_output" / "nfc.log_d.txt").write_bytes(b"\xff my notes\n")
+    _run_mode_1(monkeypatch, tmp_path, [a])
+    assert (tmp_path / "NCI_output" / "nfc.log_d.txt").read_bytes() == b"\xff my notes\n"
+    assert "CORE_RESET_CMD" in (tmp_path / "NCI_output" / "nfc.log_d_2.txt").read_text(encoding="utf-8")

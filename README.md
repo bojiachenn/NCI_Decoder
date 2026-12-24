@@ -25,7 +25,7 @@ Package into executable file with pyinstaller
 
 2. Check the .exe file in ./dist
 
-File mode writes `NCI_output/<filename>_d.txt` (UTF-8). Non-NCI log lines are copied through unchanged, so Chinese / other non-ASCII text in logs is preserved.
+File mode writes `NCI_output/<filename>_d.txt` (UTF-8). Decoding the same log again overwrites its result; a log with the same name from another folder gets `<filename>_d_2.txt`, `_3`, and so on. Non-NCI log lines are copied through unchanged, so Chinese / other non-ASCII text in logs is preserved.
 
 ## Web version (`Web_ver/`)
 
